@@ -113,7 +113,7 @@ func (g *Generator) memberBundleOutputs(profile string) ([]config.OutputFile, er
 	if err != nil {
 		return nil, err
 	}
-	outputs, err := plugin.GenerateMember(manifest, g.config.BaseDir, nil)
+	outputs, err := plugin.GenerateMember(manifest, g.config.BaseDir, existingFile)
 	if err != nil {
 		return nil, oops.With("plugin", manifest.Name).Wrapf(err, "render the plugin member bundle")
 	}

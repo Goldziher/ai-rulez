@@ -67,6 +67,13 @@ marketplace = true
 	require.NoError(t, load(root).VerifyPlugin(""), "the root verifies with the member's own indexes present")
 	require.NoError(t, load(member).VerifyPlugin(""), "the member verifies its own indexes")
 
+	// Act: the member is generated as a member bundle, as a root that lists it does.
+	_, err := load(member).GenerateMemberFiles("")
+	require.NoError(t, err)
+
+	// Assert: the member bundle's sidecar still records its indexes.
+	require.NoError(t, load(root).VerifyPlugin(""), "the member bundle keeps the root's expected sidecar")
+
 	// Act: the root generates again.
 	require.NoError(t, load(root).GeneratePlugin(""))
 
