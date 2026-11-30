@@ -49,35 +49,60 @@ func rendererFor(runtime string) (RuntimeRenderer, bool) {
 // index, returning OutputFiles rooted at baseDir. Runtimes without a registered
 // renderer are skipped with a warning.
 func Generate(m *Manifest, baseDir string) ([]config.OutputFile, error) {
-	outputs, err := renderRuntimes(m, baseDir)
-	if err != nil {
-		return nil, err
-	}
-
-	if slices.Contains(m.Runtimes, config.PluginRuntimeClaude) {
-		marketOutputs, err := renderMarketplace(m, baseDir)
-		if err != nil {
-			return nil, oops.Wrapf(err, "render marketplace")
-		}
-		outputs = append(outputs, marketOutputs...)
-	}
-	extraMarkets, err := renderSingleMarketplaces(m, baseDir)
-	if err != nil {
-		return nil, oops.Wrapf(err, "render runtime marketplaces")
-	}
-	outputs = append(outputs, extraMarkets...)
-	return addProvenance(outputs, baseDir, m.writesProvenanceHeaders(), m.managedOutputs())
+	return generate(m, baseDir, func(string) bool { return true })
 }
 
 // GenerateMember renders a monorepo member's runtime bundles rooted at baseDir
 // WITHOUT a marketplace index: in a monorepo only the root emits the aggregate
 // marketplace, so members carry manifests and content only.
-func GenerateMember(m *Manifest, baseDir string) ([]config.OutputFile, error) {
+//
+// A member whose own configuration is also generated standalone writes its
+// single-plugin marketplace indexes itself. owned reports, for the path of one
+// of those indexes, whether the member already has it; an owned index stays in
+// the bundle and its provenance sidecar, so the root does not report the
+// member's own output as obsolete. A nil owned keeps none.
+func GenerateMember(m *Manifest, baseDir string, owned func(path string) bool) ([]config.OutputFile, error) {
+	if owned == nil {
+		owned = func(string) bool { return false }
+	}
+	return generate(m, baseDir, owned)
+}
+
+// generate renders the runtime bundles and the single-plugin marketplace
+// indexes for which keep reports true.
+func generate(m *Manifest, baseDir string, keep func(path string) bool) ([]config.OutputFile, error) {
 	outputs, err := renderRuntimes(m, baseDir)
 	if err != nil {
 		return nil, err
 	}
+	indexes, err := renderSingleIndexes(m, baseDir)
+	if err != nil {
+		return nil, err
+	}
+	for _, index := range indexes {
+		if keep(index.Path) {
+			outputs = append(outputs, index)
+		}
+	}
 	return addProvenance(outputs, baseDir, m.writesProvenanceHeaders(), m.managedOutputs())
+}
+
+// renderSingleIndexes renders the marketplace indexes of a single-plugin
+// repository: the Claude one and the runtime ones its [plugin.*] switches ask for.
+func renderSingleIndexes(m *Manifest, baseDir string) ([]config.OutputFile, error) {
+	var outputs []config.OutputFile
+	if slices.Contains(m.Runtimes, config.PluginRuntimeClaude) {
+		claude, err := renderMarketplace(m, baseDir)
+		if err != nil {
+			return nil, oops.Wrapf(err, "render marketplace")
+		}
+		outputs = append(outputs, claude...)
+	}
+	extra, err := renderSingleMarketplaces(m, baseDir)
+	if err != nil {
+		return nil, oops.Wrapf(err, "render runtime marketplaces")
+	}
+	return append(outputs, extra...), nil
 }
 
 // renderRuntimes runs every requested runtime renderer, rooted at baseDir, then

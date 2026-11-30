@@ -76,7 +76,7 @@ func (g *Generator) memberCopies(debug logger.Logger) (out []lint.GeneratedCopy,
 			debug.Debug("Skipped rendering a member plugin for the duplicate rules", "member", member, "error", err)
 			continue
 		}
-		outputs, err := plugin.GenerateMember(manifest, memberCfg.BaseDir)
+		outputs, err := plugin.GenerateMember(manifest, memberCfg.BaseDir, nil)
 		if err != nil {
 			debug.Debug("Skipped rendering a member plugin for the duplicate rules", "member", member, "error", err)
 			continue

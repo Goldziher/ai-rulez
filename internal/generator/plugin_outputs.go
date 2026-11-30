@@ -113,7 +113,7 @@ func (g *Generator) memberBundleOutputs(profile string) ([]config.OutputFile, er
 	if err != nil {
 		return nil, err
 	}
-	outputs, err := plugin.GenerateMember(manifest, g.config.BaseDir)
+	outputs, err := plugin.GenerateMember(manifest, g.config.BaseDir, nil)
 	if err != nil {
 		return nil, oops.With("plugin", manifest.Name).Wrapf(err, "render the plugin member bundle")
 	}
@@ -806,7 +806,7 @@ func (g *Generator) collectTargetOutputs(t *config.MarketplaceTarget, planned []
 		g.ownerDirs = append(g.ownerDirs, ownerDir{dir: p.Dir(root), plugin: p.Name, marketplace: t.Name})
 		domainManifest := plugin.BuildDomainManifest(cfg, p)
 		domainManifest.Ctx = g.ctx
-		bundle, err := plugin.GenerateMember(domainManifest, p.Dir(root))
+		bundle, err := plugin.GenerateMember(domainManifest, p.Dir(root), nil)
 		if err != nil {
 			return nil, oops.With("plugin", p.Name).Wrapf(err, "generate domain plugin bundle")
 		}
@@ -974,7 +974,7 @@ func (g *Generator) collectMemberOutputs(member string) ([]config.OutputFile, pl
 	if err != nil {
 		return nil, plugin.MemberEntry{}, err
 	}
-	memberOutputs, err := plugin.GenerateMember(manifest, memberCfg.BaseDir)
+	memberOutputs, err := plugin.GenerateMember(manifest, memberCfg.BaseDir, existingFile)
 	if err != nil {
 		return nil, plugin.MemberEntry{}, oops.With("member", member).Wrapf(err, "generate member bundle")
 	}
@@ -984,6 +984,13 @@ func (g *Generator) collectMemberOutputs(member string) ([]config.OutputFile, pl
 		Source:      "./" + filepath.ToSlash(member),
 		Category:    manifest.Category,
 	}, nil
+}
+
+// existingFile reports whether a regular file is at path: a member's own
+// marketplace index, written by generating the member's configuration alone.
+func existingFile(path string) bool {
+	info, err := os.Lstat(path)
+	return err == nil && info.Mode().IsRegular()
 }
 
 // memberManifest loads one monorepo member's configuration and builds the
