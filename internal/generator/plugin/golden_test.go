@@ -124,10 +124,11 @@ func TestGolden_FactoryMetadataOnly(t *testing.T) {
 func TestGolden_CursorHooksUseCursorRootVar(t *testing.T) {
 	doc := parseJSON(t, generateFixture(t)[".cursor-plugin/hooks/hooks.json"])
 	hooks := doc["hooks"].(map[string]any)
-	groups := hooks["SessionStart"].([]any)
-	action := groups[0].(map[string]any)["hooks"].([]any)[0].(map[string]any)
-	assert.Contains(t, action["command"], "${CURSOR_PLUGIN_ROOT:-.}")
-	assert.Equal(t, false, action["async"])
+	entries := hooks["sessionStart"].([]any)
+	entry := entries[0].(map[string]any)
+	assert.Contains(t, entry["command"], "${CURSOR_PLUGIN_ROOT:-.}")
+	assert.NotContains(t, entry, "async")
+	assert.NotContains(t, entry, "matcher", "Cursor documents no matcher for sessionStart")
 }
 
 // TestGolden_CursorHooksUseConfiguredRootFallback renders the fixture with
@@ -161,11 +162,15 @@ func TestGolden_CursorHooksUseConfiguredRootFallback(t *testing.T) {
 func hookCommands(t *testing.T, doc map[string]any) []string {
 	t.Helper()
 	var commands []string
-	for _, groups := range doc["hooks"].(map[string]any) {
-		for _, group := range groups.([]any) {
-			for _, action := range group.(map[string]any)["hooks"].([]any) {
-				commands = append(commands, action.(map[string]any)["command"].(string))
+	for _, entries := range doc["hooks"].(map[string]any) {
+		for _, entry := range entries.([]any) {
+			if nested, ok := entry.(map[string]any)["hooks"]; ok {
+				for _, action := range nested.([]any) {
+					commands = append(commands, action.(map[string]any)["command"].(string))
+				}
+				continue
 			}
+			commands = append(commands, entry.(map[string]any)["command"].(string))
 		}
 	}
 	return commands

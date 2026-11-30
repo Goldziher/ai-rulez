@@ -19,6 +19,7 @@ type cursorManifest struct {
 	License     string              `json:"license,omitempty"`
 	Keywords    []string            `json:"keywords,omitempty"`
 	Skills      string              `json:"skills,omitempty"`
+	Hooks       string              `json:"hooks,omitempty"`
 	MCPServers  map[string]mcpEntry `json:"mcpServers,omitempty"`
 }
 
@@ -39,6 +40,14 @@ func renderCursor(m *Manifest, baseDir string) ([]config.OutputFile, error) {
 		MCPServers:  mcpServersFor(m, config.PluginRuntimeCursor),
 	}
 
+	hooks, err := renderCursorHooks(m, filepath.Join(pluginDir, "hooks", "hooks.json"))
+	if err != nil {
+		return nil, err
+	}
+	if len(hooks) > 0 {
+		doc.Hooks = cursorHooksPath
+	}
+
 	manifest, err := jsonOutput(filepath.Join(pluginDir, "plugin.json"), doc)
 	if err != nil {
 		return nil, err
@@ -51,10 +60,6 @@ func renderCursor(m *Manifest, baseDir string) ([]config.OutputFile, error) {
 	}
 	outputs = append(outputs, content...)
 
-	hooks, err := renderHooksFile(m, config.PluginRuntimeCursor, filepath.Join(pluginDir, "hooks", "hooks.json"))
-	if err != nil {
-		return nil, err
-	}
 	outputs = append(outputs, hooks...)
 
 	return outputs, nil

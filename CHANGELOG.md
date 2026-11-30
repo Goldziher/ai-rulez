@@ -6,6 +6,13 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Cursor-native plugin hooks (#605).** `generate --plugin` writes `.cursor-plugin/hooks/hooks.json` in Cursor's
+  format (`version`, camelCase events, flat `{command, matcher?, timeout?}` entries) and points the manifest `hooks`
+  field at it. Claude events map to Cursor's (`UserPromptSubmit` is `beforeSubmitPrompt`); a matcher is kept only on
+  events Cursor documents it for. Events and hook types without a Cursor counterpart are skipped with a warning.
+
 ### Fixed
 
 - **AR005 after shell prefixes.** A downloaded file run after a `VAR=value` prefix or a control keyword (`then`, `else`,
