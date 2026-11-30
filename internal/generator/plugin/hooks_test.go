@@ -61,13 +61,6 @@ func TestRenderHooksFile_BundlesScriptNextToHooksJSON(t *testing.T) {
 			wantScript:  "hooks/bootstrap.sh",
 			wantCommand: `"${CLAUDE_PLUGIN_ROOT}/hooks/bootstrap.sh"`,
 		},
-		{
-			name:        "cursor uses its hook root variable",
-			runtime:     config.PluginRuntimeCursor,
-			hooksJSON:   ".cursor-plugin/hooks/hooks.json",
-			wantScript:  ".cursor-plugin/hooks/bootstrap.sh",
-			wantCommand: `"${CURSOR_PLUGIN_ROOT:-.}/hooks/bootstrap.sh"`,
-		},
 	}
 
 	for _, tc := range tests {
@@ -226,4 +219,76 @@ func TestHookCommand_CursorHookRootFallback(t *testing.T) {
 			assert.Equal(t, tc.want, hookCommand(&tc.action, tc.runtime, tc.cursor))
 		})
 	}
+}
+
+func TestRenderCursorHooks_BundlesScriptAndRendersFlatEntries(t *testing.T) {
+	m := hookScriptManifest(t, []config.HookAction{{Script: "scripts/bootstrap.sh", Timeout: 30}}, "scripts/bootstrap.sh")
+
+	outs, err := renderCursorHooks(m, "/out/.cursor-plugin/hooks/hooks.json")
+	require.NoError(t, err)
+
+	byPath := outputsByPath(t, outs, "/out")
+	assert.Contains(t, byPath, ".cursor-plugin/hooks/bootstrap.sh")
+	assert.JSONEq(t, `{"version":1,"hooks":{"sessionStart":[{"command":"\"${CURSOR_PLUGIN_ROOT:-.}/hooks/bootstrap.sh\"","timeout":30}]}}`,
+		string(byPath[".cursor-plugin/hooks/hooks.json"].RawContent))
+}
+
+func TestCursorHooksBlock_MapsEventsAndKeepsMatchersWhereDocumented(t *testing.T) {
+	tests := []struct {
+		name    string
+		event   string
+		matcher string
+		want    map[string][]cursorHookDoc
+	}{
+		{"session start drops its matcher", "SessionStart", "startup|resume", map[string][]cursorHookDoc{"sessionStart": {{Command: "run"}}}},
+		{"pre tool use keeps its matcher", "PreToolUse", "Shell|Write", map[string][]cursorHookDoc{"preToolUse": {{Command: "run", Matcher: "Shell|Write"}}}},
+		{"stop keeps its matcher", "Stop", "Stop", map[string][]cursorHookDoc{"stop": {{Command: "run", Matcher: "Stop"}}}},
+		{"prompt submit is renamed", "UserPromptSubmit", "", map[string][]cursorHookDoc{"beforeSubmitPrompt": {{Command: "run"}}}},
+		{"pre compact drops its matcher", "PreCompact", "manual", map[string][]cursorHookDoc{"preCompact": {{Command: "run"}}}},
+		{"an event without a Cursor counterpart is skipped", "Notification", "", map[string][]cursorHookDoc{}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			m := &Manifest{Name: "p", Hooks: []config.HookGroup{{
+				Event: tc.event, Matcher: tc.matcher, Hooks: []config.HookAction{{Command: "run"}},
+			}}}
+
+			block, _ := cursorHooksBlock(m)
+
+			assert.Equal(t, tc.want, block)
+		})
+	}
+}
+
+func TestCursorHooksBlock_QuotesArgsAndSkipsNonCommandHooks(t *testing.T) {
+	m := &Manifest{Name: "p", Hooks: []config.HookGroup{{
+		Event: "SessionStart",
+		Hooks: []config.HookAction{
+			{Command: "guard", Args: []string{"check", "it's"}},
+			{Type: "prompt", Command: "ignored"},
+		},
+	}}}
+
+	block, kept := cursorHooksBlock(m)
+
+	assert.Equal(t, map[string][]cursorHookDoc{"sessionStart": {{Command: `guard 'check' 'it'\''s'`}}}, block)
+	require.Len(t, kept.Hooks, 1)
+	assert.Len(t, kept.Hooks[0].Hooks, 1)
+}
+
+func TestRenderCursorHooks_NothingWhenNoEventMaps(t *testing.T) {
+	m := &Manifest{Name: "p", Hooks: []config.HookGroup{{Event: "Notification", Hooks: []config.HookAction{{Command: "run"}}}}}
+
+	outs, err := renderCursorHooks(m, "/out/hooks/hooks.json")
+
+	require.NoError(t, err)
+	assert.Empty(t, outs)
+}
+
+func TestCursorHookCommand_QuotesScriptPathWithArgs(t *testing.T) {
+	action := &config.HookAction{Script: "scripts/a.sh", Args: []string{"check", "two words"}}
+
+	got := cursorHookCommand(action, nil)
+
+	assert.Equal(t, `"${CURSOR_PLUGIN_ROOT:-.}/hooks/a.sh" 'check' 'two words'`, got)
 }
