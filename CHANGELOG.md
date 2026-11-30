@@ -6,6 +6,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.16.0] - 2026-11-30
+
 ### Added
 
 - **Cursor-native plugin hooks (#605).** `generate --plugin` writes `.cursor-plugin/hooks/hooks.json` in Cursor's
@@ -18,13 +20,15 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 - **`verify --plugin` with a nested plugin config (#606).** A marketplace member that also generates standalone writes
   its own single-plugin marketplace indexes. The root now keeps those files in the member's bundle, so the root and
   the nested `verify --plugin` both pass instead of the root reporting them as obsolete.
-
-### Fixed
-
 - **AR005 after shell prefixes.** A downloaded file run after a `VAR=value` prefix or a control keyword (`then`, `else`,
   `do`, ...) is reported again.
 - **Empty `[plugin.cursor] hook_root_fallback`.** The JSON schemas now accept an explicit empty value, as `validate` and
   `generate` already did; it means the default `.`.
+
+### Changed
+
+- **Dependencies.** The Go modules (root, `tests/external`, `tools/skillbench`) and the website packages are updated.
+  go-sdk stays on v1.8.0 until a release includes the pre-initialize fix (#385).
 
 ## [5.15.0] - 2026-11-24
 

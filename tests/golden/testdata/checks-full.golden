@@ -348,7 +348,7 @@ echo review
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 14301 858fc6d81adbad687f09a9f6fa30909f9480d3326b722a3f830367f498abbd57
+.ai-rulez/.generated-manifest.local.json file 0644 14301 c5aff6be6f2a60cc6a0d2629dbf26dd9ae16bf9f4cdaf4f8adf5868579c2777e
 >>>>
 {
   "version": "1",
@@ -469,7 +469,7 @@ echo review
         ],
         "elementSums": [
           "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "caa9afc60b1db2a6de8107f577fd32ba2061d1cd69de4b5b0a0120bcb59b4c84"
+          "fab29be241e384a73cc87eee52475535b408facd2f4efdaebfeb1d31fb9b81d2"
         ]
       },
       {
@@ -511,7 +511,7 @@ echo review
           "PreToolUse"
         ],
         "elementSums": [
-          "5676b6824e28d752dcb00ecabfbf4096454e3b7adf09f4d454ca85f28999f5be",
+          "474511c6b58f4dcc60345245a51dc60a6bf92c56d2cf872106e90457c3d5e37f",
           "bbf1cef865c2be723081158e7e1b3d0cee9c3a58eb86105624ec30db6112463b"
         ]
       },
@@ -798,9 +798,9 @@ echo review
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "383d36f7c25bdde0169d79a656f057c7adc612b0e7f8a4016f2f617e4c331f5f",
+    ".cursor/hooks.json": "b9c9a85fda543525a94cc95a0478cad74ee9c894c92ebd6015f485968e3d703f",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
-    ".factory/hooks.json": "45173bd77b4892cebc4aa99d6fefa636a6f833b84d63ae83fc6f2f71dbea2d22",
+    ".factory/hooks.json": "3412c1fc30ab56a93fb9c32f6e4ba747adb54adf9d0d0b4667feeae93831b98c",
     ".factory/mcp.json": "df38b30a08918576faee0714e7d6b10f4d389e3cd9f1b7a03060de0b61564836",
     ".factory/skills/review-guidelines/SKILL.md": "490111025ca53fb35e3ff1bd282750a2dd22753c922517e8a1490bde9e1e81cc",
     ".factory/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",

@@ -19,7 +19,7 @@ const envPrefix = "AI_RULEZ"
 var (
 	cfgFile  string
 	gitToken string
-	Version  = "5.15.0"
+	Version  = "5.16.0"
 )
 
 var RootCmd = &cobra.Command{
