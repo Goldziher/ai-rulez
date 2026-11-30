@@ -2,7 +2,6 @@ package plugin
 
 import (
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
@@ -11,33 +10,44 @@ import (
 // cursorHooksVersion is the schema version Cursor requires at the top of a hooks file.
 const cursorHooksVersion = 1
 
-// cursorHookEvents maps the Claude Code lifecycle events a plugin declares to the
-// camelCase events Cursor documents. An event with no entry has no Cursor
-// counterpart and is not rendered.
-var cursorHookEvents = map[string]string{
-	"SessionStart":       "sessionStart",
-	"SessionEnd":         "sessionEnd",
-	"UserPromptSubmit":   "beforeSubmitPrompt",
-	"PreToolUse":         "preToolUse",
-	"PostToolUse":        "postToolUse",
-	"PostToolUseFailure": "postToolUseFailure",
-	"SubagentStart":      "subagentStart",
-	"SubagentStop":       "subagentStop",
-	"PreCompact":         "preCompact",
-	"Stop":               "stop",
+// cursorEvent maps a Claude Code lifecycle event a plugin declares to the camelCase
+// event Cursor documents. It reports false for an event with no Cursor
+// counterpart, which is not rendered.
+func cursorEvent(claude string) (string, bool) {
+	switch claude {
+	case "SessionStart":
+		return "sessionStart", true
+	case "SessionEnd":
+		return "sessionEnd", true
+	case "UserPromptSubmit":
+		return "beforeSubmitPrompt", true
+	case "PreToolUse":
+		return "preToolUse", true
+	case "PostToolUse":
+		return "postToolUse", true
+	case "PostToolUseFailure":
+		return "postToolUseFailure", true
+	case "SubagentStart":
+		return "subagentStart", true
+	case "SubagentStop":
+		return "subagentStop", true
+	case "PreCompact":
+		return "preCompact", true
+	case "Stop":
+		return "stop", true
+	}
+	return "", false
 }
 
-// cursorMatcherEvents lists the Cursor events that document a matcher. A matcher
-// declared on any other event is dropped: Cursor would either ignore it or fire the
-// hook on a subject the author did not intend.
-var cursorMatcherEvents = []string{
-	"preToolUse",
-	"postToolUse",
-	"postToolUseFailure",
-	"subagentStart",
-	"subagentStop",
-	"beforeSubmitPrompt",
-	"stop",
+// cursorEventHasMatcher reports whether Cursor documents a matcher for the event. A
+// matcher declared on any other event is dropped: Cursor would either ignore it or
+// fire the hook on a subject the author did not intend.
+func cursorEventHasMatcher(event string) bool {
+	switch event {
+	case "preToolUse", "postToolUse", "postToolUseFailure", "subagentStart", "subagentStop", "beforeSubmitPrompt", "stop":
+		return true
+	}
+	return false
 }
 
 // cursorHooksPath is the manifest reference to the generated hooks file, relative
@@ -66,13 +76,13 @@ func cursorHooksBlock(m *Manifest) (map[string][]cursorHookDoc, *Manifest) {
 	kept := *m
 	kept.Hooks = nil
 	for _, group := range m.Hooks {
-		event, ok := cursorHookEvents[group.Event]
+		event, ok := cursorEvent(group.Event)
 		if !ok {
 			m.log().Warn("the cursor runtime has no counterpart for this hook event; skipping it", "event", group.Event)
 			continue
 		}
 		matcher := group.Matcher
-		if !slices.Contains(cursorMatcherEvents, event) {
+		if !cursorEventHasMatcher(event) {
 			matcher = ""
 		}
 		keptGroup := group
