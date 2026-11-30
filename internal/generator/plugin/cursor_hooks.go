@@ -82,7 +82,9 @@ func cursorHooksBlock(m *Manifest) (map[string][]cursorHookDoc, *Manifest) {
 			continue
 		}
 		matcher := group.Matcher
-		if !cursorEventHasMatcher(event) {
+		if matcher != "" && !cursorEventHasMatcher(event) {
+			m.log().Warn("Cursor documents no matcher for this hook event; the matcher is dropped",
+				"event", group.Event, "matcher", matcher)
 			matcher = ""
 		}
 		keptGroup := group
@@ -93,6 +95,10 @@ func cursorHooksBlock(m *Manifest) (map[string][]cursorHookDoc, *Manifest) {
 				m.log().Warn("the cursor runtime renders command hooks only; skipping this hook",
 					"event", group.Event, "type", action.Type)
 				continue
+			}
+			if action.If != "" {
+				m.log().Warn("Cursor has no per-hook condition; the hook runs without its if rule",
+					"event", group.Event, "if", action.If)
 			}
 			block[event] = append(block[event], cursorHookDoc{
 				Command: cursorHookCommand(action, m.Cursor),
@@ -109,9 +115,13 @@ func cursorHooksBlock(m *Manifest) (map[string][]cursorHookDoc, *Manifest) {
 }
 
 // cursorHookCommand renders an action as the single shell string Cursor runs:
-// the command followed by its quoted arguments.
+// the command followed by its quoted arguments. Cursor always runs a shell, so a
+// bundled script path is double-quoted even with arguments (hookCommand leaves it
+// bare in exec form), which keeps a plugin root containing spaces in one word.
 func cursorHookCommand(action *config.HookAction, cursor *config.CursorExtras) string {
-	command := hookCommand(action, config.PluginRuntimeCursor, cursor)
+	shellForm := *action
+	shellForm.Args = nil
+	command := hookCommand(&shellForm, config.PluginRuntimeCursor, cursor)
 	for _, arg := range action.Args {
 		command += " " + shellQuote(arg)
 	}

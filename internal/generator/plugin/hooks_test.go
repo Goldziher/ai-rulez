@@ -284,3 +284,11 @@ func TestRenderCursorHooks_NothingWhenNoEventMaps(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, outs)
 }
+
+func TestCursorHookCommand_QuotesScriptPathWithArgs(t *testing.T) {
+	action := &config.HookAction{Script: "scripts/a.sh", Args: []string{"check", "two words"}}
+
+	got := cursorHookCommand(action, nil)
+
+	assert.Equal(t, `"${CURSOR_PLUGIN_ROOT:-.}/hooks/a.sh" 'check' 'two words'`, got)
+}
