@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "command": "./scripts/session-start.sh" }
+    ],
+    "preToolUse": [
+      { "command": "./scripts/guard.sh", "matcher": "Shell", "timeout": 10 }
+    ],
+    "beforeSubmitPrompt": [
+      { "command": "./scripts/prompt.sh" }
+    ]
+  }
+}

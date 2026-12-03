@@ -215,3 +215,33 @@ func TestPathFlagsAreRefusedWithUpdateBaselineAndConfigOnly(t *testing.T) {
 		assert.Equal(t, 1, res.ExitCode, "%v: %s%s", args, res.Stdout, res.Stderr)
 	}
 }
+
+// A Cursor-native hooks file is validated against Cursor's format, not Claude's.
+func TestValidateStrictChecksCursorHooksAgainstCursorFormat(t *testing.T) {
+	t.Cleanup(testutil.CleanupTestBinary)
+	const rel = ".cursor-plugin/hooks/hooks.json"
+	fixture, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "plugin", "cursor-hooks", filepath.FromSlash(rel)))
+	require.NoError(t, err)
+	tests := []struct {
+		name     string
+		body     string
+		wantExit int
+	}{
+		{name: "cursor-native file passes", body: string(fixture), wantExit: 0},
+		{name: "malformed cursor file fails", body: `{"version":1,"hooks":{"stop":[{"hooks":[]}]}}`, wantExit: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := testutil.CreateTempDir(t)
+			gitInitAgents(t, dir)
+			writeLintFile(t, dir, "plugin/"+rel, tt.body)
+
+			res := testutil.RunCLI(t, dir, "validate", "--strict")
+
+			assert.Equal(t, tt.wantExit, res.ExitCode, "stdout:\n%s\nstderr:\n%s", res.Stdout, res.Stderr)
+			if tt.wantExit != 0 {
+				assert.Contains(t, res.Stdout, "AR507")
+			}
+		})
+	}
+}

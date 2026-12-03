@@ -6,6 +6,12 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **AR507 on Cursor-native hooks (#614).** A hooks file under `.cursor-plugin/` is validated against Cursor's format
+  (`version: 1`, camelCase events, flat `{command, matcher?, timeout?}` entries) instead of Claude's, so
+  `validate --strict` no longer fails on the hooks the cursor runtime generates. Claude hook files are checked as before.
+
 ## [5.16.0] - 2026-11-30
 
 ### Added

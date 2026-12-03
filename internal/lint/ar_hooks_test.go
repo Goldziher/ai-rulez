@@ -105,3 +105,51 @@ func TestHookSchemaAR507(t *testing.T) {
 		},
 	})
 }
+
+func TestCursorHooksSchemaAR507(t *testing.T) {
+	const cursorFile = "plugin/.cursor-plugin/hooks/hooks.json"
+	cursor := func(body string) map[string]string { return map[string]string{cursorFile: body} }
+	runRuleCases(t, []ruleCase{
+		{
+			name:   "cursor-native hooks pass",
+			files:  cursor(`{"version":1,"hooks":{"sessionStart":[{"command":"a.sh"}],"preToolUse":[{"command":"b.sh","matcher":"Shell","timeout":10}],"beforeSubmitPrompt":[{"command":"c.sh"}]}}`),
+			absent: []string{"AR507"},
+		},
+		{
+			name:  "cursor file with a Claude event",
+			files: cursor(`{"version":1,"hooks":{"PreToolUse":[{"command":"b.sh"}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "cursor file with a nested hooks list",
+			files: cursor(`{"version":1,"hooks":{"stop":[{"hooks":[{"type":"command","command":"x"}]}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "cursor entry without a command",
+			files: cursor(`{"version":1,"hooks":{"stop":[{"matcher":"x"}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "cursor file without a version",
+			files: cursor(`{"hooks":{"stop":[{"command":"x"}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "cursor file with a wrong version",
+			files: cursor(`{"version":2,"hooks":{"stop":[{"command":"x"}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "cursor entry with an invalid timeout",
+			files: cursor(`{"version":1,"hooks":{"stop":[{"command":"x","timeout":0}]}}`),
+			want:  []string{"AR507:hooks.json:1"},
+		},
+		{
+			name:  "claude hooks.json is still checked against the Claude schema",
+			files: map[string]string{"plugin/hooks/hooks.json": `{"hooks":{"sessionStart":[{"command":"x"}]}}`},
+			want:  []string{"AR507:hooks.json:1"},
+		},
+	})
+}
+
