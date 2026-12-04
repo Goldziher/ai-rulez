@@ -6,11 +6,18 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.17.0] - 2026-12-04
+
 ### Fixed
 
 - **AR507 on Cursor-native hooks (#614).** A hooks file under `.cursor-plugin/` is validated against Cursor's format
   (`version: 1`, camelCase events, flat `{command, matcher?, timeout?}` entries) instead of Claude's, so
   `validate --strict` no longer fails on the hooks the cursor runtime generates. Claude hook files are checked as before.
+
+### Changed
+
+- **Dependencies.** The Go modules (root, `tests/external`, `tools/skillbench`), the website packages, the
+  toolchain pins in `mise.toml` and the Poly version used by CI are updated.
 
 ## [5.16.0] - 2026-11-30
 

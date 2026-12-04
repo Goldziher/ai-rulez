@@ -12,7 +12,7 @@ WARN  2 rules/context items use an activation the target tool cannot express; th
 --- project tree
 .ai-rulez/ dir 0755
 .ai-rulez/.generated-manifest.json file 0644 1131 07de181dd67437c62d4207a58ade45c79dbba4d31ad6a1fe1a0d818a52da0d6d
-.ai-rulez/.generated-manifest.local.json file 0644 2470 f77243a28af85ffbcb05a4a247e6b9c89d2a4fef4d4c50bb5d899aa79a54d3d5
+.ai-rulez/.generated-manifest.local.json file 0644 2470 4ae73f4a11e5314a0fcc259c471271255cb80d943c87a7ba4c62c9efe67f602e
 .ai-rulez/agents/ dir 0755
 .ai-rulez/agents/architect.md file 0644 97 fc714ad19a3a1c9348f1a954f3a7d43dfa07a8640a114d2f7c14777f23871d72
 .ai-rulez/agents/tester.md file 0644 82 72927a1eaca26accd861c5afde228c7c585007302e27d927af597b36733b831a

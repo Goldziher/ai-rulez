@@ -35,7 +35,7 @@ WARN  3 rules/context items use an activation the target tool cannot express; th
 .agents/skills/ship/agents/openai.yaml file 0644 43 a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 .ai-rulez/ dir 0755
 .ai-rulez/.generated-manifest.json file 0644 2941 eef53cfa8566e7b016897ef0a1ced1b1d902b8d42bed9cc89c1d4ea70fef01db
-.ai-rulez/.generated-manifest.local.json file 0644 7053 4a41e7f9e1d7b57cd1770e9b6a6e0b3f494dd361b29ad12eb3a587e4c4961819
+.ai-rulez/.generated-manifest.local.json file 0644 7053 14584e3b4ad2aef3be92f8bc319b28962bc932f063e9d4c60caffd45e1df2ba1
 .ai-rulez/agents/ dir 0755
 .ai-rulez/agents/architect.md file 0644 97 fc714ad19a3a1c9348f1a954f3a7d43dfa07a8640a114d2f7c14777f23871d72
 .ai-rulez/agents/tester.md file 0644 82 72927a1eaca26accd861c5afde228c7c585007302e27d927af597b36733b831a
@@ -343,7 +343,7 @@ policy:
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 7053 4a41e7f9e1d7b57cd1770e9b6a6e0b3f494dd361b29ad12eb3a587e4c4961819
+.ai-rulez/.generated-manifest.local.json file 0644 7053 14584e3b4ad2aef3be92f8bc319b28962bc932f063e9d4c60caffd45e1df2ba1
 >>>>
 {
   "version": "1",
@@ -357,7 +357,7 @@ policy:
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "61a75400c9bb779df1f1f5dd84ba3daff8c73d6a3c42a8eb6c5007f79f9af03a"
+          "5d233a4ade5cdfdbc595f4b84ca0aa4fd4b3fb923afe57a39bf69dd0bf0c1d45"
         ]
       },
       {
@@ -434,8 +434,8 @@ policy:
           "PreToolUse"
         ],
         "elementSums": [
-          "6142df9f8b8fd4aa9ef31c70b56860147ed9c4f9b7a42b2024fed63fbcc7f4aa",
-          "918162700bd37dd097d269cb34e1ba43e8d656d70203c41bc123f5f15a1c1662"
+          "29b65803368bc4e85f49ba4af3eca0f4354b46776a9df9018683713b9235e243",
+          "6142df9f8b8fd4aa9ef31c70b56860147ed9c4f9b7a42b2024fed63fbcc7f4aa"
         ]
       },
       {
@@ -493,7 +493,7 @@ policy:
         ],
         "elementSums": [
           "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "fab29be241e384a73cc87eee52475535b408facd2f4efdaebfeb1d31fb9b81d2"
+          "da2c273566fc8955cd101255b92f06d0b443855887265f77357416a8ca552344"
         ]
       },
       {
@@ -558,18 +558,18 @@ policy:
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".agents/skills/ship/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    ".claude/settings.json": "f23dde0de6cfb85fb27472904bca2741c30ebd84d0873fa4c1edb0b24700d1db",
+    ".claude/settings.json": "1f9579274a70be151df5c729dfff5afc25ffdfb9bb0bf27acbb823c6decce65b",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".codex/agents/architect.toml": "100b7bc0d204d3f398585809f0f84c3b04581ea502d899f62797bafc05c53d13",
     ".codex/agents/tester.toml": "220954cc19dffd1eab6ef984b40645ae7a2380649877b4e4ed8a5b0ca54ea46c",
     ".codex/config.toml": "5622eb2adeeff9df6ab88f56f285db9f390f923958051105b68a4e90a142d15c",
-    ".codex/hooks.json": "03fdf546b51829b76e2d2f8417b26b8a7852c5f1be723746bf7521f0df2fd0e5",
+    ".codex/hooks.json": "e12678c413b2b9ea3703b1c2783057c3dcad2a7220dcecf15f6682f7b706fe5c",
     ".cursor/BUGBOT.md": "e27f8811597fc9462d5515790ad275947a409d8e535601f01498686437bbf180",
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "b9c9a85fda543525a94cc95a0478cad74ee9c894c92ebd6015f485968e3d703f",
+    ".cursor/hooks.json": "6298ca7261414c56783d302ae3f530ccd1509680d090d2f409c30fc24eeacfa0",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
     ".mcp.json": "3c58836c57158e851600f9a8d15fa7cf1f154da682c93432926b5b5392208c4c"
   }
