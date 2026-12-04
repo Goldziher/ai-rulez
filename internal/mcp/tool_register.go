@@ -104,6 +104,13 @@ func addTool[In any](s *Server, spec toolSpec, handler handlerFunc) {
 			if doc == nil {
 				return nil, nil, errors.New(text)
 			}
+			// The SDK leaves the structured output out of an error result, so the
+			// document an error carries (a refusal, a failed judge run) is set here.
+			raw, err := json.Marshal(doc)
+			if err != nil {
+				return nil, nil, fmt.Errorf("encoding the error document: %w", err)
+			}
+			res.StructuredContent = json.RawMessage(raw)
 			return res, doc, nil
 		}
 		s.emitToolTelemetry(ctx, tool.Name, wrapper)

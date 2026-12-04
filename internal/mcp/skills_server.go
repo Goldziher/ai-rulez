@@ -479,9 +479,9 @@ func (s *Server) WrapTransport(inner sdkmcp.Transport) sdkmcp.Transport {
 }
 
 // GuardLifecycle returns a transport that refuses a request sent before
-// initialize with -32600. The SDK refuses it too, but with error code 0, which is
-// not a JSON-RPC code; this is the one place that rewrites it, and it can go once
-// the SDK answers with -32600 itself.
+// initialize with -32600. The authoring server relies on the SDK for this (go-sdk
+// v1.9.0 and later answer with -32600 themselves); the skills server keeps the
+// guard because its sessionless protocol is not the SDK's lifecycle (see #305).
 func GuardLifecycle(inner sdkmcp.Transport) sdkmcp.Transport {
 	return &lifecycleTransport{inner: inner}
 }

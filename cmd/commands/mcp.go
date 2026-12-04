@@ -94,7 +94,6 @@ func runMCP(cmd *cobra.Command) error {
 		transport = srv.WrapTransport(transport)
 	} else {
 		srv = NewAuthoringMCPServer(append(authoringOptions(cmd), settings.options()...)...)
-		transport = mcp.GuardLifecycle(transport)
 	}
 
 	closeTelemetry := wireMCPTelemetry(srv)
