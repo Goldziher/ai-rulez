@@ -63,7 +63,7 @@ func checkHookSchema(r *runner) {
 		}
 		lines := r.fileLines(file)
 		problems := jsonHookProblems(raw)
-		if isCursorHooksFile(file) {
+		if isCursorHooksFile(r.tree.Top, file) {
 			problems = cursorHookProblems(root)
 		}
 		for _, p := range problems {

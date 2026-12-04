@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"path/filepath"
@@ -18,17 +19,26 @@ const cursorHooksVersion = 1
 // hooksLabel is the quoted "hooks" key as it appears in problem locations.
 const hooksLabel = `"hooks"`
 
-// cursorHookEvents are the camelCase events Cursor documents; the cursor
-// runtime generator maps Claude's events onto these.
+// cursorHookEvents are all the camelCase events Cursor documents. The cursor
+// runtime generator renders only the subset that Claude's events map onto, but
+// a hand-written Cursor hooks file may use any of them.
 var cursorHookEvents = []string{
 	"sessionStart", "sessionEnd", "beforeSubmitPrompt", "preToolUse", "postToolUse",
 	"postToolUseFailure", "subagentStart", "subagentStop", "preCompact", "stop",
+	"beforeShellExecution", "afterShellExecution", "beforeMCPExecution", "afterMCPExecution",
+	"beforeReadFile", "afterFileEdit", "afterAgentResponse", "afterAgentThought",
+	"beforeTabFileRead", "afterTabFileEdit",
 }
 
 // isCursorHooksFile reports whether a hooks file lies under a .cursor-plugin
-// directory, so it is in Cursor's format rather than Claude's.
-func isCursorHooksFile(file string) bool {
-	return slices.Contains(strings.Split(filepath.ToSlash(file), "/"), cursorPluginDir)
+// directory of the project, so it is in Cursor's format rather than Claude's.
+// root is the project root; directories above it do not count.
+func isCursorHooksFile(root, file string) bool {
+	rel, err := filepath.Rel(root, file)
+	if err != nil {
+		return false
+	}
+	return slices.Contains(strings.Split(filepath.ToSlash(rel), "/"), cursorPluginDir)
 }
 
 // cursorHookProblems checks a Cursor-native hooks file: a numeric version of 1
@@ -40,7 +50,7 @@ func cursorHookProblems(root map[string]json.RawMessage) []hookProblem {
 		out = append(out, hookProblem{kindShape, "", hooksLabel, fmt.Sprintf("a Cursor hooks file needs \"version\": %d", cursorHooksVersion)})
 	}
 	var byEvent map[string]json.RawMessage
-	if json.Unmarshal(root[keyHooks], &byEvent) != nil {
+	if json.Unmarshal(root[keyHooks], &byEvent) != nil || byEvent == nil {
 		return append(out, hookProblem{kindShape, "", hooksLabel, `"hooks" must be an object keyed by event name`})
 	}
 	events := make([]string, 0, len(byEvent))
@@ -64,7 +74,7 @@ func cursorEventProblems(event string, raw json.RawMessage) []hookProblem {
 		out = append(out, hookProblem{"event", event, quoteNeedle(event), fmt.Sprintf("hook event %q is not a Cursor event, so the hook never fires%s", event, hint)})
 	}
 	var entries []map[string]json.RawMessage
-	if json.Unmarshal(raw, &entries) != nil {
+	if json.Unmarshal(raw, &entries) != nil || entries == nil {
 		return append(out, hookProblem{kindShape, event, quoteNeedle(event), fmt.Sprintf("%s must be a list of flat entries ({\"command\": ...})", event)})
 	}
 	for _, e := range entries {
@@ -86,7 +96,7 @@ func cursorEntryProblems(event string, e map[string]json.RawMessage) []hookProbl
 	}
 	if raw, has := e["matcher"]; has {
 		var s string
-		if json.Unmarshal(raw, &s) != nil {
+		if json.Unmarshal(raw, &s) != nil || string(bytes.TrimSpace(raw)) == "null" {
 			add("matcher-type", `"matcher"`, "%s matcher must be a string", event)
 		}
 	}
