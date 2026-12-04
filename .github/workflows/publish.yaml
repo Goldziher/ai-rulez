@@ -32,7 +32,7 @@ permissions:
 
 env:
   # Release archives every platform must contribute (windows/arm64 is not supported).
-  ARCHIVE_TARGETS: "linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64"
+  ARCHIVE_TARGETS: "linux_amd64 linux_arm64 darwin_arm64 windows_amd64"
 
 jobs:
   meta:
@@ -268,9 +268,6 @@ jobs:
           - goos: darwin
             goarch: arm64
             os: macos-26
-          - goos: darwin
-            goarch: amd64
-            os: macos-26-intel
           - goos: windows
             goarch: amd64
             os: windows-latest

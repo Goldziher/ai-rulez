@@ -25,8 +25,8 @@ Or run it without installing:
 npx ai-rulez@latest init acme
 ```
 
-The package is a thin launcher for the `ai-rulez` Go binary. The binary for your platform (Linux and macOS on amd64
-and arm64, Windows on amd64) arrives from the npm registry as an optional `@ai-rulez/<os>-<cpu>` dependency, so
+The package is a thin launcher for the `ai-rulez` Go binary. The binary for your platform (Linux on amd64 and arm64,
+macOS on arm64, Windows on amd64) arrives from the npm registry as an optional `@ai-rulez/<os>-<cpu>` dependency, so
 installing needs no access beyond the registry. If that dependency is missing, for example after `--omit=optional`, the
 launcher downloads the binary from the matching GitHub release on the first run and verifies its SHA-256 checksum.
 Linux binaries need glibc; Alpine (musl) is not supported.
@@ -48,8 +48,8 @@ Set the tools you use in `.ai-rulez/config.toml` with `presets = ["claude", "cur
 ## Private registries and offline installs
 
 To avoid the GitHub download, publish the package with binaries in `bin/` named `ai-rulez-linux-amd64`,
-`ai-rulez-linux-arm64`, `ai-rulez-darwin-amd64`, `ai-rulez-darwin-arm64` or `ai-rulez-windows-amd64.exe`. The launcher
-uses a packaged binary first. If the Windows binary needs `liter_llm_ffi.dll`, add it as `bin/liter_llm_ffi.dll`.
+`ai-rulez-linux-arm64`, `ai-rulez-darwin-arm64` or `ai-rulez-windows-amd64.exe`. The launcher
+uses a packaged binary first. Intel macOS (x86_64) is not supported. If the Windows binary needs `liter_llm_ffi.dll`, add it as `bin/liter_llm_ffi.dll`.
 
 ## Other channels
 

@@ -5,7 +5,7 @@
 #   Without --push the formula goes to stdout.
 #   With --push it is committed to Goldziher/homebrew-tap (Formula/ai-rulez.rb, branch main) using
 #   HOMEBREW_TAP_GITHUB_TOKEN; an unchanged formula is a no-op, so reruns are idempotent.
-# Fails closed: a missing checksum for any of the four Homebrew platforms is an error.
+# Fails closed: a missing checksum for any of the three Homebrew platforms is an error.
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
@@ -27,11 +27,10 @@ sha_for() {
 }
 
 MAC_ARM="$(sha_for darwin_arm64)"
-MAC_X64="$(sha_for darwin_amd64)"
 LINUX_ARM="$(sha_for linux_arm64)"
 LINUX_X64="$(sha_for linux_amd64)"
 
-for pair in "darwin_arm64:$MAC_ARM" "darwin_amd64:$MAC_X64" "linux_arm64:$LINUX_ARM" "linux_amd64:$LINUX_X64"; do
+for pair in "darwin_arm64:$MAC_ARM" "linux_arm64:$LINUX_ARM" "linux_amd64:$LINUX_X64"; do
   if [ -z "${pair#*:}" ]; then
     echo "missing checksum for ${pair%%:*} in $SUMS" >&2
     exit 1
@@ -55,14 +54,10 @@ class AiRulez < Formula
   license all_of: ["MIT", "Apache-2.0"]
 
   on_macos do
-    on_arm do
-      url "${BASE}/ai-rulez_${VERSION}_darwin_arm64.tar.gz"
-      sha256 "${MAC_ARM}"
-    end
-    on_intel do
-      url "${BASE}/ai-rulez_${VERSION}_darwin_amd64.tar.gz"
-      sha256 "${MAC_X64}"
-    end
+    depends_on arch: :arm64
+
+    url "${BASE}/ai-rulez_${VERSION}_darwin_arm64.tar.gz"
+    sha256 "${MAC_ARM}"
   end
 
   on_linux do

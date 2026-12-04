@@ -50,6 +50,11 @@ else
     ;;
   esac
 
+  if [[ "$PLATFORM" == "darwin" && "$ARCH" == "amd64" ]]; then
+    echo "Intel macOS (x86_64) is not supported; ai-rulez ships Apple Silicon (arm64) builds only" >&2
+    exit 1
+  fi
+
   ext="tar.gz"
   if [[ "$PLATFORM" == "windows" ]]; then
     ext="zip"

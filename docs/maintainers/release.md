@@ -39,7 +39,7 @@ The workflow does the rest:
 | `meta`            | Parses the tag, fails unless every version surface equals it (`release-bump.sh check`) and the liter-llm version resolves from `go.mod`. Detects what is already published. |
 | `create_release`  | Creates the GitHub release as a **draft** (a `-rc.N` tag is marked pre-release).                          |
 | `build`           | One job per platform (below): fetch the pinned native library, `go build` with cgo, smoke-test, package.  |
-| `checksums`       | Verifies the archive set is exactly the expected five, writes `checksums.txt`, uploads everything to the draft. |
+| `checksums`       | Verifies the archive set is exactly the expected four, writes `checksums.txt`, uploads everything to the draft. |
 | `provenance`      | SLSA provenance over every binary and archive; uploads one `<archive>.sigstore.json` per archive.         |
 | `finalize_release`| Promotes the draft only when archives, `checksums.txt` and provenance are all attached.                   |
 | `publish_npm` / `publish_pypi` / `publish_homebrew` | Publish after the release is public. Homebrew is skipped for `-rc.N`.            |
@@ -113,10 +113,9 @@ push), and the same ref identity is carried.
 | `ai-rulez_<v>_linux_amd64.tar.gz`         | `ubuntu-latest`    | `debian:bookworm`       | verified in the v5.4.0 publish run |
 | `ai-rulez_<v>_linux_arm64.tar.gz`         | `ubuntu-24.04-arm` | `debian:bookworm`       | verified in the v5.4.0 publish run |
 | `ai-rulez_<v>_darwin_arm64.tar.gz`        | `macos-26`         | host, macOS 14.0 target | from v5.9.2 |
-| `ai-rulez_<v>_darwin_amd64.tar.gz`        | `macos-26-intel`   | host, macOS 14.0 target | from v5.9.2 |
 | `ai-rulez_<v>_windows_amd64.zip`          | `windows-latest`   | host (MinGW gcc)        | verified in the v5.4.0 publish run; see below |
 
-`windows/arm64` is not supported. Archive names and `checksums.txt` are unchanged from the GoReleaser era. The archive
+`windows/arm64` and Intel macOS (`darwin/amd64`) are not supported. Archive names and `checksums.txt` are unchanged from the GoReleaser era. The archive
 root holds `ai-rulez`/`ai-rulez.exe`, `README.md` and `LICENSE` as before, plus `THIRD_PARTY_NOTICES.md` and
 `LICENSES/`, which are new. `scripts/release/package_npm.py` and `scripts/release/package_wheels.py` wrap these archives into the npm platform
 packages and PyPI wheels (see [Registry packages](#registry-packages)); the wrappers' fallback download extracts only
@@ -124,7 +123,7 @@ the binary (and on Windows any `.dll` beside it). Everything still fails closed 
 entry is missing or does not match.
 
 The darwin builds set `MACOSX_DEPLOYMENT_TARGET=14.0` (`scripts/package-release.sh`): without it the minimum macOS
-follows the runner image, so 5.9.0's Intel binary built on `macos-15-intel` required macOS 15. The publish workflow fails
+follows the runner image, so a build on a newer image would require that newer macOS. The publish workflow fails
 a darwin archive whose `LC_BUILD_VERSION` minimum is not 14.0.
 
 Builds use `-trimpath -buildvcs=false -ldflags "-s -w -X main.version=<version>"`; archives have fixed mtimes, sorted
@@ -195,10 +194,10 @@ the installed binary.
 The `publish_npm` and `publish_pypi` jobs download the finalized release's archives and `checksums.txt`, verify every
 archive against it, and wrap the binaries (the bytes the provenance job attested) without rebuilding them:
 
-- npm: five `@ai-rulez/{linux-x64,linux-arm64,darwin-x64,darwin-arm64,win32-x64}` packages, then the root `ai-rulez`
+- npm: four `@ai-rulez/{linux-x64,linux-arm64,darwin-arm64,win32-x64}` packages, then the root `ai-rulez`
   package with exact-version `optionalDependencies`. The root is published last, so a failed run never leaves a root
   whose dependencies are missing. A rerun skips the platform packages that already exist.
-- PyPI: five platform wheels (`macosx_14_0_*`, `win_amd64`, `manylinux_2_<N>_*` with N taken from the highest glibc
+- PyPI: four platform wheels (`macosx_14_0_*`, `win_amd64`, `manylinux_2_<N>_*` with N taken from the highest glibc
   symbol in the binary) next to the sdist and the pure wheel, uploaded with `skip-existing`.
 
 Both packagers take `--only os_arch` for local rehearsals. The release workflow never passes it.

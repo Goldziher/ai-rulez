@@ -95,24 +95,22 @@ class NpmPackaging(Base):
     def manifest(self, directory: str) -> dict:
         return json.loads((self.out / directory / "package.json").read_text())
 
-    def test_five_packages_with_expected_fields(self) -> None:
+    def test_four_packages_with_expected_fields(self) -> None:
         names = self.run_npm()
         self.assertEqual(
             sorted(names),
             [
                 "@ai-rulez/darwin-arm64",
-                "@ai-rulez/darwin-x64",
                 "@ai-rulez/linux-arm64",
                 "@ai-rulez/linux-x64",
                 "@ai-rulez/win32-x64",
             ],
         )
         dirs = sorted(p.name for p in self.out.iterdir())
-        self.assertEqual(dirs, ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "root", "win32-x64"])
+        self.assertEqual(dirs, ["darwin-arm64", "linux-arm64", "linux-x64", "root", "win32-x64"])
         expected = {
             "linux-x64": ("linux", "x64", ["glibc"]),
             "linux-arm64": ("linux", "arm64", ["glibc"]),
-            "darwin-x64": ("darwin", "x64", None),
             "darwin-arm64": ("darwin", "arm64", None),
             "win32-x64": ("win32", "x64", None),
         }
@@ -154,7 +152,7 @@ class NpmPackaging(Base):
         manifest = json.loads(raw)
         self.assertEqual(manifest["version"], VERSION)
         deps = manifest["optionalDependencies"]
-        self.assertEqual(len(deps), 5)
+        self.assertEqual(len(deps), 4)
         self.assertEqual(set(deps.values()), {VERSION})
         self.assertEqual(list(deps), sorted(deps))
 
@@ -170,7 +168,7 @@ class NpmPackaging(Base):
     @unittest.skipIf(os.name == "nt", "POSIX mode bits")
     def test_exec_bit_on_posix_binaries(self) -> None:
         self.run_npm()
-        for directory in ("linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64"):
+        for directory in ("linux-x64", "linux-arm64", "darwin-arm64"):
             mode = (self.out / directory / "bin" / "ai-rulez").stat().st_mode & 0o777
             self.assertEqual(mode, 0o755, directory)
 
@@ -183,7 +181,7 @@ class NpmPackaging(Base):
         finally:
             sys.stdout = old
         self.assertEqual(code, 0)
-        self.assertEqual(len(json.loads(stdout.getvalue())["packages"]), 5)
+        self.assertEqual(len(json.loads(stdout.getvalue())["packages"]), 4)
 
 
 class ArchiveVerification(Base):
@@ -210,7 +208,7 @@ class ArchiveVerification(Base):
         make_archives(self.archives)
         sums = self.archives / "checksums.txt"
         sums.write_text(sums.read_text() + sums.read_text().splitlines()[0] + "\n")
-        self.assertEqual(len(package_npm.package_all(self.archives, VERSION, self.out)), 5)
+        self.assertEqual(len(package_npm.package_all(self.archives, VERSION, self.out)), 4)
 
     def test_version_with_trailing_newline_is_rejected(self) -> None:
         with self.assertRaisesRegex(_archives.ArchiveError, "invalid version"):
@@ -257,13 +255,18 @@ class ArchiveVerification(Base):
 
     def test_symlink_member(self) -> None:
         make_archives(self.archives)
-        name = _archives.archive_name(VERSION, "darwin", "amd64")
+        name = _archives.archive_name(VERSION, "darwin", "arm64")
         link = tarfile.TarInfo("ai-rulez")
         link.type = tarfile.SYMTYPE
         link.linkname = "/bin/sh"
         make_tar(self.archives / name, {}, extra=[link])
         write_checksums(self.archives)
         self.expect("link member 'ai-rulez'")
+
+    def test_intel_macos_is_not_a_target(self) -> None:
+        self.assertNotIn(("darwin", "amd64"), _archives.TARGETS)
+        with self.assertRaisesRegex(_archives.ArchiveError, "unknown target 'darwin_amd64'"):
+            _archives.parse_only("darwin_amd64")
 
     def test_invalid_version(self) -> None:
         make_archives(self.archives)

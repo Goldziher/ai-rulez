@@ -6,6 +6,13 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Removed
+
+- **Intel macOS (`darwin_amd64`) release artifacts.** Releases no longer ship the `darwin_amd64` archive, the
+  `@ai-rulez/darwin-x64` npm package or the `macosx_14_0_x86_64` wheel, and the Homebrew formula is Apple Silicon only
+  on macOS. The npm and PyPI launchers, `scripts/pre-commit/run-ai-rulez.sh` and `scripts/setup-liter-llm.sh` fail
+  with an explicit "Intel macOS (x86_64) is not supported" error on an Intel Mac.
+
 ## [5.16.0] - 2026-11-30
 
 ### Added

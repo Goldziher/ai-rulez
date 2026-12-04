@@ -17,7 +17,7 @@ architecture and version, and put `ai-rulez` on `PATH`. They need no Go, Node or
 | Platform | Supported |
 | --- | --- |
 | Linux amd64, arm64 | yes (glibc 2.36 or newer; Alpine/musl is not supported) |
-| macOS amd64, arm64 | yes |
+| macOS arm64 | yes (Intel macOS is not supported) |
 | Windows amd64 | yes |
 | Windows arm64 | no |
 

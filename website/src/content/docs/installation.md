@@ -58,7 +58,7 @@ on first run and checks it against the release checksums.
 uv tool install ai-rulez
 ```
 
-Release binaries are built for Linux and macOS (amd64 and arm64) and Windows (amd64). Linux binaries need glibc 2.36 or
+Release binaries are built for Linux (amd64 and arm64), macOS (arm64 only; Intel macOS is not supported) and Windows (amd64). Linux binaries need glibc 2.36 or
 newer; Alpine (musl) is not supported.
 
 ## Run without installing
