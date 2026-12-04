@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 )
 
@@ -466,7 +466,7 @@ func TestLintReportRendersJSONAndSARIF(t *testing.T) {
 		data, err := report.SARIF()
 
 		require.NoError(t, err)
-		require.NoError(t, sarifcheck.Validate(data), string(data))
+		require.NoError(t, sarifout.Validate(data), string(data))
 		var doc struct {
 			Runs []struct {
 				Results []struct {
@@ -486,7 +486,7 @@ func TestLintReportRendersJSONAndSARIF(t *testing.T) {
 		data, err := report.SARIFWith(airulez.SARIFOptions{Version: "1.2.3", RootURI: "file:///work/svc"})
 
 		require.NoError(t, err)
-		require.NoError(t, sarifcheck.Validate(data))
+		require.NoError(t, sarifout.Validate(data))
 		assert.Contains(t, string(data), `"version": "1.2.3"`)
 		assert.Contains(t, string(data), `"uri": "file:///work/svc/"`)
 	})
@@ -567,6 +567,6 @@ func TestCheckDocumentOptionsAndErrors(t *testing.T) {
 		data, err := report.SARIF()
 
 		require.NoError(t, err)
-		require.NoError(t, sarifcheck.Validate(data))
+		require.NoError(t, sarifout.Validate(data))
 	})
 }
