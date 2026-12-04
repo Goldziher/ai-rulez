@@ -2,7 +2,7 @@
   "name": "ai-rulez-docs",
   "type": "module",
   "version": "0.0.1",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
