@@ -13,12 +13,12 @@ import (
 
 // Default limits of a scan.
 const (
-	DefaultMaxItems      = 20000
-	DefaultMaxFileBytes  = 1 << 20
-	DefaultMaxDepth      = 32
-	DefaultMaxEntries    = 200000
-	DefaultMaxImportDeep = 5
-	DefaultMaxImports    = 64
+	DefaultMaxItems       = 20000
+	DefaultMaxFileBytes   = 1 << 20
+	DefaultMaxDepth       = 32
+	DefaultMaxEntries     = 200000
+	DefaultMaxImportDepth = 5
+	DefaultMaxImports     = 64
 )
 
 // Limits bound a scan. A zero field selects its default; a negative one is
@@ -310,7 +310,7 @@ func (l Limits) normalized() (Limits, error) {
 	l.MaxItems = def(l.MaxItems, DefaultMaxItems)
 	l.MaxDepth = def(l.MaxDepth, DefaultMaxDepth)
 	l.MaxEntries = def(l.MaxEntries, DefaultMaxEntries)
-	l.MaxImportDepth = def(l.MaxImportDepth, DefaultMaxImportDeep)
+	l.MaxImportDepth = def(l.MaxImportDepth, DefaultMaxImportDepth)
 	l.MaxImports = def(l.MaxImports, DefaultMaxImports)
 	if l.MaxFileBytes == 0 {
 		l.MaxFileBytes = DefaultMaxFileBytes

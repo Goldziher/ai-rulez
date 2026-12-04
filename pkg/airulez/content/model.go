@@ -156,6 +156,7 @@ type ImportStatus string
 
 // The import outcomes.
 const (
+	// ImportResolved is a target that was read.
 	ImportResolved ImportStatus = "resolved"
 	// ImportMissing is a target that does not exist.
 	ImportMissing ImportStatus = "missing"
