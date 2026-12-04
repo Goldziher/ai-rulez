@@ -59,7 +59,7 @@ func itemGlobs(main []byte) []string {
 		return nil
 	}
 	parsed, _ := parseFrontmatter(fm)
-	for _, key := range []string{litGlobs, "paths"} {
+	for _, key := range []string{litGlobs, litPaths} {
 		if globs := globList(parsed[key]); len(globs) > 0 {
 			return globs
 		}

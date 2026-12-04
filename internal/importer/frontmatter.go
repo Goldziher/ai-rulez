@@ -230,7 +230,7 @@ func (t *ruleTranslator) translateKey(k string, v any) {
 		if s, ok := v.(string); ok {
 			t.out.Description = strings.TrimSpace(s)
 		}
-	case litGlobs, "paths", "fileMatchPattern":
+	case litGlobs, litPaths, "fileMatchPattern":
 		t.out.Globs = append(t.out.Globs, globsFrom(v)...)
 	case "applyTo":
 		t.applyTo(v)
@@ -380,7 +380,7 @@ var auxKnownKeys = map[string]bool{
 	litName: true, litDescription: true, "model": true, litTools: true, skillsDir: true, litTargets: true,
 	"aliases": true, "keywords": true, "priority": true, "usage": true, "shortcut": true, "category": true,
 	"effort": true, "short-description": true, litLicense: true, "compatibility": true, litMetadata: true,
-	"allowed-tools": true, "activation": true, litGlobs: true, "paths": true,
+	"allowed-tools": true, "activation": true, litGlobs: true, litPaths: true,
 }
 
 // reviewAuxFrontmatter inspects the frontmatter of an agent, command or skill.

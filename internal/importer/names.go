@@ -11,6 +11,7 @@ const (
 	litHooks                   = "hooks"
 	litAlways                  = "always"
 	litGlobs                   = "globs"
+	litPaths                   = "paths"
 	litName                    = "name"
 	litLicense                 = "license"
 	litYAMLStr                 = "!!str"

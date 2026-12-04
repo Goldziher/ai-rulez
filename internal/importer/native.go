@@ -297,7 +297,7 @@ func scopeToDir(text, dir string) string {
 	if _, ok := parsed[litGlobs]; ok {
 		return text
 	}
-	if _, ok := parsed["paths"]; ok {
+	if _, ok := parsed[litPaths]; ok {
 		return text
 	}
 	if rest := strings.Trim(fm, "\n"); rest != "" {
