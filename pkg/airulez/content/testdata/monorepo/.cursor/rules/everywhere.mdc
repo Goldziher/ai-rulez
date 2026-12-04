@@ -1,0 +1,6 @@
+---
+description: Applies everywhere
+alwaysApply: true
+globs: "**/*.go"
+---
+Always.

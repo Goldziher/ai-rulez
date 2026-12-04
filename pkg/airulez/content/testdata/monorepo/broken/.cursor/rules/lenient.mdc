@@ -1,0 +1,5 @@
+---
+description: Unquoted glob
+globs: **/*.ts
+---
+Body.

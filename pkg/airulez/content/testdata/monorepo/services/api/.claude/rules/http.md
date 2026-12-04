@@ -1,0 +1,4 @@
+---
+paths: handlers/**
+---
+Validate input.

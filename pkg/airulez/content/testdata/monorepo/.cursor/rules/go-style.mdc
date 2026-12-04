@@ -1,0 +1,5 @@
+---
+description: Go style
+globs: "**/*.go"
+---
+Use gofmt.
