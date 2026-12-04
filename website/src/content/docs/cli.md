@@ -643,7 +643,7 @@ writes `react.ai-rulez.mdc` beside it with a warning, so delete the imported rul
 
 | Importer | Reads |
 | -------- | ----- |
-| `native` | Root files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules`, ...), rule folders (`.cursor/rules`, `.github/instructions`, `.kiro/steering`, `.windsurf/rules`, `.clinerules`, ...), skills, agents and commands of every preset, MCP files (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, ...), and hooks and permissions (`.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`, ...) |
+| `native` | Root files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules`, ...) and the `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `BUGBOT.md` files of subdirectories, rule folders (`.cursor/rules`, `.github/instructions`, `.kiro/steering`, `.windsurf/rules`, `.clinerules`, ...), skills, agents and commands of every preset, MCP files (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, ...), and hooks and permissions (`.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`, ...) |
 | `rulesync` | A [rulesync](https://github.com/dyoshikawa/rulesync) project: `rulesync.jsonc` and `.rulesync/` |
 | `apm` | A [Microsoft APM](https://github.com/microsoft/apm) project: `apm.yml`, `.apm/`, `apm_modules/`, `apm.lock.yaml` |
 | `tessl` | `tessl.json` and the vendored `.tessl/` plugins, with their eval scenarios as [eval cases](/ai-rulez/evals/) |
@@ -664,6 +664,17 @@ generated output. `--from native,rulesync` reads both.
 | `needs-action` | `AR9F3` | You have to do something: set an environment variable, run `ai-rulez lock`, review a commented hook |
 | `unsupported` | `AR9F4` | ai-rulez has no equivalent |
 
+#### JSON report
+
+`--format json` prints the report that [`schema/convert-report.schema.json`](https://github.com/Goldziher/ai-rulez/blob/main/schema/convert-report.schema.json)
+describes. Every item of it names where it came from:
+
+- Each entry of `findings` has an `origin`, the input file the finding is about (equal to `source`).
+- Each entry of `files` has an `origin`, the input file the planned file was built from (`(project)` for
+  `config.toml`), the content `kind`, and the `globs` the item is scoped to.
+- In a dry run, each entry of `files` also has the full planned `content`, so a conversion can be inspected without
+  writing anything: `ai-rulez convert --dry-run --format json`. A write leaves `content` out.
+
 `AR9F5` marks a write blocked by the security scan, and `AR9F0` an input file that cannot be parsed at all. These
 codes appear in the convert report only, never in `validate`.
 
@@ -671,6 +682,13 @@ codes appear in the convert report only, never in `validate`.
 
 - **Frontmatter** is translated: Cursor `alwaysApply`/`globs`, Copilot `applyTo`, Kiro `inclusion` and Windsurf
   `trigger` become `activation`, `globs` and `description`.
+- **Nested instruction files** (`docs/AGENTS.md`, `services/api/CLAUDE.md`, `BUGBOT.md`, ...) become context scoped to
+  their directory: `docs/AGENTS.md` is `context/agents-docs.md` with `globs: ['docs/**']`, unless its own frontmatter
+  already sets `globs` or `paths`. The walk is the one the `agents` source uses: eight directories deep, no symlinks,
+  hidden and dependency directories skipped, and a directory with an ai-rulez configuration of its own is a project
+  and is left out.
+- **Copilot `excludeAgent`** is carried as the item property `metadata.excludeAgent` of the rule and reported as
+  `mapped`. ai-rulez does not apply it; a preset renders it only if it copies `metadata`.
 - **Secrets**: a literal credential in an MCP server's `env`, `headers`, arguments or URL is replaced by a `${VAR}`
   reference (`needs-action`); the value is never printed or written. Set the variable before you run `generate`.
 - **Hooks and `allow` rules** are written as a commented block at the end of `config.toml` until you pass

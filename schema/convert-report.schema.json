@@ -39,11 +39,12 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["status", "source"],
+        "required": ["status", "source", "origin"],
         "additionalProperties": false,
         "properties": {
           "status": { "enum": ["mapped", "approximated", "dropped", "needs-action", "unsupported"] },
           "source": { "type": "string", "description": "Input file." },
+          "origin": { "type": "string", "description": "The input file the finding is about; always equal to source, spelled out so every item of the report has one." },
           "field": { "type": "string", "description": "Field or construct inside the source." },
           "target": { "type": "string", "description": "Where it went; empty when dropped." },
           "reason": { "type": "string" },
@@ -55,11 +56,15 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["path", "action"],
+        "required": ["path", "action", "origin"],
         "additionalProperties": false,
         "properties": {
           "path": { "type": "string", "description": "Relative to the config directory." },
-          "action": { "enum": ["create", "unchanged", "overwrite", "merge", "conflict", "manual"] }
+          "action": { "enum": ["create", "unchanged", "overwrite", "merge", "conflict", "manual"] },
+          "origin": { "type": "string", "description": "The input file the planned file was built from; \"(project)\" for config.toml, which is built from the whole project." },
+          "kind": { "enum": ["rule", "context", "skill", "agent", "command", "check"], "description": "Content kind of the planned file. Absent for config.toml and bundle files." },
+          "globs": { "type": "array", "items": { "type": "string" }, "description": "File globs the planned item is scoped to (a nested instruction file is scoped to its directory)." },
+          "content": { "type": "string", "description": "Full planned content of the file. Present in a dry run (nothing written) for text files." }
         }
       }
     },

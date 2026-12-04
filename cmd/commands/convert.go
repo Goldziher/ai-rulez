@@ -88,7 +88,8 @@ When a rulesync, APM or Tessl project is detected, auto skips native: the tool f
 to their inputs are generated output. Use --from native,rulesync to read both.
 
 Nothing is written unless --write is given. Without --write or --dry-run, a
-terminal gets a dry run and a script is asked to choose. Existing .ai-rulez/
+terminal gets a dry run and a script is asked to choose. A dry run with --format
+json returns the full planned content and globs of every file. Existing .ai-rulez/
 files are never overwritten without --force; --domain NAME imports beside them.
 An existing config.toml is never replaced, not even with --force: new presets,
 [[mcp_servers]] and [[installed_skills]] are merged into it (existing entries

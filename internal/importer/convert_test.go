@@ -164,8 +164,8 @@ func TestNativePlan_RuleFrontmatter(t *testing.T) {
 			name:         "copilot applyTo",
 			path:         ".github/instructions/a.instructions.md",
 			content:      "---\napplyTo: \"src/**,lib/**\"\nexcludeAgent: code-review\n---\nBody\n",
-			wantContains: []string{"activation: glob", "src/**", "lib/**"},
-			wantFinding:  &Finding{Status: StatusDropped, Field: "excludeAgent"},
+			wantContains: []string{"activation: glob", "src/**", "lib/**", "metadata:", "excludeAgent: code-review"},
+			wantFinding:  &Finding{Status: StatusMapped, Field: "excludeAgent", Target: "metadata.excludeAgent"},
 		},
 		{
 			name:         "kiro fileMatch",

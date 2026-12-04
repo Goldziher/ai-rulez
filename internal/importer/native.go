@@ -79,6 +79,7 @@ func (n nativeImporter) Plan(fsys fs.FS, opt Options) (*Plan, error) {
 			p.add(newFinding(StatusDropped, s.Path, "", "", "expected a file, found a directory"))
 		}
 	}
+	n.importNested(p, r)
 	importMCP(p, r)
 	importClaudeSettings(p, r)
 	importCursorPermissions(p, r)
@@ -250,6 +251,59 @@ func (n nativeImporter) importRootFile(p *Plan, r *reader, file string, opt Opti
 		}
 		p.Items = append(p.Items, Item{Kind: KindContext, Name: secName, Sources: []string{file}, Main: ensureNewline(body)})
 	}
+}
+
+// importNested imports the instruction files of subdirectories (docs/AGENTS.md,
+// services/api/CLAUDE.md) as context scoped to their directory (`<dir>/**`), unless
+// their own frontmatter already scopes them. The walk is the one the agents source
+// uses; a directory that is a project of its own is left to that project.
+func (n nativeImporter) importNested(p *Plan, r *reader) {
+	found, complete := ConvertWalker().Find(r.fsys)
+	if !complete {
+		p.add(newFinding(StatusUnsupported, "(project)", "", "",
+			"stopped looking for nested instruction files: the project has more than a bounded number of entries"))
+	}
+	names := NestedNames(found)
+	for _, f := range found {
+		file := f.Path()
+		data, ok := n.readOrReport(p, r, file)
+		if !ok {
+			continue
+		}
+		text := normalizeText(string(data))
+		switch {
+		case pointerOnly.MatchString(strings.TrimSpace(text)):
+			p.add(newFinding(StatusDropped, file, "", "", "only points at another file ("+strings.TrimSpace(text)+")"))
+			p.Pointers = append(p.Pointers, file)
+		case strings.TrimSpace(text) == "":
+			p.add(newFinding(StatusDropped, file, "", "", "file is empty"))
+		default:
+			text = scopeToDir(n.nestRootKeys(p, file, text), f.Dir)
+			p.Items = append(p.Items, Item{Kind: KindContext, Name: names[f], Sources: []string{file}, Main: ensureNewline(text)})
+		}
+	}
+}
+
+// scopeToDir adds the glob `<dir>/**` to the frontmatter of text, creating the
+// frontmatter when there is none. A file whose frontmatter already scopes it
+// (globs or paths) keeps its own scope.
+func scopeToDir(text, dir string) string {
+	scope := "globs:\n  - " + "'" + strings.ReplaceAll(ScopeGlob(dir), "'", "''") + "'" + "\n"
+	fm, body, has := splitFrontmatter(text)
+	if !has {
+		return "---\n" + scope + "---\n\n" + text
+	}
+	parsed, _ := parseFrontmatter(fm)
+	if _, ok := parsed[litGlobs]; ok {
+		return text
+	}
+	if _, ok := parsed["paths"]; ok {
+		return text
+	}
+	if rest := strings.Trim(fm, "\n"); rest != "" {
+		scope += rest + "\n"
+	}
+	return "---\n" + scope + "---\n" + body
 }
 
 // nestRootKeys keeps a root file's frontmatter keys that no tool reads (title,

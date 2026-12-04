@@ -47,6 +47,7 @@ const (
 	litCommands                = "commands"
 	litChecks                  = "checks"
 	litMetadata                = "metadata"
+	litExcludeAgent            = "excludeAgent"
 	litSessionEnd              = "SessionEnd"
 	litPostToolUse             = "PostToolUse"
 	litUserPromptSubmit        = "UserPromptSubmit"

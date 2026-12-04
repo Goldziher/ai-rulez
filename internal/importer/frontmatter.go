@@ -175,6 +175,9 @@ type ruleFM struct {
 	Globs       []string `yaml:"globs,omitempty"`
 	Priority    string   `yaml:"priority,omitempty"`
 	Targets     []string `yaml:"targets,omitempty"`
+	// Metadata holds the properties ai-rulez carries without acting on them
+	// (Copilot's excludeAgent).
+	Metadata map[string]string `yaml:"metadata,omitempty"`
 }
 
 var validActivations = map[string]bool{litAlways: true, litGlob: true, autoFrom: true, ActionManual: true}
@@ -243,11 +246,30 @@ func (t *ruleTranslator) translateKey(k string, v any) {
 		t.setActivation(k, v)
 	case "priority":
 		t.setPriority(k, v)
+	case litExcludeAgent:
+		t.keepProperty(k, v)
 	case litName:
 		// The rule is named after its file.
 	default:
 		t.drop(k, "frontmatter key has no ai-rulez equivalent")
 	}
+}
+
+// keepProperty carries a key no ai-rulez field holds as an item property
+// (`metadata.<key>` of the rule), so the value survives the conversion. Only a
+// string value is carried; any other is dropped.
+func (t *ruleTranslator) keepProperty(key string, v any) {
+	s, ok := v.(string)
+	if !ok || strings.TrimSpace(s) == "" {
+		t.drop(key, "value is not a non-empty string")
+		return
+	}
+	if t.out.Metadata == nil {
+		t.out.Metadata = map[string]string{}
+	}
+	t.out.Metadata[key] = strings.TrimSpace(s)
+	t.findings = append(t.findings, newFinding(StatusMapped, t.source, key, "metadata."+key,
+		"kept as an item property of the rule; ai-rulez does not apply it, and a preset renders it only if it copies metadata"))
 }
 
 // applyTo reads a Copilot applyTo: a catch-all glob means always on.
@@ -329,7 +351,7 @@ func dedupeSorted(in []string) []string {
 // renderRule writes a rule file: optional frontmatter, then the body.
 func renderRule(meta ruleFM, body string) ([]byte, error) {
 	var b strings.Builder
-	if meta.Description != "" || meta.Activation != "" || len(meta.Globs) > 0 || meta.Priority != "" || len(meta.Targets) > 0 {
+	if meta.Description != "" || meta.Activation != "" || len(meta.Globs) > 0 || meta.Priority != "" || len(meta.Targets) > 0 || len(meta.Metadata) > 0 {
 		var buf bytes.Buffer
 		enc := yaml.NewEncoder(&buf)
 		enc.SetIndent(2)
