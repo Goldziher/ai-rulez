@@ -313,6 +313,7 @@ cached_binary() {
 
   xberg_assert_status 1
   xberg_assert_output_contains "Intel macOS (x86_64) is not supported"
+  xberg_assert_trace_empty
   [ ! -d "$AI_RULEZ_CACHE_DIR" ]
 }
 
