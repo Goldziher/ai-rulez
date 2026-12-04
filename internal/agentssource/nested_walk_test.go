@@ -12,13 +12,14 @@ import (
 
 	"github.com/Goldziher/ai-rulez/v5/internal/ambient"
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
+	"github.com/Goldziher/ai-rulez/v5/internal/importer"
 	"github.com/Goldziher/ai-rulez/v5/internal/testutil"
 )
 
-func nestedDirs(found []nestedFile) []string {
+func nestedDirs(found []importer.NestedFile) []string {
 	out := make([]string, 0, len(found))
 	for _, f := range found {
-		out = append(out, f.dir)
+		out = append(out, f.Dir)
 	}
 	return out
 }
@@ -42,7 +43,7 @@ func TestNestedWalkStopsAtTheEntryBound(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Act
-			found, complete := nestedWalker{maxEntries: tt.maxEntries}.find(fsys)
+			found, complete := agentsWalker(tt.maxEntries).Find(fsys)
 
 			// Assert
 			assert.Equal(t, tt.wantComplete, complete)
@@ -62,7 +63,7 @@ func TestReadNestedWarnsWhenTheWalkIsCutShort(t *testing.T) {
 	cfg := &config.Config{BaseDir: root, Host: ambient.Host{Log: rec}}
 
 	// Act
-	got := readNestedWith(context.Background(), cfg, os.DirFS(root), map[string]bool{}, nestedWalker{maxEntries: 4})
+	got := readNestedWith(context.Background(), cfg, os.DirFS(root), map[string]bool{}, agentsWalker(4))
 
 	// Assert
 	require.Len(t, rec.Level("WARN"), 1)
