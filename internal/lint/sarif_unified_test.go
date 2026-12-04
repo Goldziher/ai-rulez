@@ -1,0 +1,314 @@
+package lint
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/Goldziher/ai-rulez/v5/internal/config"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
+)
+
+// sarifOf renders c as SARIF and checks it against the official schema.
+func sarifOf(t *testing.T, c Combined, o SARIFOptions) sarifout.Log {
+	t.Helper()
+	var buf bytes.Buffer
+	require.NoError(t, WriteSARIFWith(&buf, c, o))
+	require.NoError(t, sarifcheck.Validate(buf.Bytes()), buf.String())
+	var log sarifout.Log
+	require.NoError(t, json.Unmarshal(buf.Bytes(), &log))
+	require.Len(t, log.Runs, 1)
+	return log
+}
+
+// fingerprintsByRule maps "<rule>@<file>" to the partial fingerprints of that
+// result, so two runs over a moved file compare without their line numbers.
+func fingerprintsByRule(log sarifout.Log) map[string]string {
+	out := map[string]string{}
+	for _, r := range log.Runs[0].Results {
+		if len(r.Locations) == 0 {
+			continue
+		}
+		key := r.RuleID + "@" + r.Locations[0].PhysicalLocation.ArtifactLocation.URI + " " + r.Message.Text
+		out[key] = r.PartialFingerprints[sarifFingerprint]
+	}
+	return out
+}
+
+func startLines(log sarifout.Log) map[string]int {
+	out := map[string]int{}
+	for _, r := range log.Runs[0].Results {
+		if len(r.Locations) == 0 || r.Locations[0].PhysicalLocation.Region == nil {
+			continue
+		}
+		out[r.RuleID+"@"+r.Locations[0].PhysicalLocation.ArtifactLocation.URI+" "+r.Message.Text] = r.Locations[0].PhysicalLocation.Region.StartLine
+	}
+	return out
+}
+
+func combinedOf(t *testing.T, root string) Combined {
+	t.Helper()
+	return Combine([]*Report{lintReport(t, root)})
+}
+
+func TestSARIFFingerprintsSurviveLineShifts(t *testing.T) {
+	tests := []struct {
+		name         string
+		insert       string
+		wantSameLine bool
+	}{
+		{name: "blank lines above the finding", insert: "\n\n\n"},
+		{name: "prose above the finding", insert: "Some new prose.\nAnd another line.\n"},
+		{name: "nothing inserted", insert: "", wantSameLine: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := changedProject(t)
+			before := sarifOf(t, combinedOf(t, root), SARIFOptions{})
+			links := filepath.Join(root, ".ai-rulez/rules/links.md")
+			body, err := os.ReadFile(links)
+			require.NoError(t, err)
+			// The new lines go below the frontmatter, above the findings.
+			text := strings.Replace(string(body), "---\nSee", "---\n"+tt.insert+"See", 1)
+			require.NoError(t, os.WriteFile(links, []byte(text), 0o644))
+
+			after := sarifOf(t, combinedOf(t, root), SARIFOptions{})
+
+			fpBefore, fpAfter := fingerprintsByRule(before), fingerprintsByRule(after)
+			require.NotEmpty(t, fpBefore)
+			assert.Equal(t, fpBefore, fpAfter, "fingerprints must not depend on the line number")
+			for _, fp := range fpAfter {
+				assert.NotEmpty(t, fp)
+			}
+			linesBefore, linesAfter := startLines(before), startLines(after)
+			moved := 0
+			for k, line := range linesBefore {
+				if linesAfter[k] != line {
+					moved++
+				}
+			}
+			if tt.wantSameLine {
+				assert.Zero(t, moved)
+			} else {
+				assert.Positive(t, moved, "the test must really shift a finding, or it proves nothing")
+			}
+		})
+	}
+}
+
+func TestSARIFFingerprintChangesWhenTheFlaggedLineChanges(t *testing.T) {
+	root := changedProject(t)
+	before := fingerprintsByRule(sarifOf(t, combinedOf(t, root), SARIFOptions{}))
+	links := filepath.Join(root, ".ai-rulez/rules/links.md")
+	body, err := os.ReadFile(links)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(links, []byte(strings.Replace(string(body), "[gone](missing.md)", "[gone](vanished.md)", 1)), 0o644))
+
+	after := fingerprintsByRule(sarifOf(t, combinedOf(t, root), SARIFOptions{}))
+
+	assert.NotEqual(t, before, after, "an edit of the flagged line is a different finding")
+}
+
+func TestSARIFRealRunCarriesRegionAndLogicalLocations(t *testing.T) {
+	log := sarifOf(t, combinedOf(t, changedProject(t)), SARIFOptions{})
+
+	var link *sarifout.Result
+	for i := range log.Runs[0].Results {
+		r := &log.Runs[0].Results[i]
+		if r.RuleID == CodeLinkUnresolved && r.Locations[0].PhysicalLocation.ArtifactLocation.URI == ".ai-rulez/rules/links.md" {
+			link = r
+		}
+	}
+	require.NotNil(t, link)
+	loc := link.Locations[0]
+	assert.Equal(t, ".ai-rulez/rules/links.md", loc.PhysicalLocation.ArtifactLocation.URI)
+	assert.Equal(t, "%SRCROOT%", loc.PhysicalLocation.ArtifactLocation.URIBaseID)
+	region := loc.PhysicalLocation.Region
+	assert.Equal(t, 4, region.StartLine)
+	assert.Equal(t, 1, region.StartColumn)
+	assert.Greater(t, region.EndColumn, region.StartColumn)
+	require.Len(t, loc.LogicalLocations, 1)
+	assert.Equal(t, sarifout.Logical{Name: "links", FullyQualifiedName: "rule/links", Kind: "rule"}, loc.LogicalLocations[0])
+}
+
+func TestSARIFRunMetadata(t *testing.T) {
+	tests := []struct {
+		name     string
+		rootURI  string
+		wantBase sarifout.Artifact
+		wantWD   *sarifout.Artifact
+	}{
+		{
+			name:     "no root disclosed",
+			wantBase: sarifout.Artifact{Description: &sarifout.Text{Text: "the repository root"}},
+		},
+		{
+			name:    "root disclosed",
+			rootURI: "file:///work/repo",
+			wantBase: sarifout.Artifact{
+				URI: "file:///work/repo/", Description: &sarifout.Text{Text: "the repository root"},
+			},
+			wantWD: &sarifout.Artifact{URI: "file:///work/repo"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			run := sarifOf(t, sampleCombined(), SARIFOptions{Version: "9.9.9", RootURI: tt.rootURI}).Runs[0]
+
+			assert.Equal(t, "9.9.9", run.Tool.Driver.Version)
+			assert.Equal(t, tt.wantBase, run.OriginalURIBaseIDs["SRCROOT"])
+			require.Len(t, run.Invocations, 1)
+			assert.True(t, run.Invocations[0].ExecutionSuccessful)
+			assert.Equal(t, tt.wantWD, run.Invocations[0].WorkingDirectory)
+			require.Len(t, run.Taxonomies, 1)
+			assert.Equal(t, analyzerTaxonomy, run.Taxonomies[0].Name)
+			for _, rule := range run.Tool.Driver.Rules {
+				require.Len(t, rule.Relationships, 1, rule.ID)
+				assert.Equal(t, analyzerTaxonomy, rule.Relationships[0].Target.ToolComponent.Name)
+			}
+		})
+	}
+}
+
+func TestSARIFSafeFixIsExported(t *testing.T) {
+	root := fixProject(t)
+	log := sarifOf(t, combinedOf(t, root), SARIFOptions{})
+
+	byRule := map[string]sarifout.Result{}
+	for _, r := range log.Runs[0].Results {
+		byRule[r.RuleID] = r
+	}
+	key := byRule[CodeFrontmatterKey]
+	require.Len(t, key.Fixes, 1, "a safe single-line edit is exported")
+	change := key.Fixes[0].ArtifactChanges[0]
+	assert.Equal(t, ".ai-rulez/skills/deploy-helper/SKILL.md", change.ArtifactLocation.URI)
+	repl := change.Replacements[0]
+	assert.Equal(t, "allowed-tools: Read", repl.InsertedContent.Text)
+	assert.Equal(t, 4, repl.DeletedRegion.StartLine)
+	assert.Equal(t, 1, repl.DeletedRegion.StartColumn)
+	assert.Equal(t, len("allowed_tools: Read")+1, repl.DeletedRegion.EndColumn)
+
+	assert.Empty(t, byRule[CodeSkillNameInvalid].Fixes, "an unsafe fix is never offered to a tool that applies fixes")
+	assert.Empty(t, byRule[CodeScriptNotExecutable].Fixes, "a mode change has no SARIF replacement")
+}
+
+func TestSARIFBaselineStates(t *testing.T) {
+	c := sampleCombined()
+	r := &Report{Root: ".", Findings: c.Findings}
+	res := ApplyBaseline(r, &Baseline{Version: 1, Entries: []BaselineEntry{
+		{Fingerprint: "ar1:aaaaaaaaaaaaaaaaaaaaaaaa", Reason: "test fixture"},
+		{Fingerprint: "ar1:gone", Code: CodeLinkUnresolved, File: "docs/old.md", Message: "link gone.md does not exist"},
+	}}, "lint-baseline.json", "2026-10-05")
+	r.Baseline = &res
+
+	run := sarifOf(t, Combine([]*Report{r}), SARIFOptions{}).Runs[0]
+
+	states := map[string]string{}
+	for _, res := range run.Results {
+		states[res.PartialFingerprints[sarifFingerprint]] = res.BaselineState
+	}
+	assert.Equal(t, map[string]string{
+		"ar1:aaaaaaaaaaaaaaaaaaaaaaaa": "unchanged",
+		"ar1:bbbbbbbbbbbbbbbbbbbbbbbb": "new",
+		"ar1:cccccccccccccccccccccccc": "new",
+		"ar1:gone":                     "absent",
+	}, states)
+	for _, res := range run.Results {
+		if res.BaselineState == "unchanged" {
+			require.Len(t, res.Suppressions, 1, "an accepted finding is suppressed, not dropped")
+			assert.Equal(t, "external", res.Suppressions[0].Kind)
+			assert.Equal(t, "test fixture", res.Suppressions[0].Justification)
+		} else {
+			assert.Empty(t, res.Suppressions)
+		}
+	}
+}
+
+func TestSARIFWithoutABaselineHasNoBaselineState(t *testing.T) {
+	run := sarifOf(t, sampleCombined(), SARIFOptions{}).Runs[0]
+
+	for _, res := range run.Results {
+		assert.Empty(t, res.BaselineState)
+	}
+}
+
+func TestSARIFScanProblemsAreResultsAndNotifications(t *testing.T) {
+	c := Combine([]*Report{{
+		Root:     ".",
+		Notices:  []string{"docs/x.bin: not linted (not a content file)"},
+		Problems: []ScanProblem{{Kind: ProblemUnreadable, File: ".ai-rulez/rules/locked.md", Message: "the file could not be read, so it was not linted"}},
+		Scope:    &ChangedScope{Since: "main", Depth: 1, Truncated: 3},
+	}})
+
+	run := sarifOf(t, c, SARIFOptions{}).Runs[0]
+
+	got := map[string]sarifout.Result{}
+	for _, r := range run.Results {
+		got[r.RuleID] = r
+	}
+	require.Len(t, got, 3)
+	assert.Equal(t, "warning", got[ruleScanUnreadable].Level)
+	assert.Equal(t, ".ai-rulez/rules/locked.md", got[ruleScanUnreadable].Locations[0].PhysicalLocation.ArtifactLocation.URI)
+	assert.Equal(t, "note", got[ruleScanNotLinted].Level)
+	assert.Equal(t, "docs/x.bin", got[ruleScanNotLinted].Locations[0].PhysicalLocation.ArtifactLocation.URI)
+	assert.Equal(t, "warning", got[ruleScanTruncated].Level)
+	assert.Empty(t, got[ruleScanTruncated].Locations, "a truncated scope names no file")
+	assert.Len(t, run.Invocations[0].Notifications, 3)
+	for _, r := range run.Results {
+		assert.Equal(t, r.RuleID, run.Tool.Driver.Rules[*r.RuleIndex].ID)
+	}
+}
+
+func TestUnreadableContentFileBecomesAScanProblem(t *testing.T) {
+	root := changedProject(t)
+	cfg, err := config.LoadConfig(context.Background(), root)
+	require.NoError(t, err)
+	tree, err := LoadTree(root)
+	require.NoError(t, err)
+	// The file was loaded, then went away before the lint read it.
+	require.NoError(t, os.Remove(filepath.Join(root, ".ai-rulez/rules/unrelated.md")))
+
+	rep, err := Run(cfg, tree)
+
+	require.NoError(t, err)
+	require.Len(t, rep.Problems, 1)
+	assert.Equal(t, ProblemUnreadable, rep.Problems[0].Kind)
+	assert.True(t, strings.HasSuffix(rep.Problems[0].File, ".ai-rulez/rules/unrelated.md"), rep.Problems[0].File)
+	run := sarifOf(t, Combine([]*Report{rep}), SARIFOptions{}).Runs[0]
+	var ids []string
+	for _, r := range run.Results {
+		ids = append(ids, r.RuleID)
+	}
+	assert.Contains(t, ids, ruleScanUnreadable)
+}
+
+func TestLineSpan(t *testing.T) {
+	tests := []struct {
+		name         string
+		text         string
+		wantCol, end int
+	}{
+		{"plain", "hello", 1, 6},
+		{"indented", "    hello  ", 5, 10},
+		{"tab indent", "\thello", 2, 7},
+		{"multibyte counts code points", "é x", 1, 4},
+		{"blank", "   ", 0, 0},
+		{"empty", "", 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			col, end := lineSpan(tt.text)
+
+			assert.Equal(t, tt.wantCol, col)
+			assert.Equal(t, tt.end, end)
+		})
+	}
+}

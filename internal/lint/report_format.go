@@ -43,6 +43,10 @@ func IsFormat(name string) bool {
 type WriteOptions struct {
 	// Version is the ai-rulez release, recorded as the SARIF tool version.
 	Version string
+	// RootURI is the file URI of the repository root, recorded as the SARIF
+	// %SRCROOT% and working directory. Empty (the CLI's default) keeps the
+	// document free of machine-specific paths.
+	RootURI string
 	// FailOn is the threshold JUnit uses to tell a failure from a skipped note.
 	FailOn string
 	// Quiet drops the text report's summary lines (the totals and the per-code
@@ -58,7 +62,7 @@ func Write(w io.Writer, format string, c Combined, o WriteOptions) error {
 	case FormatJSON:
 		return WriteJSON(w, c)
 	case FormatSARIF:
-		return WriteSARIF(w, c, o.Version)
+		return WriteSARIFWith(w, c, SARIFOptions{Version: o.Version, RootURI: o.RootURI})
 	case FormatGitHub:
 		return WriteGitHub(w, c)
 	case FormatJUnit:

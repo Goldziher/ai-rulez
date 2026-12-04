@@ -26,6 +26,19 @@
               "defaultConfiguration": {
                 "level": "error"
               },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "security",
+                    "toolComponent": {
+                      "name": "ai-rulez-analyzers"
+                    }
+                  },
+                  "kinds": [
+                    "relevant"
+                  ]
+                }
+              ],
               "properties": {
                 "analyzer": "security",
                 "scope": "file",
@@ -53,6 +66,19 @@
               "defaultConfiguration": {
                 "level": "warning"
               },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "references",
+                    "toolComponent": {
+                      "name": "ai-rulez-analyzers"
+                    }
+                  },
+                  "kinds": [
+                    "relevant"
+                  ]
+                }
+              ],
               "properties": {
                 "analyzer": "references",
                 "scope": "file",
@@ -80,6 +106,19 @@
               "defaultConfiguration": {
                 "level": "warning"
               },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "references",
+                    "toolComponent": {
+                      "name": "ai-rulez-analyzers"
+                    }
+                  },
+                  "kinds": [
+                    "relevant"
+                  ]
+                }
+              ],
               "properties": {
                 "analyzer": "references",
                 "scope": "file",
@@ -91,6 +130,18 @@
               }
             }
           ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "the repository root"
+          }
         }
       },
       "results": [
@@ -170,9 +221,28 @@
           }
         }
       ],
-      "invocations": [
+      "taxonomies": [
         {
-          "executionSuccessful": true
+          "name": "ai-rulez-analyzers",
+          "shortDescription": {
+            "text": "the check families of ai-rulez"
+          },
+          "taxa": [
+            {
+              "id": "references",
+              "name": "references",
+              "shortDescription": {
+                "text": "references checks"
+              }
+            },
+            {
+              "id": "security",
+              "name": "security",
+              "shortDescription": {
+                "text": "security checks"
+              }
+            }
+          ]
         }
       ]
     }

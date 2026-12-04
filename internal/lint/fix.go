@@ -39,8 +39,11 @@ const (
 // already there, and FinalNewline makes the file end with a newline; an edit
 // that only inserts has Old == New.
 type Edit struct {
-	File         string // absolute
-	Line         int    // 1-based
+	File string // absolute
+	// Path is File relative to the repository root, slash separated; set by the
+	// run, empty when File lies outside the repository.
+	Path         string
+	Line         int // 1-based
 	Old          string
 	New          string
 	After        string

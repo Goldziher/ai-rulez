@@ -22,6 +22,7 @@ func (r *runner) checkItem(it *item) {
 	if !it.isDoc {
 		data, ok := r.fileContent(it.abs)
 		if !ok {
+			r.noteUnreadable(it.abs)
 			return
 		}
 		raw = data

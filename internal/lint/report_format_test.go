@@ -9,9 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kaptinlin/jsonschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
 )
 
 func sampleCombined() Combined {
@@ -76,18 +78,8 @@ func TestFormatsEmptyReport(t *testing.T) {
 
 func validateSARIF(t *testing.T, doc []byte) {
 	t.Helper()
-	schemaBytes, err := os.ReadFile(filepath.Join("testdata", "sarif-schema-2.1.0.json"))
-	require.NoError(t, err)
-	compiled, err := jsonschema.NewCompiler().Compile(schemaBytes)
-	require.NoError(t, err)
-	var v any
-	require.NoError(t, json.Unmarshal(doc, &v))
-	res := compiled.Validate(v)
-	if !res.IsValid() {
-		for field, e := range res.Errors {
-			t.Errorf("SARIF schema violation at %s: %v", field, e)
-		}
-		t.Fatalf("SARIF output does not match the SARIF 2.1.0 schema:\n%s", doc)
+	if err := sarifcheck.Validate(doc); err != nil {
+		t.Fatalf("%v\n%s", err, doc)
 	}
 }
 
@@ -97,13 +89,7 @@ func TestSARIFMatchesOfficialSchema(t *testing.T) {
 
 func TestSARIFSchemaRejectsBrokenDocument(t *testing.T) {
 	// The validator must be able to fail, or the test above proves nothing.
-	schemaBytes, err := os.ReadFile(filepath.Join("testdata", "sarif-schema-2.1.0.json"))
-	require.NoError(t, err)
-	compiled, err := jsonschema.NewCompiler().Compile(schemaBytes)
-	require.NoError(t, err)
-	var v any
-	require.NoError(t, json.Unmarshal([]byte(`{"version":"2.0.0","runs":[{"tool":{}}]}`), &v))
-	assert.False(t, compiled.Validate(v).IsValid())
+	require.Error(t, sarifcheck.Validate([]byte(`{"version":"2.0.0","runs":[{"tool":{}}]}`)))
 }
 
 func TestSARIFContent(t *testing.T) {
@@ -114,7 +100,7 @@ func TestSARIFContent(t *testing.T) {
 					Rules []struct {
 						ID         string         `json:"id"`
 						HelpURI    string         `json:"helpUri"`
-						Help       sarifOutText   `json:"help"`
+						Help       sarifout.Text  `json:"help"`
 						Properties map[string]any `json:"properties"`
 						Default    struct {
 							Level string `json:"level"`
