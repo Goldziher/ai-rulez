@@ -28,7 +28,10 @@ const sidebar = [
       { label: "Installed skills", slug: "installed-skills" },
       { label: "Installed plugins", slug: "installed-plugins" },
       { label: ".agents as a source", slug: "agents-source" },
-      { label: "Config without a .ai-rulez folder", slug: "config-without-folder" },
+      {
+        label: "Config without a .ai-rulez folder",
+        slug: "config-without-folder",
+      },
       { label: "Local configuration", slug: "local-overrides" },
       { label: "Worktree provisioning", slug: "worktree" },
       { label: "Catalog", slug: "catalog" },
@@ -187,20 +190,109 @@ export default defineConfig({
         src: "./src/assets/logo.png",
         alt: "AI-Rulez",
       },
-      favicon: "/favicon-32.png",
+      favicon: "/favicon.ico",
       customCss: ["./src/styles/custom.css"],
-      social: [{ icon: "github", label: "GitHub", href: "https://github.com/Goldziher/ai-rulez" }],
+      social: [
+        {
+          icon: "github",
+          label: "GitHub",
+          href: "https://github.com/Goldziher/ai-rulez",
+        },
+      ],
       editLink: {
         baseUrl: "https://github.com/Goldziher/ai-rulez/edit/main/website/",
       },
       head: [
         {
           tag: "link",
-          attrs: { rel: "apple-touch-icon", href: "/ai-rulez/apple-touch-icon.png" },
+          attrs: {
+            rel: "icon",
+            type: "image/png",
+            sizes: "32x32",
+            href: "/ai-rulez/favicon-32.png",
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "icon",
+            type: "image/png",
+            sizes: "48x48",
+            href: "/ai-rulez/favicon-48.png",
+          },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "icon",
+            type: "image/png",
+            sizes: "192x192",
+            href: "/ai-rulez/favicon-192.png",
+          },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "manifest", href: "/ai-rulez/site.webmanifest" },
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "alternate",
+            type: "text/plain",
+            title: "llms.txt",
+            href: "/ai-rulez/llms.txt",
+          },
+        },
+        { tag: "meta", attrs: { name: "theme-color", content: "#9cc3d9" } },
+        {
+          tag: "meta",
+          attrs: { name: "application-name", content: "AI-Rulez" },
         },
         {
           tag: "meta",
-          attrs: { property: "og:image", content: "https://goldziher.github.io/ai-rulez/og.png" },
+          attrs: { name: "author", content: "Na'aman Hirschfeld" },
+        },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image:alt",
+            content: "AI-Rulez: one source for every AI coding assistant",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            name: "twitter:image:alt",
+            content: "AI-Rulez: one source for every AI coding assistant",
+          },
+        },
+        {
+          tag: "script",
+          attrs: { type: "application/ld+json" },
+          content: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "AI-Rulez",
+            url: SITE,
+            description: "One source for the rules, skills and settings of every AI coding assistant.",
+            image: `${SITE}favicon-192.png`,
+          }),
+        },
+        {
+          tag: "link",
+          attrs: {
+            rel: "apple-touch-icon",
+            href: "/ai-rulez/apple-touch-icon.png",
+          },
+        },
+        {
+          tag: "meta",
+          attrs: {
+            property: "og:image",
+            content: "https://goldziher.github.io/ai-rulez/og.png",
+          },
         },
         {
           tag: "meta",
@@ -208,7 +300,10 @@ export default defineConfig({
         },
         {
           tag: "meta",
-          attrs: { name: "twitter:image", content: "https://goldziher.github.io/ai-rulez/og.png" },
+          attrs: {
+            name: "twitter:image",
+            content: "https://goldziher.github.io/ai-rulez/og.png",
+          },
         },
       ],
       plugins: [

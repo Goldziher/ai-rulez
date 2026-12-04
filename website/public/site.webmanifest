@@ -1,0 +1,14 @@
+{
+  "name": "AI-Rulez",
+  "short_name": "AI-Rulez",
+  "description": "One source for the rules, skills and settings of every AI coding assistant.",
+  "start_url": "/ai-rulez/",
+  "scope": "/ai-rulez/",
+  "display": "browser",
+  "background_color": "#9cc3d9",
+  "theme_color": "#9cc3d9",
+  "icons": [
+    { "src": "/ai-rulez/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ai-rulez/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
