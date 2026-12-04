@@ -270,6 +270,7 @@ global internal/lint/ar_credtable.go 3
 global internal/lint/ar_exfil.go 7
 global internal/lint/ar_frontmatter.go 11
 global internal/lint/ar_hooks.go 1
+global internal/lint/ar_hooks_cursor.go 1
 global internal/lint/ar_imports.go 1
 global internal/lint/ar_malware.go 1
 global internal/lint/ar_manifest_data.go 2

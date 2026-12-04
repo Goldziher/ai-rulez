@@ -154,7 +154,7 @@ func configHookProblems(groups []config.HookGroup) []hookProblem {
 func jsonHookProblems(raw json.RawMessage) []hookProblem {
 	var byEvent map[string]json.RawMessage
 	if json.Unmarshal(raw, &byEvent) != nil {
-		return []hookProblem{{kindShape, "", `"hooks"`, `"hooks" must be an object keyed by event name`}}
+		return []hookProblem{{kindShape, "", hooksLabel, `"hooks" must be an object keyed by event name`}}
 	}
 	events := make([]string, 0, len(byEvent))
 	for e := range byEvent {

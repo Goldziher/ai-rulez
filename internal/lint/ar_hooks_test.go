@@ -152,4 +152,3 @@ func TestCursorHooksSchemaAR507(t *testing.T) {
 		},
 	})
 }
-

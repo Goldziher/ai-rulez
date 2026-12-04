@@ -15,6 +15,9 @@ const cursorPluginDir = ".cursor-plugin"
 // cursorHooksVersion is the schema version Cursor requires at the top of a hooks file.
 const cursorHooksVersion = 1
 
+// hooksLabel is the quoted "hooks" key as it appears in problem locations.
+const hooksLabel = `"hooks"`
+
 // cursorHookEvents are the camelCase events Cursor documents; the cursor
 // runtime generator maps Claude's events onto these.
 var cursorHookEvents = []string{
@@ -34,11 +37,11 @@ func cursorHookProblems(root map[string]json.RawMessage) []hookProblem {
 	var out []hookProblem
 	var version float64
 	if raw, ok := root["version"]; !ok || json.Unmarshal(raw, &version) != nil || version != cursorHooksVersion {
-		out = append(out, hookProblem{kindShape, "", `"hooks"`, fmt.Sprintf("a Cursor hooks file needs \"version\": %d", cursorHooksVersion)})
+		out = append(out, hookProblem{kindShape, "", hooksLabel, fmt.Sprintf("a Cursor hooks file needs \"version\": %d", cursorHooksVersion)})
 	}
 	var byEvent map[string]json.RawMessage
 	if json.Unmarshal(root[keyHooks], &byEvent) != nil {
-		return append(out, hookProblem{kindShape, "", `"hooks"`, `"hooks" must be an object keyed by event name`})
+		return append(out, hookProblem{kindShape, "", hooksLabel, `"hooks" must be an object keyed by event name`})
 	}
 	events := make([]string, 0, len(byEvent))
 	for e := range byEvent {
@@ -76,7 +79,7 @@ func cursorEntryProblems(event string, e map[string]json.RawMessage) []hookProbl
 		out = append(out, hookProblem{kind, event, needle, fmt.Sprintf(format, args...)})
 	}
 	if _, nested := e[keyHooks]; nested {
-		add(kindShape, `"hooks"`, "a Cursor %s entry is flat: put \"command\" on the entry instead of a nested \"hooks\" list", event)
+		add(kindShape, hooksLabel, "a Cursor %s entry is flat: put \"command\" on the entry instead of a nested \"hooks\" list", event)
 	}
 	if v, has := jsonString(e, hookTypeCommand); !has || strings.TrimSpace(v) == "" {
 		add("field", quoteNeedle(event), "a Cursor %s entry needs a non-empty %q", event, hookTypeCommand)
