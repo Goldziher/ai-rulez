@@ -12,18 +12,18 @@ UV_PYTHON_DOWNLOADS = "never"
 [tools]
 go = "1.27.4"
 python = "3.15.2"
-uv = "0.13.7"
+uv = "0.13.10"
 actionlint = "1.7.12"
 "pipx:build" = "1.6.1"
-node = "26.13.0"
-pnpm = "12.18.0"
-"github:Goldziher/poly" = "0.33.1"
-"github:Goldziher/adrlint" = "0.4.1"
+node = "26.13.1"
+pnpm = "12.23.0"
+"github:Goldziher/poly" = "0.36.1"
+"github:Goldziher/adrlint" = "0.5.2"
 golangci-lint = "2.15.0"
-shfmt = "3.14.1"
-shellcheck = "0.11.0"
+shfmt = "3.15.0"
+shellcheck = "0.12.0"
 "go:golang.org/x/exp/cmd/gorelease" = "v0.0.0-20261106192419-47ce03d25ef0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 "go:golang.org/x/perf/cmd/benchstat" = "v0.0.0-20261009192801-be2c69fb417e"
 
 [tools.bats]
@@ -31,7 +31,7 @@ version = "1.14.0"
 os = ["linux", "macos"]
 
 [tools.vhs]
-version = "0.12.1"
+version = "2.0.0"
 os = ["linux", "macos"]
 
 [tasks."adr:check"]
