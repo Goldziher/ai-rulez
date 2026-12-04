@@ -8,6 +8,7 @@ import (
 
 	"github.com/samber/oops"
 
+	"github.com/Goldziher/ai-rulez/v5/internal/ambient"
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/lint"
 )
@@ -53,7 +54,7 @@ func finishLint(cfg *config.Config, rep *lint.Report, baseline *lint.Baseline, o
 // today is the YYYY-MM-DD date baseline entries expire against.
 func today(now time.Time) string {
 	if now.IsZero() {
-		now = time.Now()
+		now = ambient.Clock(nil).Now()
 	}
 	return now.UTC().Format("2006-01-02")
 }

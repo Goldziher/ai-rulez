@@ -41,6 +41,8 @@ type SARIFOptions struct {
 }
 
 // sarifLevel maps a severity to a SARIF result level.
+const propTags = "tags"
+
 func sarifLevel(s Severity) string { return sarifout.Level(string(s)) }
 
 // securitySeverity is the CVSS-like score GitHub code scanning reads from the
@@ -78,7 +80,7 @@ func sarifRuleFor(code string, def Severity) sarifout.Rule {
 		help = info.Describe
 	}
 	analyzer := AnalyzerFor(code)
-	props := map[string]any{"tags": ruleTags(code), "analyzer": analyzer.Name, "scope": analyzer.Scope}
+	props := map[string]any{propTags: ruleTags(code), "analyzer": analyzer.Name, "scope": analyzer.Scope}
 	if isSecurityCode(code) {
 		props["security-severity"] = securitySeverity(info.Default)
 	}
@@ -108,7 +110,7 @@ func scanProblemRule(id, name, desc, level string) sarifout.Rule {
 	return sarifout.Rule{
 		ID: id, Name: name, ShortDescription: &sarifout.Text{Text: name}, FullDescription: &sarifout.Text{Text: desc},
 		HelpURI: docsBase, DefaultConfiguration: &sarifout.Configuration{Level: level},
-		Properties: map[string]any{"tags": []string{"scan", "ai-instructions"}},
+		Properties: map[string]any{propTags: []string{"scan", "ai-instructions"}},
 	}
 }
 
@@ -168,7 +170,8 @@ func BuildSARIF(c Combined, o SARIFOptions) sarifout.Log {
 		}
 	}
 	if c.Baseline != nil {
-		for _, e := range c.Baseline.Stale {
+		for i := range c.Baseline.Stale {
+			e := &c.Baseline.Stale[i]
 			if _, ok := codes[e.Code]; !ok {
 				codes[e.Code] = SeverityInfo
 			}
@@ -339,7 +342,8 @@ func (b *sarifBuilder) addAbsent(c Combined) {
 	if c.Baseline == nil {
 		return
 	}
-	for _, e := range c.Baseline.Stale {
+	for i := range c.Baseline.Stale {
+		e := &c.Baseline.Stale[i]
 		msg := "the accepted finding is fixed or removed"
 		if e.Message != "" {
 			msg += ": " + e.Message
