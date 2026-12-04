@@ -3,42 +3,232 @@
   "version": "2.1.0",
   "runs": [
     {
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "arguments": [],
+            "text": "the repository root"
+          },
+          "index": -1
+        }
+      },
+      "addresses": [],
+      "graphs": [],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "notificationConfigurationOverrides": [],
+          "ruleConfigurationOverrides": [],
+          "toolConfigurationNotifications": [],
+          "toolExecutionNotifications": []
+        }
+      ],
+      "language": "en-US",
+      "logicalLocations": [],
+      "newlineSequences": [
+        "\r\n",
+        "\n"
+      ],
+      "policies": [],
+      "redactionTokens": [],
+      "results": [
+        {
+          "partialFingerprints": {
+            "aiRulezFingerprint/v1": "ar1:aaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "attachments": [],
+          "codeFlows": [],
+          "fixes": [],
+          "graphTraversals": [],
+          "graphs": [],
+          "kind": "fail",
+          "level": "error",
+          "locations": [
+            {
+              "annotations": [],
+              "id": -1,
+              "logicalLocations": [],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": -1,
+                  "uri": ".ai-rulez/rules/a%20b.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "byteOffset": -1,
+                  "charOffset": -1,
+                  "startLine": 7
+                }
+              },
+              "relationships": []
+            }
+          ],
+          "message": {
+            "arguments": [],
+            "text": "AWS access key id AKIA**** found"
+          },
+          "properties": {
+            "security-severity": "8.0"
+          },
+          "rank": -1,
+          "relatedLocations": [],
+          "ruleId": "AR001",
+          "ruleIndex": 0,
+          "stacks": [],
+          "taxa": []
+        },
+        {
+          "partialFingerprints": {
+            "aiRulezFingerprint/v1": "ar1:bbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "attachments": [],
+          "codeFlows": [],
+          "fixes": [],
+          "graphTraversals": [],
+          "graphs": [],
+          "kind": "fail",
+          "level": "warning",
+          "locations": [
+            {
+              "annotations": [],
+              "id": -1,
+              "logicalLocations": [],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": -1,
+                  "uri": ".ai-rulez/skills/s/SKILL.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "byteOffset": -1,
+                  "charOffset": -1,
+                  "startLine": 12
+                }
+              },
+              "relationships": []
+            }
+          ],
+          "message": {
+            "arguments": [],
+            "text": "path \"src/x.go\" does not exist | really,\nreally"
+          },
+          "rank": -1,
+          "relatedLocations": [],
+          "ruleId": "AR401",
+          "ruleIndex": 2,
+          "stacks": [],
+          "taxa": []
+        },
+        {
+          "partialFingerprints": {
+            "aiRulezFingerprint/v1": "ar1:cccccccccccccccccccccccc"
+          },
+          "attachments": [],
+          "codeFlows": [],
+          "fixes": [],
+          "graphTraversals": [],
+          "graphs": [],
+          "kind": "fail",
+          "level": "note",
+          "locations": [
+            {
+              "annotations": [],
+              "id": -1,
+              "logicalLocations": [],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "index": -1,
+                  "uri": "README.md",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "byteOffset": -1,
+                  "charOffset": -1,
+                  "startLine": 3
+                }
+              },
+              "relationships": []
+            }
+          ],
+          "message": {
+            "arguments": [],
+            "text": "no heading produces #x"
+          },
+          "rank": -1,
+          "relatedLocations": [],
+          "ruleId": "AR202",
+          "ruleIndex": 1,
+          "stacks": [],
+          "taxa": []
+        }
+      ],
+      "runAggregates": [],
+      "taxonomies": [
+        {
+          "contents": [
+            "localizedData",
+            "nonLocalizedData"
+          ],
+          "isComprehensive": false,
+          "language": "en-US",
+          "locations": [],
+          "name": "ai-rulez-analyzers",
+          "notifications": [],
+          "rules": [],
+          "shortDescription": {
+            "text": "the check families of ai-rulez"
+          },
+          "supportedTaxonomies": [],
+          "taxa": [
+            {
+              "id": "references",
+              "name": "references",
+              "relationships": [],
+              "shortDescription": {
+                "text": "references checks"
+              }
+            },
+            {
+              "id": "security",
+              "name": "security",
+              "relationships": [],
+              "shortDescription": {
+                "text": "security checks"
+              }
+            }
+          ]
+        }
+      ],
+      "threadFlowLocations": [],
       "tool": {
         "driver": {
-          "name": "ai-rulez",
-          "version": "1.2.3",
+          "contents": [
+            "localizedData",
+            "nonLocalizedData"
+          ],
           "informationUri": "https://github.com/Goldziher/ai-rulez",
+          "isComprehensive": false,
+          "language": "en-US",
+          "locations": [],
+          "name": "ai-rulez",
+          "notifications": [],
           "rules": [
             {
-              "id": "AR001",
-              "name": "secret-detected",
-              "shortDescription": {
-                "text": "secret-detected"
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "error",
+                "rank": -1
               },
               "fullDescription": {
                 "text": "a credential pattern (cloud key, token, private key or a configured pattern) appears in content or a script"
               },
               "help": {
-                "text": "a credential pattern (cloud key, token, private key or a configured pattern) appears in content or a script.\nA credential committed into instructions or scripts is readable by everyone with repository access and is sent to the model provider with the prompt.\nBad: `export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE` in a skill script\nGood: Read the value from the environment: `aws sts get-caller-identity` with credentials from the shell",
-                "markdown": "**a credential pattern (cloud key, token, private key or a configured pattern) appears in content or a script**\n\nA credential committed into instructions or scripts is readable by everyone with repository access and is sent to the model provider with the prompt.\n\n- Bad: `export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE` in a skill script\n- Good: Read the value from the environment: `aws sts get-caller-identity` with credentials from the shell\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar001-secret-detected)"
+                "markdown": "**a credential pattern (cloud key, token, private key or a configured pattern) appears in content or a script**\n\nA credential committed into instructions or scripts is readable by everyone with repository access and is sent to the model provider with the prompt.\n\n- Bad: `export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE` in a skill script\n- Good: Read the value from the environment: `aws sts get-caller-identity` with credentials from the shell\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar001-secret-detected)",
+                "text": "a credential pattern (cloud key, token, private key or a configured pattern) appears in content or a script.\nA credential committed into instructions or scripts is readable by everyone with repository access and is sent to the model provider with the prompt.\nBad: `export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE` in a skill script\nGood: Read the value from the environment: `aws sts get-caller-identity` with credentials from the shell"
               },
               "helpUri": "https://goldziher.github.io/ai-rulez/strict-validation/#ar001-secret-detected",
-              "defaultConfiguration": {
-                "level": "error"
-              },
-              "relationships": [
-                {
-                  "target": {
-                    "id": "security",
-                    "toolComponent": {
-                      "name": "ai-rulez-analyzers"
-                    }
-                  },
-                  "kinds": [
-                    "relevant"
-                  ]
-                }
-              ],
+              "id": "AR001",
+              "name": "secret-detected",
               "properties": {
                 "analyzer": "security",
                 "scope": "file",
@@ -47,38 +237,42 @@
                   "security",
                   "ai-instructions"
                 ]
+              },
+              "relationships": [
+                {
+                  "kinds": [
+                    "relevant"
+                  ],
+                  "target": {
+                    "id": "security",
+                    "index": -1,
+                    "toolComponent": {
+                      "index": -1,
+                      "name": "ai-rulez-analyzers"
+                    }
+                  }
+                }
+              ],
+              "shortDescription": {
+                "text": "secret-detected"
               }
             },
             {
-              "id": "AR202",
-              "name": "anchor-unresolved",
-              "shortDescription": {
-                "text": "anchor-unresolved"
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
               },
               "fullDescription": {
                 "text": "a markdown link anchor matches no heading in the target"
               },
               "help": {
-                "text": "a markdown link anchor matches no heading in the target.\nThe target file exists but has no heading producing the anchor, so the link lands at the top of the file.\nBad: `[setup](README.md#setup)` when the heading is now \"Installation\"\nGood: `[setup](README.md#installation)`",
-                "markdown": "**a markdown link anchor matches no heading in the target**\n\nThe target file exists but has no heading producing the anchor, so the link lands at the top of the file.\n\n- Bad: `[setup](README.md#setup)` when the heading is now \"Installation\"\n- Good: `[setup](README.md#installation)`\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar202-anchor-unresolved)"
+                "markdown": "**a markdown link anchor matches no heading in the target**\n\nThe target file exists but has no heading producing the anchor, so the link lands at the top of the file.\n\n- Bad: `[setup](README.md#setup)` when the heading is now \"Installation\"\n- Good: `[setup](README.md#installation)`\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar202-anchor-unresolved)",
+                "text": "a markdown link anchor matches no heading in the target.\nThe target file exists but has no heading producing the anchor, so the link lands at the top of the file.\nBad: `[setup](README.md#setup)` when the heading is now \"Installation\"\nGood: `[setup](README.md#installation)`"
               },
               "helpUri": "https://goldziher.github.io/ai-rulez/strict-validation/#ar202-anchor-unresolved",
-              "defaultConfiguration": {
-                "level": "warning"
-              },
-              "relationships": [
-                {
-                  "target": {
-                    "id": "references",
-                    "toolComponent": {
-                      "name": "ai-rulez-analyzers"
-                    }
-                  },
-                  "kinds": [
-                    "relevant"
-                  ]
-                }
-              ],
+              "id": "AR202",
+              "name": "anchor-unresolved",
               "properties": {
                 "analyzer": "references",
                 "scope": "file",
@@ -87,38 +281,42 @@
                   "ai-instructions",
                   "references"
                 ]
+              },
+              "relationships": [
+                {
+                  "kinds": [
+                    "relevant"
+                  ],
+                  "target": {
+                    "id": "references",
+                    "index": -1,
+                    "toolComponent": {
+                      "index": -1,
+                      "name": "ai-rulez-analyzers"
+                    }
+                  }
+                }
+              ],
+              "shortDescription": {
+                "text": "anchor-unresolved"
               }
             },
             {
-              "id": "AR401",
-              "name": "path-missing",
-              "shortDescription": {
-                "text": "path-missing"
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "warning",
+                "rank": -1
               },
               "fullDescription": {
                 "text": "a backticked repo path does not exist"
               },
               "help": {
-                "text": "a backticked repo path does not exist.\nA backticked repository path that does not exist is stale guidance that misleads the model.\nBad: `Edit src/old_module/api.py` after the module moved\nGood: Update the path, list paths that need not exist in lint.allow_paths, or drop the rule for some files with [[lint.ignore_rules]]. A path that git ignores (.gitignore, .git/info/exclude, the global excludes file) is local by design and is not reported",
-                "markdown": "**a backticked repo path does not exist**\n\nA backticked repository path that does not exist is stale guidance that misleads the model.\n\n- Bad: `Edit src/old_module/api.py` after the module moved\n- Good: Update the path, list paths that need not exist in lint.allow_paths, or drop the rule for some files with [[lint.ignore_rules]]. A path that git ignores (.gitignore, .git/info/exclude, the global excludes file) is local by design and is not reported\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar401-path-missing)"
+                "markdown": "**a backticked repo path does not exist**\n\nA backticked repository path that does not exist is stale guidance that misleads the model.\n\n- Bad: `Edit src/old_module/api.py` after the module moved\n- Good: Update the path, list paths that need not exist in lint.allow_paths, or drop the rule for some files with [[lint.ignore_rules]]. A path that git ignores (.gitignore, .git/info/exclude, the global excludes file) is local by design and is not reported\n\n[Documentation](https://goldziher.github.io/ai-rulez/strict-validation/#ar401-path-missing)",
+                "text": "a backticked repo path does not exist.\nA backticked repository path that does not exist is stale guidance that misleads the model.\nBad: `Edit src/old_module/api.py` after the module moved\nGood: Update the path, list paths that need not exist in lint.allow_paths, or drop the rule for some files with [[lint.ignore_rules]]. A path that git ignores (.gitignore, .git/info/exclude, the global excludes file) is local by design and is not reported"
               },
               "helpUri": "https://goldziher.github.io/ai-rulez/strict-validation/#ar401-path-missing",
-              "defaultConfiguration": {
-                "level": "warning"
-              },
-              "relationships": [
-                {
-                  "target": {
-                    "id": "references",
-                    "toolComponent": {
-                      "name": "ai-rulez-analyzers"
-                    }
-                  },
-                  "kinds": [
-                    "relevant"
-                  ]
-                }
-              ],
+              "id": "AR401",
+              "name": "path-missing",
               "properties": {
                 "analyzer": "references",
                 "scope": "file",
@@ -127,124 +325,38 @@
                   "ai-instructions",
                   "references"
                 ]
-              }
-            }
-          ]
-        }
-      },
-      "invocations": [
-        {
-          "executionSuccessful": true
-        }
-      ],
-      "originalUriBaseIds": {
-        "SRCROOT": {
-          "description": {
-            "text": "the repository root"
-          }
-        }
-      },
-      "results": [
-        {
-          "ruleId": "AR001",
-          "ruleIndex": 0,
-          "level": "error",
-          "message": {
-            "text": "AWS access key id AKIA**** found"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": ".ai-rulez/rules/a%20b.md",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 7
+              },
+              "relationships": [
+                {
+                  "kinds": [
+                    "relevant"
+                  ],
+                  "target": {
+                    "id": "references",
+                    "index": -1,
+                    "toolComponent": {
+                      "index": -1,
+                      "name": "ai-rulez-analyzers"
+                    }
+                  }
                 }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "aiRulezFingerprint/v1": "ar1:aaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          "properties": {
-            "security-severity": "8.0"
-          }
-        },
-        {
-          "ruleId": "AR401",
-          "ruleIndex": 2,
-          "level": "warning",
-          "message": {
-            "text": "path \"src/x.go\" does not exist | really,\nreally"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": ".ai-rulez/skills/s/SKILL.md",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 12
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "aiRulezFingerprint/v1": "ar1:bbbbbbbbbbbbbbbbbbbbbbbb"
-          }
-        },
-        {
-          "ruleId": "AR202",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no heading produces #x"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "README.md",
-                  "uriBaseId": "%SRCROOT%"
-                },
-                "region": {
-                  "startLine": 3
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "aiRulezFingerprint/v1": "ar1:cccccccccccccccccccccccc"
-          }
-        }
-      ],
-      "taxonomies": [
-        {
-          "name": "ai-rulez-analyzers",
-          "shortDescription": {
-            "text": "the check families of ai-rulez"
-          },
-          "taxa": [
-            {
-              "id": "references",
-              "name": "references",
+              ],
               "shortDescription": {
-                "text": "references checks"
-              }
-            },
-            {
-              "id": "security",
-              "name": "security",
-              "shortDescription": {
-                "text": "security checks"
+                "text": "path-missing"
               }
             }
-          ]
-        }
-      ]
+          ],
+          "supportedTaxonomies": [],
+          "taxa": [],
+          "version": "1.2.3"
+        },
+        "extensions": []
+      },
+      "translations": [],
+      "versionControlProvenance": [],
+      "webRequests": [],
+      "webResponses": []
     }
-  ]
+  ],
+  "properties": {}
 }

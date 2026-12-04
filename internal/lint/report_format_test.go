@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
 )
 
 func sampleCombined() Combined {
@@ -78,7 +77,7 @@ func TestFormatsEmptyReport(t *testing.T) {
 
 func validateSARIF(t *testing.T, doc []byte) {
 	t.Helper()
-	if err := sarifcheck.Validate(doc); err != nil {
+	if err := sarifout.Validate(doc); err != nil {
 		t.Fatalf("%v\n%s", err, doc)
 	}
 }
@@ -89,7 +88,7 @@ func TestSARIFMatchesOfficialSchema(t *testing.T) {
 
 func TestSARIFSchemaRejectsBrokenDocument(t *testing.T) {
 	// The validator must be able to fail, or the test above proves nothing.
-	require.Error(t, sarifcheck.Validate([]byte(`{"version":"2.0.0","runs":[{"tool":{}}]}`)))
+	require.Error(t, sarifout.Validate([]byte(`{"version":"2.0.0","runs":[{"tool":{}}]}`)))
 }
 
 func TestSARIFContent(t *testing.T) {
@@ -98,9 +97,11 @@ func TestSARIFContent(t *testing.T) {
 			Tool struct {
 				Driver struct {
 					Rules []struct {
-						ID         string         `json:"id"`
-						HelpURI    string         `json:"helpUri"`
-						Help       sarifout.Text  `json:"help"`
+						ID      string `json:"id"`
+						HelpURI string `json:"helpUri"`
+						Help    struct {
+							Text string `json:"text"`
+						} `json:"help"`
 						Properties map[string]any `json:"properties"`
 						Default    struct {
 							Level string `json:"level"`

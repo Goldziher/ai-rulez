@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 )
 
 func assertValidSARIF(t *testing.T, doc []byte) {
 	t.Helper()
-	if err := sarifcheck.Validate(doc); err != nil {
+	if err := sarifout.Validate(doc); err != nil {
 		t.Fatalf("not valid SARIF 2.1.0: %v\n%s", err, doc)
 	}
 }
@@ -60,7 +60,7 @@ func TestSARIFOutputMatchesTheSchemaWithAndWithoutASuggestedFix(t *testing.T) {
 			}
 			require.NoError(t, json.Unmarshal(buf.Bytes(), &doc))
 			res := doc.Runs[0].Results[0]
-			assert.NotContains(t, res, "fixes", "a fix needs artifactChanges, which prose cannot supply")
+			assert.Empty(t, res["fixes"], "a fix needs artifactChanges, which prose cannot supply")
 			props, _ := res["properties"].(map[string]any)
 			_, has := props["suggestedFix"]
 			assert.Equal(t, tc.want, has)
@@ -74,5 +74,5 @@ func TestSARIFOutputMatchesTheSchemaWithAndWithoutASuggestedFix(t *testing.T) {
 func TestSARIFSchemaRejectsAFixWithoutArtifactChanges(t *testing.T) {
 	// The validator must be able to fail, or the test above proves nothing.
 	bad := `{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"x"}},"results":[{"message":{"text":"m"},"fixes":[{"description":{"text":"d"}}]}]}]}`
-	require.Error(t, sarifcheck.Validate([]byte(bad)))
+	require.Error(t, sarifout.Validate([]byte(bad)))
 }

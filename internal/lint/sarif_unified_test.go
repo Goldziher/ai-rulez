@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,16 +15,102 @@ import (
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
+)
+
+// The types below read back the parts of the SARIF document the tests assert on,
+// so the assertions hold the wire format and not the producer's own model.
+type (
+	wireText struct {
+		Text string `json:"text"`
+	}
+	wireArtifact struct {
+		URI         string    `json:"uri"`
+		URIBaseID   string    `json:"uriBaseId"`
+		Description *wireText `json:"description"`
+	}
+	wireRegion struct {
+		StartLine   int `json:"startLine"`
+		StartColumn int `json:"startColumn"`
+		EndColumn   int `json:"endColumn"`
+	}
+	wireLogical struct {
+		Name               string `json:"name"`
+		FullyQualifiedName string `json:"fullyQualifiedName"`
+		Kind               string `json:"kind"`
+	}
+	wireLocation struct {
+		PhysicalLocation struct {
+			ArtifactLocation wireArtifact `json:"artifactLocation"`
+			Region           *wireRegion  `json:"region"`
+		} `json:"physicalLocation"`
+		LogicalLocations []wireLogical `json:"logicalLocations"`
+	}
+	wireReplacement struct {
+		DeletedRegion   wireRegion `json:"deletedRegion"`
+		InsertedContent wireText   `json:"insertedContent"`
+	}
+	wireFix struct {
+		ArtifactChanges []struct {
+			ArtifactLocation wireArtifact      `json:"artifactLocation"`
+			Replacements     []wireReplacement `json:"replacements"`
+		} `json:"artifactChanges"`
+	}
+	wireSuppression struct {
+		Kind          string `json:"kind"`
+		Justification string `json:"justification"`
+	}
+	wireResult struct {
+		RuleID              string            `json:"ruleId"`
+		RuleIndex           int               `json:"ruleIndex"`
+		Level               string            `json:"level"`
+		Message             wireText          `json:"message"`
+		Locations           []wireLocation    `json:"locations"`
+		PartialFingerprints map[string]string `json:"partialFingerprints"`
+		Fixes               []wireFix         `json:"fixes"`
+		Suppressions        []wireSuppression `json:"suppressions"`
+		BaselineState       string            `json:"baselineState"`
+	}
+	wireRun struct {
+		Tool struct {
+			Driver struct {
+				Version string `json:"version"`
+				Rules   []struct {
+					ID            string `json:"id"`
+					Relationships []struct {
+						Target struct {
+							ToolComponent struct {
+								Name string `json:"name"`
+							} `json:"toolComponent"`
+						} `json:"target"`
+					} `json:"relationships"`
+				} `json:"rules"`
+			} `json:"driver"`
+		} `json:"tool"`
+		Results            []wireResult            `json:"results"`
+		OriginalURIBaseIDs map[string]wireArtifact `json:"originalUriBaseIds"`
+		Taxonomies         []struct {
+			Name string `json:"name"`
+		} `json:"taxonomies"`
+		Invocations []struct {
+			ExecutionSuccessful bool          `json:"executionSuccessful"`
+			WorkingDirectory    *wireArtifact `json:"workingDirectory"`
+			Notifications       []struct {
+				Level string `json:"level"`
+			} `json:"toolExecutionNotifications"`
+		} `json:"invocations"`
+	}
+	wireLog struct {
+		Runs []wireRun `json:"runs"`
+	}
 )
 
 // sarifOf renders c as SARIF and checks it against the official schema.
-func sarifOf(t *testing.T, c Combined, o SARIFOptions) sarifout.Log {
+func sarifOf(t *testing.T, c Combined, o SARIFOptions) wireLog {
 	t.Helper()
 	var buf bytes.Buffer
 	require.NoError(t, WriteSARIFWith(&buf, c, o))
-	require.NoError(t, sarifcheck.Validate(buf.Bytes()), buf.String())
-	var log sarifout.Log
+	require.NoError(t, sarifout.Validate(buf.Bytes()), buf.String())
+	var log wireLog
 	require.NoError(t, json.Unmarshal(buf.Bytes(), &log))
 	require.Len(t, log.Runs, 1)
 	return log
@@ -31,7 +118,7 @@ func sarifOf(t *testing.T, c Combined, o SARIFOptions) sarifout.Log {
 
 // fingerprintsByRule maps "<rule>@<file>" to the partial fingerprints of that
 // result, so two runs over a moved file compare without their line numbers.
-func fingerprintsByRule(log sarifout.Log) map[string]string {
+func fingerprintsByRule(log wireLog) map[string]string {
 	out := map[string]string{}
 	for _, r := range log.Runs[0].Results {
 		if len(r.Locations) == 0 {
@@ -43,7 +130,7 @@ func fingerprintsByRule(log sarifout.Log) map[string]string {
 	return out
 }
 
-func startLines(log sarifout.Log) map[string]int {
+func startLines(log wireLog) map[string]int {
 	out := map[string]int{}
 	for _, r := range log.Runs[0].Results {
 		if len(r.Locations) == 0 || r.Locations[0].PhysicalLocation.Region == nil {
@@ -120,7 +207,7 @@ func TestSARIFFingerprintChangesWhenTheFlaggedLineChanges(t *testing.T) {
 func TestSARIFRealRunCarriesRegionAndLogicalLocations(t *testing.T) {
 	log := sarifOf(t, combinedOf(t, changedProject(t)), SARIFOptions{})
 
-	var link *sarifout.Result
+	var link *wireResult
 	for i := range log.Runs[0].Results {
 		r := &log.Runs[0].Results[i]
 		if r.RuleID == CodeLinkUnresolved && r.Locations[0].PhysicalLocation.ArtifactLocation.URI == ".ai-rulez/rules/links.md" {
@@ -136,27 +223,27 @@ func TestSARIFRealRunCarriesRegionAndLogicalLocations(t *testing.T) {
 	assert.Equal(t, 1, region.StartColumn)
 	assert.Greater(t, region.EndColumn, region.StartColumn)
 	require.Len(t, loc.LogicalLocations, 1)
-	assert.Equal(t, sarifout.Logical{Name: "links", FullyQualifiedName: "rule/links", Kind: "rule"}, loc.LogicalLocations[0])
+	assert.Equal(t, wireLogical{Name: "links", FullyQualifiedName: "rule/links", Kind: "rule"}, loc.LogicalLocations[0])
 }
 
 func TestSARIFRunMetadata(t *testing.T) {
 	tests := []struct {
 		name     string
 		rootURI  string
-		wantBase sarifout.Artifact
-		wantWD   *sarifout.Artifact
+		wantBase wireArtifact
+		wantWD   *wireArtifact
 	}{
 		{
 			name:     "no root disclosed",
-			wantBase: sarifout.Artifact{Description: &sarifout.Text{Text: "the repository root"}},
+			wantBase: wireArtifact{Description: &wireText{Text: "the repository root"}},
 		},
 		{
 			name:    "root disclosed",
 			rootURI: "file:///work/repo",
-			wantBase: sarifout.Artifact{
-				URI: "file:///work/repo/", Description: &sarifout.Text{Text: "the repository root"},
+			wantBase: wireArtifact{
+				URI: "file:///work/repo/", Description: &wireText{Text: "the repository root"},
 			},
-			wantWD: &sarifout.Artifact{URI: "file:///work/repo"},
+			wantWD: &wireArtifact{URI: "file:///work/repo"},
 		},
 	}
 	for _, tt := range tests {
@@ -182,7 +269,7 @@ func TestSARIFSafeFixIsExported(t *testing.T) {
 	root := fixProject(t)
 	log := sarifOf(t, combinedOf(t, root), SARIFOptions{})
 
-	byRule := map[string]sarifout.Result{}
+	byRule := map[string]wireResult{}
 	for _, r := range log.Runs[0].Results {
 		byRule[r.RuleID] = r
 	}
@@ -250,7 +337,7 @@ func TestSARIFScanProblemsAreResultsAndNotifications(t *testing.T) {
 
 	run := sarifOf(t, c, SARIFOptions{}).Runs[0]
 
-	got := map[string]sarifout.Result{}
+	got := map[string]wireResult{}
 	for _, r := range run.Results {
 		got[r.RuleID] = r
 	}
@@ -263,7 +350,7 @@ func TestSARIFScanProblemsAreResultsAndNotifications(t *testing.T) {
 	assert.Empty(t, got[ruleScanTruncated].Locations, "a truncated scope names no file")
 	assert.Len(t, run.Invocations[0].Notifications, 3)
 	for _, r := range run.Results {
-		assert.Equal(t, r.RuleID, run.Tool.Driver.Rules[*r.RuleIndex].ID)
+		assert.Equal(t, r.RuleID, run.Tool.Driver.Rules[r.RuleIndex].ID)
 	}
 }
 
@@ -309,6 +396,66 @@ func TestLineSpan(t *testing.T) {
 
 			assert.Equal(t, tt.wantCol, col)
 			assert.Equal(t, tt.end, end)
+		})
+	}
+}
+
+// sarifEmitEnv names the file a child process writes its SARIF document to.
+const sarifEmitEnv = "AI_RULEZ_SARIF_EMIT"
+
+func TestSARIFIsByteDeterministicAcrossProcesses(t *testing.T) {
+	if out := os.Getenv(sarifEmitEnv); out != "" {
+		var buf bytes.Buffer
+		require.NoError(t, WriteSARIFWith(&buf, sampleCombined(), SARIFOptions{Version: "1.2.3"}))
+		require.NoError(t, os.WriteFile(out, buf.Bytes(), 0o600))
+		return
+	}
+	exe, err := os.Executable()
+	require.NoError(t, err)
+	var first []byte
+	for i := range 12 { // Go seeds map iteration per process, so one process proves nothing
+		file := filepath.Join(t.TempDir(), "out.sarif")
+		cmd := exec.Command(exe, "-test.run=^TestSARIFIsByteDeterministicAcrossProcesses$")
+		cmd.Env = append(os.Environ(), sarifEmitEnv+"="+file)
+		require.NoError(t, cmd.Run())
+		got, err := os.ReadFile(file)
+		require.NoError(t, err)
+		if i == 0 {
+			first = got
+			require.NotEmpty(t, first)
+			continue
+		}
+		require.Equal(t, string(first), string(got), "process %d differs from the first", i)
+	}
+}
+
+func TestSARIFEmptyCollectionsHaveOneStableShape(t *testing.T) {
+	tests := []struct {
+		name  string
+		combo Combined
+	}{
+		{"a finding without a fix or suppression", sampleCombined()},
+		{"no findings at all", Combined{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			require.NoError(t, WriteSARIFWith(&buf, tt.combo, SARIFOptions{}))
+			require.NoError(t, sarifout.Validate(buf.Bytes()), buf.String())
+			var doc struct {
+				Runs []struct {
+					Results []map[string]json.RawMessage `json:"results"`
+				} `json:"runs"`
+			}
+			require.NoError(t, json.Unmarshal(buf.Bytes(), &doc))
+
+			require.NotNil(t, doc.Runs[0].Results, "run.results is always emitted, even with no findings")
+			for _, res := range doc.Runs[0].Results {
+				assert.JSONEq(t, "[]", string(res["fixes"]), "an absent fix is an empty array, never null")
+				assert.NotContains(t, res, "suppressions", "an unsuppressed result carries no suppressions")
+				assert.NotContains(t, string(res["locations"]), "null")
+			}
+			assert.NotContains(t, buf.String(), "null")
 		})
 	}
 }

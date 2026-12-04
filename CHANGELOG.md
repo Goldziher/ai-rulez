@@ -18,7 +18,9 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
   through the same code, and `LintReport.SARIF()` exposes it. Lint SARIF now carries the rule taxonomy, column ranges,
   logical locations for the item, `invocations`, `originalUriBaseIds`, `fixes` for safe edits, `baselineState`
   (including `absent` for fixed findings) and results for unreadable, not-linted and truncated scans. Output is
-  validated against the official schema in the tests. See [SARIF export](https://goldziher.github.io/ai-rulez/sarif/).
+  validated against the SARIF 2.1.0 schema in the tests. The log is built with go-sarif v3
+  (`github.com/owenrumney/go-sarif/v3`, Unlicense); its documents spell out empty collections and defaults such as
+  `"fixes": []` and `"rank": -1`. See [SARIF export](https://goldziher.github.io/ai-rulez/sarif/).
 
 ## [5.17.0] - 2026-12-04
 

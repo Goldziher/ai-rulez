@@ -3,12 +3,14 @@ package sarifout
 import (
 	"bytes"
 	"errors"
+	"os"
+	"os/exec"
+	"strings"
 	"testing"
 
+	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
 )
 
 func TestArtifactURI(t *testing.T) {
@@ -43,62 +45,113 @@ func TestLevel(t *testing.T) {
 	assert.Equal(t, "note", Level(""))
 }
 
-func TestRuleSetKeepsFirstOccurrenceAndIndexes(t *testing.T) {
-	var s RuleSet
-	assert.Equal(t, []Rule{}, s.Rules(), "an empty set still serializes as an array")
+func TestAddRuleKeepsFirstOccurrenceAndIndexes(t *testing.T) {
+	run := NewRun("t", "")
 
-	a := s.Add(Rule{ID: "B"})
-	b := s.Add(Rule{ID: "A"})
-	again := s.Add(Rule{ID: "B", Name: "second"})
+	a := AddRule(run, NewRule("B", "b"))
+	b := AddRule(run, NewRule("A", "a"))
+	again := AddRule(run, NewRule("B", "second"))
 
 	assert.Equal(t, []int{0, 1, 0}, []int{a, b, again})
-	assert.Equal(t, []Rule{{ID: "B"}, {ID: "A"}}, s.Rules())
-	assert.Equal(t, []Rule{{ID: "A"}, {ID: "B"}}, s.SortedRules())
-	assert.Equal(t, "B", s.Rules()[0].ID, "sorting a copy leaves the indexes valid")
+	require.Len(t, run.Tool.Driver.Rules, 2)
+	assert.Equal(t, "b", *run.Tool.Driver.Rules[0].Name, "the first registration wins")
 }
 
 func TestLoc(t *testing.T) {
 	tests := []struct {
-		name   string
-		path   string
-		region Region
-		want   Location
+		name       string
+		path       string
+		region     *sarif.Region
+		wantURI    string
+		wantBase   string
+		wantRegion bool
 	}{
-		{"line only", "a b.md", Region{StartLine: 3}, Location{PhysicalLocation: &Physical{
-			ArtifactLocation: Artifact{URI: "a%20b.md", URIBaseID: SrcRoot}, Region: &Region{StartLine: 3}}}},
-		{"no region", "a.md", Region{}, Location{PhysicalLocation: &Physical{ArtifactLocation: Artifact{URI: "a.md", URIBaseID: SrcRoot}}}},
-		{"columns", "a.md", Region{StartLine: 2, StartColumn: 4, EndColumn: 9}, Location{PhysicalLocation: &Physical{
-			ArtifactLocation: Artifact{URI: "a.md", URIBaseID: SrcRoot}, Region: &Region{StartLine: 2, StartColumn: 4, EndColumn: 9}}}},
-		{"absolute", "/etc/x", Region{StartLine: 1}, Location{PhysicalLocation: &Physical{
-			ArtifactLocation: Artifact{URI: "file:///etc/x"}, Region: &Region{StartLine: 1}}}},
+		{"line only", "a b.md", Region(3, 0, 0, 0), "a%20b.md", SrcRoot, true},
+		{"no region", "a.md", nil, "a.md", SrcRoot, false},
+		{"region without a line is left out", "a.md", Region(0, 4, 0, 9), "a.md", SrcRoot, false},
+		{"columns", "a.md", Region(2, 4, 0, 9), "a.md", SrcRoot, true},
+		{"absolute", "/etc/x", Region(1, 0, 0, 0), "file:///etc/x", "", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, Loc(tt.path, tt.region))
+			loc := Loc(tt.path, tt.region)
+
+			assert.Equal(t, tt.wantURI, *loc.PhysicalLocation.ArtifactLocation.URI)
+			if tt.wantBase == "" {
+				assert.Nil(t, loc.PhysicalLocation.ArtifactLocation.URIBaseID)
+			} else {
+				assert.Equal(t, tt.wantBase, *loc.PhysicalLocation.ArtifactLocation.URIBaseID)
+			}
+			assert.Equal(t, tt.wantRegion, loc.PhysicalLocation.Region != nil)
 		})
 	}
 }
 
-func TestEncodeOmitsUnsetFieldsAndKeepsRequiredOnes(t *testing.T) {
+func TestRegionLeavesZeroFieldsUnset(t *testing.T) {
+	r := Region(2, 0, 0, 9)
+
+	assert.Equal(t, 2, *r.StartLine)
+	assert.Nil(t, r.StartColumn)
+	assert.Nil(t, r.EndLine)
+	assert.Equal(t, 9, *r.EndColumn)
+}
+
+func sampleReport() *sarif.Report {
+	run := NewRun("t", "1.0")
+	for _, id := range []string{"B", "A"} {
+		idx := AddRule(run, WithLevel(NewRule(id, id), LevelWarn))
+		res := NewResult(id, idx, LevelWarn, "m "+id)
+		res.Locations = []*sarif.Location{Loc("d/"+id+".md", Region(1, 0, 0, 0))}
+		res.PartialFingerprints = map[string]string{"z": "1", "a": "2", "m": "3"}
+		res.Properties = Props(map[string]any{"z": 1, "a": 2, "m": 3})
+		run.AddResult(res)
+	}
+	run.Invocations = []*sarif.Invocation{Invocation(true, nil)}
+	return NewReport(run)
+}
+
+func TestEncodeWritesAValidDocumentWithAlwaysPresentResults(t *testing.T) {
 	var buf bytes.Buffer
-	log := NewLog(Run{
-		Tool:    Tool{Driver: Driver{Name: "t", InformationURI: InformURI, Rules: []Rule{}}},
-		Results: []Result{{RuleID: "X", Level: LevelNote, Message: Text{Text: "m"}}},
-	})
 
-	require.NoError(t, Encode(&buf, log))
+	require.NoError(t, Encode(&buf, NewReport(NewRun("t", ""))))
 
-	require.NoError(t, sarifcheck.Validate(buf.Bytes()), buf.String())
+	require.NoError(t, Validate(buf.Bytes()), buf.String())
 	out := buf.String()
 	assert.Contains(t, out, `"$schema": "`+Schema+`"`)
-	assert.Contains(t, out, `"rules": []`)
-	for _, absent := range []string{"ruleIndex", "locations", "baselineState", "invocations", "taxonomies", "originalUriBaseIds"} {
-		assert.NotContains(t, out, absent)
+	assert.Contains(t, out, `"results": []`, "a run with no findings still has a results array")
+	assert.True(t, strings.HasSuffix(out, "}\n"))
+}
+
+func TestEncodeIsByteDeterministicAcrossProcesses(t *testing.T) {
+	if os.Getenv("SARIFOUT_EMIT") != "" {
+		require.NoError(t, Encode(os.Stdout, sampleReport()))
+		return
+	}
+	exe, err := os.Executable()
+	require.NoError(t, err)
+	var first []byte
+	for i := range 12 {
+		cmd := exec.Command(exe, "-test.run=^TestEncodeIsByteDeterministicAcrossProcesses$")
+		cmd.Env = append(os.Environ(), "SARIFOUT_EMIT=1")
+		raw, err := cmd.Output()
+		require.NoError(t, err)
+		out := raw[:bytes.LastIndex(raw, []byte("}\n"))+2] // the test binary prints PASS after the document
+		if i == 0 {
+			first = out
+			require.NoError(t, Validate(out), string(out))
+			continue
+		}
+		require.Equal(t, string(first), string(out), "run %d differs", i)
 	}
 }
 
+func TestValidateRejectsAnInvalidDocument(t *testing.T) {
+	require.Error(t, Validate([]byte(`{"version":"2.0.0","runs":[{"tool":{}}]}`)))
+	require.Error(t, Validate([]byte(`not json`)))
+}
+
 func TestEncodeReportsAWriterFailure(t *testing.T) {
-	err := Encode(failingWriter{}, NewLog())
+	err := Encode(failingWriter{}, NewReport())
 
 	require.Error(t, err)
 }

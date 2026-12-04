@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
+
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 )
 
@@ -41,8 +43,6 @@ type SARIFOptions struct {
 }
 
 // sarifLevel maps a severity to a SARIF result level.
-const propTags = "tags"
-
 func sarifLevel(s Severity) string { return sarifout.Level(string(s)) }
 
 // securitySeverity is the CVSS-like score GitHub code scanning reads from the
@@ -63,7 +63,7 @@ func isSecurityCode(code string) bool {
 	return len(code) == 5 && strings.HasPrefix(code, "AR0")
 }
 
-func sarifRuleFor(code string, def Severity) sarifout.Rule {
+func sarifRuleFor(code string, def Severity) *sarif.ReportingDescriptor {
 	info, known := lookupRule(code)
 	e, _ := Explain(code) //nolint:errcheck // unknown codes (external) fall through below
 	if !known {
@@ -80,38 +80,43 @@ func sarifRuleFor(code string, def Severity) sarifout.Rule {
 		help = info.Describe
 	}
 	analyzer := AnalyzerFor(code)
-	props := map[string]any{propTags: ruleTags(code), "analyzer": analyzer.Name, "scope": analyzer.Scope}
+	props := map[string]any{"analyzer": analyzer.Name, "scope": analyzer.Scope}
 	if isSecurityCode(code) {
 		props["security-severity"] = securitySeverity(info.Default)
 	}
-	return sarifout.Rule{
-		ID: info.Code, Name: info.Name,
-		ShortDescription:     &sarifout.Text{Text: info.Name},
-		FullDescription:      &sarifout.Text{Text: info.Describe},
-		Help:                 &sarifout.Text{Text: help, Markdown: md},
-		HelpURI:              e.DocsURL,
-		DefaultConfiguration: &sarifout.Configuration{Level: sarifLevel(info.Default)},
-		Relationships: []sarifout.Relationship{{
-			Target: sarifout.Reference{ID: analyzer.Name, ToolComponent: sarifout.ComponentName{Name: analyzerTaxonomy}},
-			Kinds:  []string{"relevant"},
-		}},
-		Properties: props,
-	}
+	rule := sarifout.WithLevel(sarifout.NewRule(info.Code, info.Name), sarifLevel(info.Default))
+	rule.FullDescription = sarifout.Multi(info.Describe, "")
+	rule.Help = sarifout.Multi(help, md)
+	rule.HelpURI = &e.DocsURL
+	rule.Relationships = []*sarif.ReportingDescriptorRelationship{analyzerRelationship(analyzer.Name)}
+	rule.Properties = sarifout.Props(props, ruleTags(code)...)
+	return rule
+}
+
+// analyzerRelationship relates a rule to its check family in the analyzer taxonomy.
+func analyzerRelationship(analyzer string) *sarif.ReportingDescriptorRelationship {
+	target := sarif.NewReportingDescriptorReference()
+	target.ID = &analyzer
+	target.ToolComponent = sarif.NewToolComponentReference()
+	target.ToolComponent.Name = sarifout.Ptr(analyzerTaxonomy)
+	rel := sarif.NewReportingDescriptorRelationship() // kind "relevant"
+	rel.Target = target
+	return rel
 }
 
 // scanProblemRules describes the rules of the scan problems.
-var scanProblemRules = map[string]sarifout.Rule{
+var scanProblemRules = map[string]*sarif.ReportingDescriptor{
 	ruleScanUnreadable: scanProblemRule(ruleScanUnreadable, "scan-unreadable", "a content file could not be read, so it was not linted", sarifout.LevelWarn),
 	ruleScanNotLinted:  scanProblemRule(ruleScanNotLinted, "scan-not-linted", "a file the run was asked to lint was not linted", sarifout.LevelNote),
 	ruleScanTruncated:  scanProblemRule(ruleScanTruncated, "scan-truncated", "the changed-files scope was cut short by its file cap, so findings in the files left out are not reported", sarifout.LevelWarn),
 }
 
-func scanProblemRule(id, name, desc, level string) sarifout.Rule {
-	return sarifout.Rule{
-		ID: id, Name: name, ShortDescription: &sarifout.Text{Text: name}, FullDescription: &sarifout.Text{Text: desc},
-		HelpURI: docsBase, DefaultConfiguration: &sarifout.Configuration{Level: level},
-		Properties: map[string]any{propTags: []string{"scan", "ai-instructions"}},
-	}
+func scanProblemRule(id, name, desc, level string) *sarif.ReportingDescriptor {
+	rule := sarifout.WithLevel(sarifout.NewRule(id, name), level)
+	rule.FullDescription = sarifout.Multi(desc, "")
+	rule.HelpURI = sarifout.Ptr(docsBase)
+	rule.Properties = sarifout.Props(nil, "scan", "ai-instructions")
+	return rule
 }
 
 // problemRuleID is the rule a scan problem reports under.
@@ -141,8 +146,7 @@ func ruleTags(code string) []string {
 
 // sarifBuilder accumulates the rules, results and taxa of one run.
 type sarifBuilder struct {
-	rules     sarifout.RuleSet
-	results   []sarifout.Result
+	run       *sarif.Run
 	analyzers map[string]bool
 	baselined bool
 }
@@ -151,18 +155,17 @@ type sarifBuilder struct {
 // and returns its index.
 func (b *sarifBuilder) ruleIndex(code string, def Severity) int {
 	if rule, ok := scanProblemRules[code]; ok {
-		return b.rules.Add(rule)
+		return sarifout.AddRule(b.run, rule)
 	}
-	rule := sarifRuleFor(code, def)
 	b.analyzers[AnalyzerFor(code).Name] = true
-	return b.rules.Add(rule)
+	return sarifout.AddRule(b.run, sarifRuleFor(code, def))
 }
 
 // BuildSARIF converts a combined report to a SARIF 2.1.0 log: one run holding a
 // result per finding (accepted ones suppressed, not dropped), per scan problem
 // and, when a baseline was applied, per baseline entry that no longer matches.
-func BuildSARIF(c Combined, o SARIFOptions) sarifout.Log {
-	b := &sarifBuilder{analyzers: map[string]bool{}, baselined: c.Baseline != nil}
+func BuildSARIF(c Combined, o SARIFOptions) *sarif.Report {
+	b := &sarifBuilder{run: sarifout.NewRun(toolName, o.Version), analyzers: map[string]bool{}, baselined: c.Baseline != nil}
 	codes := map[string]Severity{}
 	for _, f := range c.Findings {
 		if _, ok := codes[f.Code]; !ok {
@@ -186,109 +189,104 @@ func BuildSARIF(c Combined, o SARIFOptions) sarifout.Log {
 		b.ruleIndex(code, codes[code])
 	}
 	for i := range c.Findings {
-		f := &c.Findings[i]
-		b.results = append(b.results, b.resultFor(f))
+		b.run.AddResult(b.resultFor(&c.Findings[i]))
 	}
 	b.addAbsent(c)
 	notes := b.addProblems(c.Problems)
-	run := sarifout.Run{
-		Tool: sarifout.Tool{Driver: sarifout.Driver{
-			Name: toolName, Version: o.Version, InformationURI: toolInfoURI, Rules: b.rules.Rules(),
-		}},
-		Results:            nonNilResults(b.results),
-		Invocations:        []sarifout.Invocation{invocationFor(o, notes)},
-		OriginalURIBaseIDs: baseIDs(o),
-		Taxonomies:         b.taxonomies(),
-	}
+	b.run.Invocations = []*sarif.Invocation{invocationFor(o, notes)}
+	b.run.OriginalUriBaseIds = baseIDs(o)
+	b.run.Taxonomies = b.taxonomies()
 	if props := runProperties(c); len(props) > 0 {
-		run.Properties = props
+		b.run.Properties = sarifout.Props(props)
 	}
-	return sarifout.NewLog(run)
-}
-
-func nonNilResults(r []sarifout.Result) []sarifout.Result {
-	if r == nil {
-		return []sarifout.Result{}
-	}
-	return r
+	return sarifout.NewReport(b.run)
 }
 
 // baseIDs says what %SRCROOT% stands for: the repository root, by URI when the
 // caller disclosed one.
-func baseIDs(o SARIFOptions) map[string]sarifout.Artifact {
-	root := sarifout.Artifact{Description: &sarifout.Text{Text: "the repository root"}}
+func baseIDs(o SARIFOptions) map[string]sarif.ArtifactLocation {
+	root := sarif.NewArtifactLocation()
+	root.Description = sarifout.Msg("the repository root")
 	if o.RootURI != "" {
-		root.URI = strings.TrimSuffix(o.RootURI, "/") + "/"
+		root.URI = sarifout.Ptr(strings.TrimSuffix(o.RootURI, "/") + "/")
 	}
-	return map[string]sarifout.Artifact{strings.Trim(sarifout.SrcRoot, "%"): root}
+	return map[string]sarif.ArtifactLocation{strings.Trim(sarifout.SrcRoot, "%"): *root}
 }
 
 // invocationFor records the run as successful (a failing finding is a result, not
 // a failed run) with the scan problems as notifications.
-func invocationFor(o SARIFOptions, notes []sarifout.Notification) sarifout.Invocation {
-	inv := sarifout.Invocation{ExecutionSuccessful: true, Notifications: notes}
+func invocationFor(o SARIFOptions, notes []*sarif.Notification) *sarif.Invocation {
+	inv := sarifout.Invocation(true, notes)
 	if o.RootURI != "" {
-		inv.WorkingDirectory = &sarifout.Artifact{URI: o.RootURI}
+		inv.WorkingDirectory = sarif.NewSimpleArtifactLocation(o.RootURI)
 	}
 	return inv
 }
 
 // taxonomies lists the analyzers that own a reported rule.
-func (b *sarifBuilder) taxonomies() []sarifout.Taxonomy {
+func (b *sarifBuilder) taxonomies() []*sarif.ToolComponent {
 	names := make([]string, 0, len(b.analyzers))
 	for n := range b.analyzers {
 		names = append(names, n)
 	}
 	if len(names) == 0 {
-		return nil
+		return b.run.Taxonomies
 	}
 	sort.Strings(names)
-	taxa := make([]sarifout.Rule, 0, len(names))
+	tax := sarif.NewToolComponent()
+	tax.Name = sarifout.Ptr(analyzerTaxonomy)
+	tax.ShortDescription = sarifout.Multi("the check families of ai-rulez", "")
 	for _, n := range names {
-		taxa = append(taxa, sarifout.Rule{ID: n, Name: n, ShortDescription: &sarifout.Text{Text: n + " checks"}})
+		taxon := sarif.NewReportingDescriptor()
+		taxon.ID, taxon.Name = sarifout.Ptr(n), sarifout.Ptr(n)
+		taxon.ShortDescription = sarifout.Multi(n+" checks", "")
+		tax.Taxa = append(tax.Taxa, taxon)
 	}
-	return []sarifout.Taxonomy{{
-		Name: analyzerTaxonomy, ShortDescription: &sarifout.Text{Text: "the check families of ai-rulez"}, Taxa: taxa,
-	}}
+	return []*sarif.ToolComponent{tax}
 }
 
-func (b *sarifBuilder) resultFor(f *Finding) sarifout.Result {
-	res := sarifout.Result{
-		RuleID: f.Code, RuleIndex: sarifout.Index(b.ruleIndex(f.Code, f.Severity)), Level: sarifLevel(f.Severity),
-		Message: sarifout.Text{Text: f.Message},
-	}
+func (b *sarifBuilder) resultFor(f *Finding) *sarif.Result {
+	res := sarifout.NewResult(f.Code, b.ruleIndex(f.Code, f.Severity), sarifLevel(f.Severity), f.Message)
 	if path := f.RepoPath(); path != "" { // a finding about the project as a whole has no location
-		res.Locations = []sarifout.Location{locationOf(f, path)}
+		res.Locations = []*sarif.Location{locationOf(f, path)}
 	}
 	if fp := f.Fingerprint(); fp != "" {
 		res.PartialFingerprints = map[string]string{sarifFingerprint: fp}
 	}
-	res.Fixes = sarifFixesOf(f)
+	if fixes := sarifFixesOf(f); len(fixes) > 0 { // a nil slice would serialize as null
+		res.Fixes = fixes
+	}
 	switch {
 	case f.IsAccepted():
-		res.BaselineState = baselineUnchanged
-		res.Suppressions = []sarifout.Suppression{{Kind: "external", Status: "accepted", Justification: f.Meta.AcceptReason}}
+		res.BaselineState = sarifout.Ptr(baselineUnchanged)
+		res.Suppressions = []*sarif.Suppression{{Kind: sarifout.Ptr("external"), Status: sarifout.Ptr("accepted"), Justification: justification(f.Meta.AcceptReason)}}
 	case b.baselined:
-		res.BaselineState = baselineNew
+		res.BaselineState = sarifout.Ptr(baselineNew)
 	}
 	props := resultProperties(f)
 	if isSecurityCode(f.Code) {
 		props["security-severity"] = securitySeverity(f.Severity)
 	}
-	if len(props) > 0 {
-		res.Properties = props
-	}
+	res.Properties = sarifout.Props(props)
 	return res
+}
+
+// justification is the suppression's reason, left out when there is none.
+func justification(reason string) *string {
+	if reason == "" {
+		return nil
+	}
+	return &reason
 }
 
 // locationOf is the physical location of a finding: its line, the span of the
 // line it flags when known, and the item it is about as a logical location.
-func locationOf(f *Finding, path string) sarifout.Location {
-	region := sarifout.Region{StartLine: max(f.Line, 1)}
+func locationOf(f *Finding, path string) *sarif.Location {
+	startCol, endCol := 0, 0
 	if f.Meta != nil && f.Meta.Col > 0 {
-		region.StartColumn, region.EndColumn = f.Meta.Col, f.Meta.EndCol
+		startCol, endCol = f.Meta.Col, f.Meta.EndCol
 	}
-	loc := sarifout.Loc(path, region)
+	loc := sarifout.Loc(path, sarifout.Region(max(f.Line, 1), startCol, 0, endCol))
 	if f.Meta != nil && f.Meta.Item != nil {
 		loc.LogicalLocations = logicalLocations(f.Meta.Item)
 	}
@@ -296,44 +294,48 @@ func locationOf(f *Finding, path string) sarifout.Location {
 }
 
 // logicalLocations names an item and, when it has one, its scope.
-func logicalLocations(it *ItemRef) []sarifout.Logical {
+func logicalLocations(it *ItemRef) []*sarif.LogicalLocation {
 	fqn := it.Kind + "/" + it.Name
 	if it.Scope != "" {
 		fqn = it.Scope + "/" + fqn
 	}
-	return []sarifout.Logical{{Name: it.Name, FullyQualifiedName: fqn, Kind: it.Kind}}
+	l := sarif.NewLogicalLocation()
+	l.Name, l.FullyQualifiedName, l.Kind = &it.Name, &fqn, &it.Kind
+	return []*sarif.LogicalLocation{l}
 }
 
 // sarifFixesOf renders the safe text edits of a finding as SARIF fixes. A fix that
 // is not safe, or that only changes a file mode, is not offered: a tool that
 // applies SARIF fixes would apply it unattended.
-func sarifFixesOf(f *Finding) []sarifout.Fix {
+func sarifFixesOf(f *Finding) []*sarif.Fix {
 	if f.Meta == nil || f.Meta.Fix == nil || f.Meta.Fix.Confidence != FixSafe {
 		return nil
 	}
 	fix := f.Meta.Fix
-	var changes []sarifout.ArtifactChange
+	var changes []*sarif.ArtifactChange
 	for _, e := range fix.Edits {
 		if e.Path == "" || e.Line < 1 || e.Old == e.New && e.After == "" {
 			continue
 		}
-		uri, base := sarifout.ArtifactURI(e.Path)
 		inserted := e.New
 		if e.After != "" {
 			inserted += "\n" + e.After
 		}
-		changes = append(changes, sarifout.ArtifactChange{
-			ArtifactLocation: sarifout.Artifact{URI: uri, URIBaseID: base},
-			Replacements: []sarifout.Replacement{{
-				DeletedRegion:   sarifout.Region{StartLine: e.Line, StartColumn: 1, EndLine: e.Line, EndColumn: len([]rune(e.Old)) + 1},
-				InsertedContent: &sarifout.Content{Text: inserted},
-			}},
-		})
+		repl := sarif.NewReplacement()
+		repl.DeletedRegion = sarifout.Region(e.Line, 1, e.Line, len([]rune(e.Old))+1)
+		repl.InsertedContent = sarifout.Content(inserted)
+		change := sarif.NewArtifactChange()
+		change.ArtifactLocation = sarifout.Artifact(e.Path)
+		change.Replacements = []*sarif.Replacement{repl}
+		changes = append(changes, change)
 	}
 	if len(changes) == 0 {
 		return nil
 	}
-	return []sarifout.Fix{{Description: sarifout.Text{Text: fix.Description}, ArtifactChanges: changes}}
+	out := sarif.NewFix()
+	out.Description = sarifout.Msg(fix.Description)
+	out.ArtifactChanges = changes
+	return []*sarif.Fix{out}
 }
 
 // addAbsent adds a result of state absent for each baseline entry that matches
@@ -348,38 +350,31 @@ func (b *sarifBuilder) addAbsent(c Combined) {
 		if e.Message != "" {
 			msg += ": " + e.Message
 		}
-		res := sarifout.Result{
-			RuleID: e.Code, RuleIndex: sarifout.Index(b.ruleIndex(e.Code, SeverityInfo)), Level: sarifout.LevelNote,
-			Message: sarifout.Text{Text: msg}, BaselineState: baselineAbsent,
-			PartialFingerprints: map[string]string{sarifFingerprint: e.Fingerprint},
-		}
+		res := sarifout.NewResult(e.Code, b.ruleIndex(e.Code, SeverityInfo), sarifout.LevelNote, msg)
+		res.BaselineState = sarifout.Ptr(baselineAbsent)
+		res.PartialFingerprints = map[string]string{sarifFingerprint: e.Fingerprint}
 		if e.File != "" {
-			res.Locations = []sarifout.Location{sarifout.Loc(e.File, sarifout.Region{})}
+			res.Locations = []*sarif.Location{sarifout.Loc(e.File, nil)}
 		}
-		b.results = append(b.results, res)
+		b.run.AddResult(res)
 	}
 }
 
 // addProblems adds a result per scan problem and returns them as notifications
 // of the invocation.
-func (b *sarifBuilder) addProblems(problems []ScanProblem) []sarifout.Notification {
-	var notes []sarifout.Notification
+func (b *sarifBuilder) addProblems(problems []ScanProblem) []*sarif.Notification {
+	var notes []*sarif.Notification
 	for _, p := range problems {
 		id := problemRuleID(p.Kind)
-		rule := scanProblemRules[id]
-		level := rule.DefaultConfiguration.Level
-		res := sarifout.Result{
-			RuleID: id, RuleIndex: sarifout.Index(b.ruleIndex(id, SeverityInfo)), Level: level, Message: sarifout.Text{Text: p.Message},
-			Properties: map[string]any{"problem": p.Kind},
-		}
-		note := sarifout.Notification{Level: level, Message: sarifout.Text{Text: p.Message}}
+		level := scanProblemRules[id].DefaultConfiguration.Level
+		res := sarifout.NewResult(id, b.ruleIndex(id, SeverityInfo), level, p.Message)
+		res.Properties = sarifout.Props(map[string]any{"problem": p.Kind})
+		note := sarifout.Notification(level, p.Message)
 		if p.File != "" {
-			loc := sarifout.Loc(p.File, sarifout.Region{})
-			res.Locations = []sarifout.Location{loc}
-			note.Locations = []sarifout.Location{loc}
-			note.Message.Text = p.File + ": " + p.Message
+			res.Locations = []*sarif.Location{sarifout.Loc(p.File, nil)}
+			note = sarifout.Notification(level, p.File+": "+p.Message, sarifout.Loc(p.File, nil))
 		}
-		b.results = append(b.results, res)
+		b.run.AddResult(res)
 		notes = append(notes, note)
 	}
 	return notes

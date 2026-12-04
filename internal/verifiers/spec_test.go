@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
 	"github.com/Goldziher/ai-rulez/v5/internal/testutil"
 
 	"github.com/stretchr/testify/assert"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/gitutil"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 	"github.com/Goldziher/ai-rulez/v5/internal/verifiers/vspec"
 )
 
@@ -737,7 +737,7 @@ func TestWriteSARIF_FlatVerifiersAreLocatedAndNamed(t *testing.T) {
 
 func validateSARIFSchema(t *testing.T, doc []byte) {
 	t.Helper()
-	if err := sarifcheck.Validate(doc); err != nil {
+	if err := sarifout.Validate(doc); err != nil {
 		t.Fatalf("not valid SARIF 2.1.0: %v\n%s", err, doc)
 	}
 }

@@ -4,7 +4,7 @@ description: "One SARIF 2.1.0 exporter for lint, verifiers, review and judge: st
 ---
 
 Every command with `--format sarif` writes through one exporter, and so does `LintReport.SARIF()` in the
-[Go API](/ai-rulez/lint-api/). The output is SARIF 2.1.0 and is checked against the official OASIS schema in the tests.
+[Go API](/ai-rulez/lint-api/). The log is built with [go-sarif](https://github.com/owenrumney/go-sarif) (SARIF 2.1.0), and the tests validate it with the library's own schema check.
 
 ```bash
 ai-rulez validate --format sarif --output ai-rulez.sarif
@@ -64,6 +64,15 @@ into results and notifications:
 | `ai-rulez/scan-truncated` | warning | `--since` was cut short by its file cap, so findings in the files left out are not reported |
 
 The same text is a `toolExecutionNotifications` entry of the invocation.
+
+## Document shape
+
+The writer is go-sarif, so every result, location and run carries the empty collections and default values the SARIF
+2.1.0 schema allows: `"fixes": []`, `"relatedLocations": []`, `"rank": -1`, `"kind": "fail"`, `"ruleIndex"`, `"index": -1`
+and `-1` byte and character offsets. They mean "none" and "unset", so a reader that ignores them sees the same
+findings. `run.results` is always present, even for a clean run, and `suppressions` appears only on a suppressed result.
+The output is byte-identical for the same input: rules are ordered by code, results by the report's order, and
+property and fingerprint keys are sorted.
 
 ## Upload to code scanning
 

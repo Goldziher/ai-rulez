@@ -1,6 +1,7 @@
-// Package sarifout holds the pieces of SARIF 2.1.0 output that the lint and
-// verifier writers must render identically: the document constants, how a path
-// becomes an artifact URI, and how a severity becomes a result level.
+// Package sarifout holds the pieces of SARIF 2.1.0 output that every ai-rulez
+// writer must render identically: the document constants, how a path becomes an
+// artifact URI, how a severity becomes a result level, and the helpers that build
+// and write a document with go-sarif v3.
 package sarifout
 
 import (

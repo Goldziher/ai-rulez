@@ -2,6 +2,7 @@ package lint
 
 import (
 	"bytes"
+	"encoding/json"
 	"path/filepath"
 	"testing"
 
@@ -84,5 +85,14 @@ func TestWritersEmitNoLocationForAFilelessFinding(t *testing.T) {
 	assert.Contains(t, md.String(), "(no file)")
 	assert.NotContains(t, junit.String(), ` file="`)
 	assert.NotContains(t, sarif.String(), "physicalLocation")
-	assert.NotContains(t, sarif.String(), `"locations"`)
+	var doc struct {
+		Runs []struct {
+			Results []struct {
+				Locations []json.RawMessage `json:"locations"`
+			} `json:"results"`
+		} `json:"runs"`
+	}
+	require.NoError(t, json.Unmarshal(sarif.Bytes(), &doc))
+	require.Len(t, doc.Runs[0].Results, 1)
+	assert.Empty(t, doc.Runs[0].Results[0].Locations, "a finding without a file has no location")
 }

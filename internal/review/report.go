@@ -10,6 +10,8 @@ import (
 	"github.com/Goldziher/ai-rulez/v5/internal/jsondoc"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/lint"
+	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
+
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 )
 
@@ -519,31 +521,22 @@ func WriteSARIF(w io.Writer, rb *Rubric, res *Results, version string) error {
 			phase, offline = 1, false
 		}
 	}
-	var rules sarifout.RuleSet
-	results := make([]sarifout.Result, 0, len(findings))
+	run := sarifout.NewRun("ai-rulez", version)
 	for i := range findings {
 		f := &findings[i]
 		name := f.Name
 		if info, ok := ruleName(f.Code); ok {
 			name = info
 		}
-		idx := rules.Add(sarifout.Rule{
-			ID: f.Code, Name: name, ShortDescription: &sarifout.Text{Text: name},
-			DefaultConfiguration: &sarifout.Configuration{Level: sarifout.Level(f.Severity)},
-		})
-		results = append(results, sarifout.Result{
-			RuleID: f.Code, RuleIndex: sarifout.Index(idx), Level: sarifout.Level(f.Severity),
-			Message:             sarifout.Text{Text: f.Message},
-			Locations:           []sarifout.Location{sarifout.Loc(f.Path, sarifout.Region{StartLine: max(f.Line, 1)})},
-			PartialFingerprints: map[string]string{"aiRulezReviewFingerprint/v1": f.Fingerprint},
-			Properties:          resultProperties(*f, rb),
-		})
+		idx := sarifout.AddRule(run, sarifout.WithLevel(sarifout.NewRule(f.Code, name), sarifout.Level(f.Severity)))
+		res := sarifout.NewResult(f.Code, idx, sarifout.Level(f.Severity), f.Message)
+		res.Locations = []*sarif.Location{sarifout.Loc(f.Path, sarifout.Region(max(f.Line, 1), 0, 0, 0))}
+		res.PartialFingerprints = map[string]string{"aiRulezReviewFingerprint/v1": f.Fingerprint}
+		res.Properties = sarifout.Props(resultProperties(*f, rb))
+		run.AddResult(res)
 	}
-	return sarifout.Encode(w, sarifout.NewLog(sarifout.Run{
-		Tool:       sarifout.Tool{Driver: sarifout.Driver{Name: "ai-rulez", Version: version, InformationURI: sarifout.InformURI, Rules: rules.Rules()}},
-		Results:    results,
-		Properties: map[string]any{"rubricDigest": rb.Digest, "phase": phase, "offline": offline},
-	}))
+	run.Properties = sarifout.Props(map[string]any{"rubricDigest": rb.Digest, "phase": phase, "offline": offline})
+	return sarifout.Encode(w, sarifout.NewReport(run))
 }
 
 // resultProperties are the SARIF properties of a finding: always advisory, with the origin
