@@ -845,7 +845,7 @@ $ ai-rulez validate --format github
 - **SARIF.** `ruleId` is the `AR` code; `rules[]` carries each rule's name, description, help and a `helpUri` to the
   [rule reference](#rule-reference). `error`, `warning` and `info` map to `error`, `warning` and `note`. The security
   rules also set `security-severity` (8.0, 5.0, 2.0) so code scanning ranks them. Locations are relative to
-  `%SRCROOT%`.
+  `%SRCROOT%`. See [SARIF export](/ai-rulez/sarif/) for the whole document.
 - **GitHub.** `error`, `warning` and `info` become `::error`, `::warning` and `::notice`; no upload step is needed.
 - **JUnit.** A finding at or above the threshold is a `<failure>`; a lower one is `<skipped>`, visible without failing
   the job.

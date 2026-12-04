@@ -6,6 +6,20 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Lint and security API in `pkg/airulez` (#626).** `Project.Lint` runs the content and security checks and returns a
+  typed `LintReport`: findings with the rule id, severity, item, file, line and column range, fingerprint, fix
+  suggestion and documentation link, a `Security` verdict kept apart from style findings, and the options
+  `validate --strict` has (rule selection, severity overrides, baseline, changed-files scope, external scanners through
+  the `Runner`, off by default). `CheckDocument` runs the checks that need only one document, with no file system.
+  Findings equal the CLI's JSON on a fixture. See [Lint and security API](https://goldziher.github.io/ai-rulez/lint-api/).
+- **One SARIF 2.1.0 exporter (#627).** `validate`, `scan`, `verifiers run`, `review` and `judge` build their SARIF
+  through the same code, and `LintReport.SARIF()` exposes it. Lint SARIF now carries the rule taxonomy, column ranges,
+  logical locations for the item, `invocations`, `originalUriBaseIds`, `fixes` for safe edits, `baselineState`
+  (including `absent` for fixed findings) and results for unreadable, not-linted and truncated scans. Output is
+  validated against the official schema in the tests. See [SARIF export](https://goldziher.github.io/ai-rulez/sarif/).
+
 ## [5.17.0] - 2026-12-04
 
 ### Removed
