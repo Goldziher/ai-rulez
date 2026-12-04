@@ -15,6 +15,7 @@ import (
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/lint"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
 )
 
 func builtin(t testing.TB) *Rubric {
@@ -372,6 +373,7 @@ func TestReportFormats(t *testing.T) {
 	t.Run("sarif has rules, fingerprints and advisory results", func(t *testing.T) {
 		var buf bytes.Buffer
 		require.NoError(t, WriteSARIF(&buf, rb, res, "9.9.9"))
+		require.NoError(t, sarifcheck.Validate(buf.Bytes()), buf.String())
 		var doc struct {
 			Version string `json:"version"`
 			Runs    []struct {
@@ -404,6 +406,7 @@ func TestReportFormats(t *testing.T) {
 	t.Run("an empty run still has arrays", func(t *testing.T) {
 		var buf bytes.Buffer
 		require.NoError(t, WriteSARIF(&buf, rb, &Results{}, ""))
+		require.NoError(t, sarifcheck.Validate(buf.Bytes()), buf.String())
 		assert.Contains(t, buf.String(), `"results": []`)
 		assert.Contains(t, buf.String(), `"rules": []`)
 	})

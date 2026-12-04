@@ -1,0 +1,8 @@
+sarif-schema-2.1.0.json is the JSON schema of the Static Analysis Results Format (SARIF) Version 2.1.0,
+errata 01, published by the OASIS SARIF Technical Committee:
+https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json
+
+It is a normative OASIS Standard artifact, vendored unmodified as a test fixture only: it is embedded by the
+sarifcheck test helper and is not linked into any ai-rulez command. OASIS publishes the schema for free use and
+distribution; the repository it comes from (https://github.com/oasis-tcs/sarif-spec) is governed by the OASIS IPR
+Policy (RF on RAND Terms) and carries no SPDX license file.

@@ -1,7 +1,6 @@
 package review
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"math"
@@ -505,62 +504,6 @@ func shortHex(h string) string {
 // SARIF 2.1.0 output. Rule ids are the AR9G dimension codes; results are
 // advisory (origin "lint-twin": derived from deterministic lint evidence).
 
-type sarifLog struct {
-	Schema  string     `json:"$schema"`
-	Version string     `json:"version"`
-	Runs    []sarifRun `json:"runs"`
-}
-
-type sarifRun struct {
-	Tool       sarifTool      `json:"tool"`
-	Results    []sarifResult  `json:"results"`
-	Properties map[string]any `json:"properties,omitempty"`
-}
-
-type sarifTool struct {
-	Driver sarifDriver `json:"driver"`
-}
-
-type sarifDriver struct {
-	Name           string      `json:"name"`
-	Version        string      `json:"version,omitempty"`
-	InformationURI string      `json:"informationUri"`
-	Rules          []sarifRule `json:"rules"`
-}
-
-type sarifText struct {
-	Text string `json:"text"`
-}
-
-type sarifRule struct {
-	ID                   string         `json:"id"`
-	Name                 string         `json:"name"`
-	ShortDescription     sarifText      `json:"shortDescription"`
-	DefaultConfiguration map[string]any `json:"defaultConfiguration"`
-}
-
-type sarifResult struct {
-	RuleID              string            `json:"ruleId"`
-	RuleIndex           int               `json:"ruleIndex"`
-	Level               string            `json:"level"`
-	Message             sarifText         `json:"message"`
-	Locations           []sarifLocation   `json:"locations"`
-	PartialFingerprints map[string]string `json:"partialFingerprints"`
-	Properties          map[string]any    `json:"properties"`
-}
-
-type sarifLocation struct {
-	PhysicalLocation struct {
-		ArtifactLocation struct {
-			URI       string `json:"uri"`
-			URIBaseID string `json:"uriBaseId,omitempty"`
-		} `json:"artifactLocation"`
-		Region struct {
-			StartLine int `json:"startLine"`
-		} `json:"region"`
-	} `json:"physicalLocation"`
-}
-
 // WriteSARIF prints the findings as SARIF 2.1.0. version is the ai-rulez release.
 func WriteSARIF(w io.Writer, rb *Rubric, res *Results, version string) error {
 	var findings []Finding
@@ -576,47 +519,31 @@ func WriteSARIF(w io.Writer, rb *Rubric, res *Results, version string) error {
 			phase, offline = 1, false
 		}
 	}
-	index := map[string]int{}
-	rules := []sarifRule{}
+	var rules sarifout.RuleSet
+	results := make([]sarifout.Result, 0, len(findings))
 	for i := range findings {
 		f := &findings[i]
-		if _, ok := index[f.Code]; ok {
-			continue
-		}
-		index[f.Code] = len(rules)
 		name := f.Name
 		if info, ok := ruleName(f.Code); ok {
 			name = info
 		}
-		rules = append(rules, sarifRule{
-			ID: f.Code, Name: name, ShortDescription: sarifText{Text: name},
-			DefaultConfiguration: map[string]any{"level": sarifout.Level(f.Severity)},
+		idx := rules.Add(sarifout.Rule{
+			ID: f.Code, Name: name, ShortDescription: &sarifout.Text{Text: name},
+			DefaultConfiguration: &sarifout.Configuration{Level: sarifout.Level(f.Severity)},
 		})
-	}
-	results := make([]sarifResult, 0, len(findings))
-	for i := range findings {
-		f := &findings[i]
-		var loc sarifLocation
-		loc.PhysicalLocation.ArtifactLocation.URI, loc.PhysicalLocation.ArtifactLocation.URIBaseID = sarifout.ArtifactURI(f.Path)
-		loc.PhysicalLocation.Region.StartLine = max(f.Line, 1)
-		results = append(results, sarifResult{
-			RuleID: f.Code, RuleIndex: index[f.Code], Level: sarifout.Level(f.Severity),
-			Message: sarifText{Text: f.Message}, Locations: []sarifLocation{loc},
+		results = append(results, sarifout.Result{
+			RuleID: f.Code, RuleIndex: sarifout.Index(idx), Level: sarifout.Level(f.Severity),
+			Message:             sarifout.Text{Text: f.Message},
+			Locations:           []sarifout.Location{sarifout.Loc(f.Path, sarifout.Region{StartLine: max(f.Line, 1)})},
 			PartialFingerprints: map[string]string{"aiRulezReviewFingerprint/v1": f.Fingerprint},
 			Properties:          resultProperties(*f, rb),
 		})
 	}
-	log := sarifLog{Schema: sarifout.Schema, Version: sarifout.Version, Runs: []sarifRun{{
-		Tool:       sarifTool{Driver: sarifDriver{Name: "ai-rulez", Version: version, InformationURI: sarifout.InformURI, Rules: rules}},
+	return sarifout.Encode(w, sarifout.NewLog(sarifout.Run{
+		Tool:       sarifout.Tool{Driver: sarifout.Driver{Name: "ai-rulez", Version: version, InformationURI: sarifout.InformURI, Rules: rules.Rules()}},
 		Results:    results,
 		Properties: map[string]any{"rubricDigest": rb.Digest, "phase": phase, "offline": offline},
-	}}}
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(log); err != nil {
-		return fmt.Errorf("write sarif: %w", err)
-	}
-	return nil
+	}))
 }
 
 // resultProperties are the SARIF properties of a finding: always advisory, with the origin

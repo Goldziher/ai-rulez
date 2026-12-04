@@ -3,34 +3,18 @@ package judge
 import (
 	"bytes"
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"testing"
 
-	"github.com/kaptinlin/jsonschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-)
 
-func compileSARIFSchema(t *testing.T) *jsonschema.Schema {
-	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "lint", "testdata", "sarif-schema-2.1.0.json"))
-	require.NoError(t, err)
-	compiled, err := jsonschema.NewCompiler().Compile(raw)
-	require.NoError(t, err)
-	return compiled
-}
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout/sarifcheck"
+)
 
 func assertValidSARIF(t *testing.T, doc []byte) {
 	t.Helper()
-	var v any
-	require.NoError(t, json.Unmarshal(doc, &v))
-	res := compileSARIFSchema(t).Validate(v)
-	if !res.IsValid() {
-		for field, e := range res.Errors {
-			t.Errorf("SARIF schema violation at %s: %v", field, e)
-		}
-		t.Fatalf("not valid SARIF 2.1.0:\n%s", doc)
+	if err := sarifcheck.Validate(doc); err != nil {
+		t.Fatalf("not valid SARIF 2.1.0: %v\n%s", err, doc)
 	}
 }
 
@@ -89,8 +73,6 @@ func TestSARIFOutputMatchesTheSchemaWithAndWithoutASuggestedFix(t *testing.T) {
 
 func TestSARIFSchemaRejectsAFixWithoutArtifactChanges(t *testing.T) {
 	// The validator must be able to fail, or the test above proves nothing.
-	var v any
 	bad := `{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"x"}},"results":[{"message":{"text":"m"},"fixes":[{"description":{"text":"d"}}]}]}]}`
-	require.NoError(t, json.Unmarshal([]byte(bad), &v))
-	assert.False(t, compileSARIFSchema(t).Validate(v).IsValid())
+	require.Error(t, sarifcheck.Validate([]byte(bad)))
 }
