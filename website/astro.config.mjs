@@ -111,6 +111,7 @@ const sidebar = [
       { label: "CLI command reference", slug: "cli-reference" },
       { label: "Schema", slug: "schema" },
       { label: "Embedding (Go API)", slug: "embedding" },
+      { label: "Content scan and load model", slug: "content-model" },
       { label: "Architecture decision records", slug: "adr-index" },
       {
         label: "Changelog",

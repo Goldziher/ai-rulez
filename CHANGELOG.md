@@ -6,6 +6,15 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Content scan and generic load model (#631, #622).** The new package `pkg/airulez/content` (Experimental) scans the
+  rules, skills, instructions, agents, commands and checks a repository carries, in every preset layout and at any depth,
+  from a directory, memory or a git snapshot without a checkout. Items keep their frontmatter parse status, hash, size and
+  problems, the scan is bounded and reports a truncated outcome, and every item is normalized into one load model (scope,
+  activation, precedence, imports, exclusions) that does not follow any tool. See "Content scan and load model" on the
+  website.
+
 ## [5.17.0] - 2026-12-04
 
 ### Removed
