@@ -25,7 +25,7 @@ Or run it without installing:
 uvx ai-rulez init acme
 ```
 
-The package installs the `ai-rulez` command. Platform wheels (Linux and macOS on amd64 and arm64, Windows on amd64)
+The package installs the `ai-rulez` command. Platform wheels (Linux on amd64 and arm64, macOS on arm64, Windows on amd64)
 carry the `ai-rulez` Go binary, so installing needs no access beyond PyPI. Where no wheel matches, pip installs the
 source distribution and the launcher downloads the binary from the GitHub release that matches the package version on
 the first run, verifies its SHA-256 checksum and caches it in `~/.cache/ai-rulez`. Linux binaries need glibc; Alpine

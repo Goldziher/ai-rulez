@@ -36,10 +36,9 @@ case "$goos/$goarch" in
 linux/amd64) native=linux-x86_64 ;;
 linux/arm64) native=linux-aarch64 ;;
 darwin/arm64) native=macos-arm64 ;;
-darwin/amd64) native=macos-x86_64 ;;
 windows/amd64) native=windows-x86_64 ;;
 *)
-  echo "error: unsupported target '$target' (windows/arm64 is not supported)" >&2
+  echo "error: unsupported target '$target' (windows/arm64 and Intel macOS darwin/amd64 are not supported)" >&2
   exit 1
   ;;
 esac

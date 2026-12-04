@@ -87,10 +87,10 @@ fi
 
 echo "==> Homebrew formula renders from these checksums (darwin/linux archives only)"
 if [ "$goos" != windows ]; then
-  : # the formula needs all four unix archives; render with this host's checksum standing in for each
+  : # the formula needs all three unix archives; render with this host's checksum standing in for each
   fake="$work/fake-checksums.txt"
   : >"$fake"
-  for t in darwin_arm64 darwin_amd64 linux_arm64 linux_amd64; do
+  for t in darwin_arm64 linux_arm64 linux_amd64; do
     printf '%s  ai-rulez_%s_%s.tar.gz\n' "$(sum "$work/dist/$name")" "$VERSION" "$t" >>"$fake"
   done
   bash scripts/update-homebrew-formula.sh "$VERSION" "$fake" | grep -q 'class AiRulez < Formula' ||

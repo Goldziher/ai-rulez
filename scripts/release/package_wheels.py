@@ -100,7 +100,7 @@ def glibc_minor(binary: Path) -> int:
 
 def platform_tag(item: _archives.Extracted) -> str:
     if item.os == "darwin":
-        return "macosx_14_0_arm64" if item.arch == "arm64" else "macosx_14_0_x86_64"
+        return "macosx_14_0_arm64"
     if item.os == "windows":
         return "win_amd64"
     machine = "aarch64" if item.arch == "arm64" else "x86_64"

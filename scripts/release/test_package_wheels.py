@@ -24,7 +24,6 @@ DIST_INFO = f"ai_rulez-{PY_VERSION}.dist-info"
 EXPECTED = {
     f"ai_rulez-{PY_VERSION}-py3-none-manylinux_2_34_x86_64.whl",
     f"ai_rulez-{PY_VERSION}-py3-none-manylinux_2_31_aarch64.whl",
-    f"ai_rulez-{PY_VERSION}-py3-none-macosx_14_0_x86_64.whl",
     f"ai_rulez-{PY_VERSION}-py3-none-macosx_14_0_arm64.whl",
     f"ai_rulez-{PY_VERSION}-py3-none-win_amd64.whl",
 }
@@ -39,9 +38,10 @@ class WheelPackaging(Base):
         make_archives(self.archives, **kwargs)
         return package_wheels.package_all(self.archives, VERSION, self.out)
 
-    def test_five_wheels_with_exact_names(self) -> None:
+    def test_four_wheels_with_exact_names(self) -> None:
         wheels = self.build()
-        self.assertEqual(len(wheels), 5)
+        self.assertEqual(len(wheels), 4)
+        self.assertFalse(any("x86_64.whl" in w.name and "macosx" in w.name for w in wheels))
         self.assertEqual({w.name for w in wheels}, EXPECTED)
         self.assertEqual({p.name for p in self.out.iterdir()}, EXPECTED)
 

@@ -189,7 +189,7 @@ cached_binary() {
 
 @test "uname output maps to the release platform and architecture" {
   local case s m want
-  for case in "Linux x86_64 linux_amd64" "Linux aarch64 linux_arm64" "Darwin x86_64 darwin_amd64" \
+  for case in "Linux x86_64 linux_amd64" "Linux aarch64 linux_arm64" "Darwin arm64 darwin_arm64" \
     "Linux amd64 linux_amd64"; do
     read -r s m want <<<"$case"
     export FAKE_UNAME_S="$s" FAKE_UNAME_M="$m"
@@ -302,6 +302,19 @@ cached_binary() {
   [ "$status" -ne 0 ]
   xberg_assert_file_absent "$(cached_binary darwin-arm64)"
   [ -z "$(ls -A "$TMPDIR")" ]
+}
+
+@test "Intel macOS fails closed with an unsupported message and downloads nothing" {
+  export FAKE_UNAME_S="Darwin" FAKE_UNAME_M="x86_64"
+  make_release darwin amd64
+  write_checksums
+
+  run "$SCRIPT" version
+
+  xberg_assert_status 1
+  xberg_assert_output_contains "Intel macOS (x86_64) is not supported"
+  xberg_assert_trace_empty
+  [ ! -d "$AI_RULEZ_CACHE_DIR" ]
 }
 
 @test "windows downloads the zip and runs ai-rulez.exe" {

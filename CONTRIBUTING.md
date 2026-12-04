@@ -233,7 +233,7 @@ The npm package supports an **offline mode**: if platform-specific binaries are 
 
 ```bash
 # 1. Build binaries natively on each Linux/macOS target (cgo + the liter-llm static library).
-#    Targets: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64; no cross-compiling.
+#    Targets: linux/amd64, linux/arm64, darwin/arm64 (Intel macOS is not supported); no cross-compiling.
 eval "$(bash scripts/setup-liter-llm.sh)"   # exports CGO_ENABLED=1 and CGO_LDFLAGS (verified, static)
 go build -o release/npm/bin/ai-rulez-darwin-arm64 ./cmd/ai-rulez   # on a darwin/arm64 host
 # ... repeat on a host of each other Linux/macOS target
@@ -259,5 +259,5 @@ if packaging uses the DLL fallback, include `liter_llm_ffi.dll` beside it under 
 Binaries must follow this naming pattern: `ai-rulez-{os}-{arch}[.exe]`
 
 - **os**: `linux`, `darwin`, `windows`
-- **arch**: `amd64`, `arm64` (Windows supports `amd64` only)
+- **arch**: `amd64`, `arm64` (Windows supports `amd64` only; macOS supports `arm64` only)
 - **.exe**: Required for Windows only

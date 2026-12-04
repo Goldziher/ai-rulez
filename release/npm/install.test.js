@@ -254,9 +254,18 @@ test("resolveBundledBinary returns null for unsupported platform or arch", () =>
 test("bundledPackageName maps every supported platform and arch", () => {
   assert.equal(bundledPackageName("linux", "x64"), "@ai-rulez/linux-x64");
   assert.equal(bundledPackageName("linux", "arm64"), "@ai-rulez/linux-arm64");
-  assert.equal(bundledPackageName("darwin", "x64"), "@ai-rulez/darwin-x64");
   assert.equal(bundledPackageName("darwin", "arm64"), "@ai-rulez/darwin-arm64");
   assert.equal(bundledPackageName("win32", "x64"), "@ai-rulez/win32-x64");
+});
+
+test("bundledPackageName has no Intel macOS package", () => {
+  assert.equal(bundledPackageName("darwin", "x64"), null);
+});
+
+test("getPlatform rejects Intel macOS explicitly", () => {
+  assert.throws(() => getPlatform({ platform: "darwin", arch: "x64" }), /Intel macOS \(x86_64\) is not supported/u);
+  assert.deepEqual(getPlatform({ platform: "darwin", arch: "arm64" }), { os: "darwin", arch: "arm64" });
+  assert.deepEqual(getPlatform({ platform: "linux", arch: "x64" }), { os: "linux", arch: "amd64" });
 });
 
 test("isMusl detects musl through the node report", () => {

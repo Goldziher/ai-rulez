@@ -59,10 +59,10 @@ async function verifyArchiveChecksum(archivePath, checksumPath, archiveName) {
   }
 }
 
-function getPlatform() {
-  const platform = process.platform;
-  const arch = process.arch;
+const INTEL_MACOS_UNSUPPORTED =
+  "Intel macOS (x86_64) is not supported; ai-rulez ships Apple Silicon (arm64) builds only";
 
+function getPlatform({ platform = process.platform, arch = process.arch } = {}) {
   const platformMap = {
     darwin: "darwin",
     linux: "linux",
@@ -89,6 +89,10 @@ function getPlatform() {
     throw new Error(`Unsupported architecture: ${arch}. Supported architectures: x64, arm64, ia32`);
   }
 
+  if (mappedPlatform === "darwin" && mappedArch === "amd64") {
+    throw new Error(INTEL_MACOS_UNSUPPORTED);
+  }
+
   if (mappedPlatform === "windows" && mappedArch === "arm64") {
     throw new Error("Windows ARM64 is not currently supported. Please use x64 or ia32 version.");
   }
@@ -102,7 +106,6 @@ function getPlatform() {
 const BUNDLED_PACKAGES = {
   "linux-x64": "@ai-rulez/linux-x64",
   "linux-arm64": "@ai-rulez/linux-arm64",
-  "darwin-x64": "@ai-rulez/darwin-x64",
   "darwin-arm64": "@ai-rulez/darwin-arm64",
   "win32-x64": "@ai-rulez/win32-x64",
 };

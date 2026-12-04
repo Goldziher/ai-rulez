@@ -33,6 +33,9 @@ def get_platform():
     if not mapped_platform or not mapped_arch:
         raise RuntimeError(f"Unsupported platform: {system} {machine}")
 
+    if mapped_platform == "darwin" and mapped_arch == "amd64":
+        raise RuntimeError("Intel macOS (x86_64) is not supported; ai-rulez ships Apple Silicon (arm64) builds only")
+
     if mapped_platform == "windows" and mapped_arch == "arm64":
         raise RuntimeError("Windows ARM64 is not supported")
 

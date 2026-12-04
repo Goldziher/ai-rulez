@@ -9,7 +9,7 @@
 # otherwise empty directory, and points cgo at it with CGO_LDFLAGS=-L<dir>.
 #
 # Usage: setup-liter-llm.sh [--platform P] [--mode auto|static|dll] [--format export|github-env|dir]
-#   --platform  linux-x86_64 | linux-aarch64 | macos-arm64 | macos-x86_64 | windows-x86_64
+#   --platform  linux-x86_64 | linux-aarch64 | macos-arm64 | windows-x86_64
 #               (default: the host)
 #   --mode      auto (default: static, or dll on Windows), static, or dll (Windows only)
 #   --format    export      print `export CGO_LDFLAGS=...` (and CGO_ENABLED=1) for `eval`   (default)
@@ -55,7 +55,10 @@ if [ -z "$platform" ]; then
   Linux-x86_64) platform=linux-x86_64 ;;
   Linux-aarch64 | Linux-arm64) platform=linux-aarch64 ;;
   Darwin-arm64) platform=macos-arm64 ;;
-  Darwin-x86_64) platform=macos-x86_64 ;;
+  Darwin-x86_64)
+    echo "error: Intel macOS (x86_64) is not supported; ai-rulez ships Apple Silicon (arm64) builds only" >&2
+    exit 1
+    ;;
   MINGW*-x86_64 | MSYS*-x86_64 | CYGWIN*-x86_64) platform=windows-x86_64 ;;
   *)
     echo "error: unsupported host $(uname -s)-$(uname -m); pass --platform" >&2
@@ -64,7 +67,7 @@ if [ -z "$platform" ]; then
   esac
 fi
 case "$platform" in
-linux-x86_64 | linux-aarch64 | macos-arm64 | macos-x86_64 | windows-x86_64) ;;
+linux-x86_64 | linux-aarch64 | macos-arm64 | windows-x86_64) ;;
 *)
   echo "error: unsupported platform '$platform'" >&2
   exit 1
