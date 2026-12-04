@@ -280,9 +280,9 @@ func (s *scanner) run() (*Result, error) {
 	return &s.res, nil
 }
 
-func (s *scanner) hit(limit Limit, max int64, skipped int) {
+func (s *scanner) hit(limit Limit, maxValue int64, skipped int) {
 	s.res.Truncated = true
-	s.res.Limits = append(s.res.Limits, LimitHit{Limit: limit, Max: max, Skipped: skipped})
+	s.res.Limits = append(s.res.Limits, LimitHit{Limit: limit, Max: maxValue, Skipped: skipped})
 }
 
 // finish orders the outputs so the result does not depend on discovery order.

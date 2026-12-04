@@ -26,22 +26,23 @@ const (
 	keyAlways      = "alwaysApply"
 	keyApplyTo     = "applyTo"
 	keyExclude     = "excludeAgent"
+	keyFileMatch   = "fileMatchPattern"
 )
 
 // scopeKeys are the native keys that bound where an item applies.
-var scopeKeys = []string{keyPaths, "globs", keyApplyTo, "fileMatchPattern"}
+var scopeKeys = []string{keyPaths, "globs", keyApplyTo, keyFileMatch}
 
 // ruleKeys are the native keys the importer's rule translation reads; priority
 // is read but has no field in the load model.
 var ruleKeys = map[string]bool{
-	keyDescription: true, "globs": true, keyPaths: true, "fileMatchPattern": true, keyApplyTo: true, keyAlways: true,
+	keyDescription: true, "globs": true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
 	"trigger": true, "inclusion": true, "activation": true, "priority": true, keyName: true,
 }
 
 // consumed are the keys each kind maps onto a field of the model.
 var consumed = map[Kind]map[string]bool{
 	KindRule: {
-		keyDescription: true, "globs": true, keyPaths: true, "fileMatchPattern": true, keyApplyTo: true, keyAlways: true,
+		keyDescription: true, "globs": true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
 		"trigger": true, "inclusion": true, "activation": true, keyExclude: true,
 	},
 	KindSkill:       {keyName: true, keyDescription: true, keyPaths: true, keyDisableAuto: true, keyExclude: true},
