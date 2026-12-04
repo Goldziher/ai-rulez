@@ -101,7 +101,7 @@ jobs:
         uses: ./.github/actions/go-toolchain
 
       - name: Download the verdicts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: verdicts-*
           merge-multiple: true
