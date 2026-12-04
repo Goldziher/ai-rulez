@@ -194,7 +194,7 @@ echo review
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 8231 a678dd7c1e0f602b5c8a9623bb8690e2157e9e888b7612be116f2b5a721591c6
+.ai-rulez/.generated-manifest.local.json file 0644 8231 5a974e22878de1d79a6ab07ef18f5e135dc001655369df15f971abb9ffb88e86
 >>>>
 {
   "version": "1",
@@ -208,7 +208,7 @@ echo review
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "61a75400c9bb779df1f1f5dd84ba3daff8c73d6a3c42a8eb6c5007f79f9af03a"
+          "5d233a4ade5cdfdbc595f4b84ca0aa4fd4b3fb923afe57a39bf69dd0bf0c1d45"
         ]
       },
       {
@@ -297,7 +297,7 @@ echo review
         ],
         "elementSums": [
           "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "fab29be241e384a73cc87eee52475535b408facd2f4efdaebfeb1d31fb9b81d2"
+          "da2c273566fc8955cd101255b92f06d0b443855887265f77357416a8ca552344"
         ]
       },
       {
@@ -441,16 +441,16 @@ echo review
   "digests": {
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
-    ".claude/settings.json": "f23dde0de6cfb85fb27472904bca2741c30ebd84d0873fa4c1edb0b24700d1db",
+    ".claude/settings.json": "1f9579274a70be151df5c729dfff5afc25ffdfb9bb0bf27acbb823c6decce65b",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".cursor/BUGBOT.md": "e27f8811597fc9462d5515790ad275947a409d8e535601f01498686437bbf180",
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "b9c9a85fda543525a94cc95a0478cad74ee9c894c92ebd6015f485968e3d703f",
+    ".cursor/hooks.json": "6298ca7261414c56783d302ae3f530ccd1509680d090d2f409c30fc24eeacfa0",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
-    ".github/hooks/ai-rulez.json": "004715f87b879b104ab6eb89ec23dccf37ab78780944a95462ef58ef441b68c6",
+    ".github/hooks/ai-rulez.json": "362c3a5a8a0aef4dfd720522460de1854f3d3b36ed0d9fcc379286fae54f0e2f",
     ".github/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".github/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".junie/mcp/mcp.json": "aeeda633f6b73ba55f28e2ee95bb55515fc33c1bad00a6c1fee9d21ff09ba65b",

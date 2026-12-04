@@ -62,7 +62,11 @@ func checkHookSchema(r *runner) {
 			continue
 		}
 		lines := r.fileLines(file)
-		for _, p := range jsonHookProblems(raw) {
+		problems := jsonHookProblems(raw)
+		if isCursorHooksFile(r.tree.Top, file) {
+			problems = cursorHookProblems(root)
+		}
+		for _, p := range problems {
 			if seen[p.kind+"|"+p.event] {
 				continue
 			}
@@ -150,7 +154,7 @@ func configHookProblems(groups []config.HookGroup) []hookProblem {
 func jsonHookProblems(raw json.RawMessage) []hookProblem {
 	var byEvent map[string]json.RawMessage
 	if json.Unmarshal(raw, &byEvent) != nil {
-		return []hookProblem{{kindShape, "", `"hooks"`, `"hooks" must be an object keyed by event name`}}
+		return []hookProblem{{kindShape, "", hooksLabel, `"hooks" must be an object keyed by event name`}}
 	}
 	events := make([]string, 0, len(byEvent))
 	for e := range byEvent {

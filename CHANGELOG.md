@@ -6,12 +6,27 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.17.0] - 2026-12-04
+
 ### Removed
 
 - **Intel macOS (`darwin_amd64`) release artifacts.** Releases no longer ship the `darwin_amd64` archive, the
   `@ai-rulez/darwin-x64` npm package or the `macosx_14_0_x86_64` wheel, and the Homebrew formula is Apple Silicon only
   on macOS. The npm and PyPI launchers, `scripts/pre-commit/run-ai-rulez.sh` and `scripts/setup-liter-llm.sh` fail
   with an explicit "Intel macOS (x86_64) is not supported" error on an Intel Mac.
+
+### Fixed
+
+- **AR507 on Cursor-native hooks (#614).** A hooks file under `.cursor-plugin/` is validated against Cursor's format
+  (`version: 1`, camelCase events, flat `{command, matcher?, timeout?}` entries) instead of Claude's, so
+  `validate --strict` no longer fails on the hooks the cursor runtime generates. All Cursor hook events are accepted,
+  and a null `hooks` object, event list or matcher is rejected. Claude hook files are checked as before.
+
+### Changed
+
+- **Dependencies.** The Go modules (root, `tests/external`, `tools/skillbench`), the website packages, the
+  toolchain pins in `mise.toml` and the Poly version used by CI are updated. go-sdk is on v1.9.0, which answers requests
+  sent before `initialize` with -32600 (#385).
 
 ## [5.16.0] - 2026-11-30
 
