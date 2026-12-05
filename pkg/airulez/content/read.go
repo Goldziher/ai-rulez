@@ -82,13 +82,21 @@ func (s *scanner) load(name string) *fileRead {
 	return r
 }
 
-// sameFile reports whether two infos describe one file. Infos that carry no
-// system data (an in-memory or snapshot workspace) cannot differ by a swap.
+// sameFile reports whether two infos may describe one file; it rejects only a
+// mismatch it can establish. Infos from the os package are compared by file
+// identity. Any other pair (an in-memory, snapshot or caller-supplied
+// workspace) is compared by size, mode and modification time.
 func sameFile(a, b fs.FileInfo) bool {
-	if a.Sys() == nil || b.Sys() == nil {
-		return true
+	if osInfo(a) && osInfo(b) {
+		return os.SameFile(a, b)
 	}
-	return os.SameFile(a, b)
+	return a.Size() == b.Size() && a.Mode() == b.Mode() && a.ModTime().Equal(b.ModTime())
+}
+
+// osInfo reports whether os.SameFile can compare info: it reports false for any
+// info the os package did not create, even when compared with itself.
+func osInfo(info fs.FileInfo) bool {
+	return info.Sys() != nil && os.SameFile(info, info)
 }
 
 func failed(err error) *fileRead {

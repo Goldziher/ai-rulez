@@ -273,3 +273,83 @@ func TestScanRefusesAFileSwappedBetweenCheckAndOpen(t *testing.T) {
 		t.Errorf("a swapped file was read: body %q, problems %v", got.Body, got.Problems)
 	}
 }
+
+// foreignInfo is file info from a workspace outside this module: it carries
+// system data that os.SameFile cannot compare.
+type foreignInfo struct{ fs.FileInfo }
+
+func (foreignInfo) Sys() any { return struct{}{} }
+
+// foreignFile reports foreignInfo from Stat.
+type foreignFile struct{ fs.File }
+
+func (f foreignFile) Stat() (fs.FileInfo, error) {
+	info, err := f.File.Stat()
+	if err != nil {
+		return nil, err //nolint:wrapcheck // a test double
+	}
+	return foreignInfo{info}, nil
+}
+
+// foreignWorkspace wraps every file info in foreignInfo, as a Workspace
+// implemented outside this repository would.
+type foreignWorkspace struct {
+	airulez.Workspace
+	from, to string
+}
+
+func (w foreignWorkspace) Lstat(name string) (fs.FileInfo, error) {
+	info, err := w.Workspace.Lstat(name)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // a test double
+	}
+	return foreignInfo{info}, nil
+}
+
+func (w foreignWorkspace) Open(name string) (fs.File, error) {
+	if name == w.from {
+		name = w.to
+	}
+	f, err := w.Workspace.Open(name)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // a test double
+	}
+	return foreignFile{f}, nil
+}
+
+func TestScanForeignWorkspaceFileInfo(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for name, text := range map[string]string{"AGENTS.md": "# safe\n", "other.md": "# secret\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ws, err := airulez.DirWorkspace(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name     string
+		to       string
+		wantBody string
+		wantBad  bool
+	}{
+		{name: "an unchanged file is read", to: "AGENTS.md", wantBody: "# safe\n"},
+		{name: "a swap to a file of another size is refused", to: "other.md", wantBad: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			res, err := content.Scan(t.Context(), foreignWorkspace{Workspace: ws, from: "AGENTS.md", to: tt.to}, content.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := itemAt(t, res, "AGENTS.md")
+			bad := slices.Contains(problemCodes(got), content.ProblemUnreadable)
+			if got.Body != tt.wantBody || bad != tt.wantBad {
+				t.Errorf("body %q, problems %v; want body %q, unreadable %v", got.Body, got.Problems, tt.wantBody, tt.wantBad)
+			}
+		})
+	}
+}
