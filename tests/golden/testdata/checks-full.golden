@@ -348,7 +348,7 @@ echo review
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 14301 12b58d9cf9b0cc89300b2e3644a28a451f96fdfddb3793cdbed8aa7fce4bf297
+.ai-rulez/.generated-manifest.local.json file 0644 14301 035accc910f23c4fb436193c4cea2dd3e0b60be34cba815879abdd534bf0975c
 >>>>
 {
   "version": "1",
@@ -468,8 +468,8 @@ echo review
           "preToolUse"
         ],
         "elementSums": [
-          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "da2c273566fc8955cd101255b92f06d0b443855887265f77357416a8ca552344"
+          "32ad4fb7a270a38f172076af0c8f9e8f8ec765f3d611b6806c5ffad90422a2ce",
+          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274"
         ]
       },
       {
@@ -511,8 +511,8 @@ echo review
           "PreToolUse"
         ],
         "elementSums": [
-          "bbf1cef865c2be723081158e7e1b3d0cee9c3a58eb86105624ec30db6112463b",
-          "f020275eda3b7fb32f1832ee01fe99d23296ef24051f2e795f42cd115e066ab9"
+          "767cc12608f23c687a5769e1ce5a17233b84ed02ea8819f1bb24c5efac4c7ad7",
+          "bbf1cef865c2be723081158e7e1b3d0cee9c3a58eb86105624ec30db6112463b"
         ]
       },
       {
@@ -798,9 +798,9 @@ echo review
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "6298ca7261414c56783d302ae3f530ccd1509680d090d2f409c30fc24eeacfa0",
+    ".cursor/hooks.json": "119f85a1d2e385115f87f0d0e625c1025f5bf551b07e04539626c670dbdf31cd",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
-    ".factory/hooks.json": "45cc1b6eea974a45fd882ec41860ed3f8ec3c32f6c464b63012b554c97531518",
+    ".factory/hooks.json": "c2140c4d3ea379e3ce3403dc1f112ac51e8dfe1dfc6911161e5b5f0bbb24be04",
     ".factory/mcp.json": "df38b30a08918576faee0714e7d6b10f4d389e3cd9f1b7a03060de0b61564836",
     ".factory/skills/review-guidelines/SKILL.md": "490111025ca53fb35e3ff1bd282750a2dd22753c922517e8a1490bde9e1e81cc",
     ".factory/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",

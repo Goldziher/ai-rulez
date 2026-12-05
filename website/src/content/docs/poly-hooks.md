@@ -15,7 +15,7 @@ Add the source to your repository's `poly.toml`:
 [[hooks.sources]]
 id = "ai-rulez"
 git = "https://github.com/Goldziher/ai-rulez.git"
-revision = "v5.17.0"
+revision = "v5.18.0"
 hooks = ["ai-rulez-validate", "ai-rulez-check"]
 ```
 

@@ -24,7 +24,7 @@ WARN  2 rules/context items use an activation the target tool cannot express; th
 .agents/skills/reviewer/scripts/run.sh file 0644 22 914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8
 .ai-rulez/ dir 0755
 .ai-rulez/.generated-manifest.json file 0644 2358 f10037af510ebed2084239beecf98be84d174ead8808d83fa62294bd6df6d54e
-.ai-rulez/.generated-manifest.local.json file 0644 5289 8809c43304ef895a9a5f56a59d4563e46f9ac43384d17164d3960eb3ff987bb2
+.ai-rulez/.generated-manifest.local.json file 0644 5289 ffecab61522239c2066121530d0e617887ab8270eef6188e8d65048b5279a3ed
 .ai-rulez/agents/ dir 0755
 .ai-rulez/agents/architect.md file 0644 97 fc714ad19a3a1c9348f1a954f3a7d43dfa07a8640a114d2f7c14777f23871d72
 .ai-rulez/agents/tester.md file 0644 82 72927a1eaca26accd861c5afde228c7c585007302e27d927af597b36733b831a
@@ -121,7 +121,7 @@ INFO  Generation complete files=16
 WARN  2 rules/context items use an activation the target tool cannot express; they are loaded always: items=rule auto, rule manual
 --- project tree
 ~ .ai-rulez/.generated-manifest.json file 0644 1131 07de181dd67437c62d4207a58ade45c79dbba4d31ad6a1fe1a0d818a52da0d6d
-~ .ai-rulez/.generated-manifest.local.json file 0644 2470 4ae73f4a11e5314a0fcc259c471271255cb80d943c87a7ba4c62c9efe67f602e
+~ .ai-rulez/.generated-manifest.local.json file 0644 2470 0a4d5c8a8cd17c87ea14f151029bcc8f85c2020160eca517ebcef4db1386e57e
 ~ .gitignore file 0644 412 811082c7b6c162b8a23ccfda7ffec4fde1fd8a2d8d737387728a17049625ba62
 - .agents/ dir 0755
 - .agents/skills/ dir 0755
@@ -218,7 +218,7 @@ WARN  2 rules/context items use an activation the target tool cannot express; th
 .agents/skills/reviewer/scripts/run.sh file 0644 22 914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8
 .ai-rulez/ dir 0755
 .ai-rulez/.generated-manifest.json file 0644 2161 772ce5478766808fc00547f911f9eae7dfa15c7b8637f11b98c01ab0d510e4fa
-.ai-rulez/.generated-manifest.local.json file 0644 5289 8809c43304ef895a9a5f56a59d4563e46f9ac43384d17164d3960eb3ff987bb2
+.ai-rulez/.generated-manifest.local.json file 0644 5289 ffecab61522239c2066121530d0e617887ab8270eef6188e8d65048b5279a3ed
 .ai-rulez/checks/ dir 0755
 .ai-rulez/checks/security.md file 0644 129 6959bf66b516b9a429777aa26d8ce99f5ba2567175346573b6f50c1508ab0b50
 .ai-rulez/checks/style.md file 0644 81 29ff5b316a1736ef9f9d9f8177eb79381851f67e862b6176aad658cd8c62fa36

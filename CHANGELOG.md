@@ -6,6 +6,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.18.0] - 2026-12-05
+
 ### Added
 
 - **Service mode (#629).** `ai-rulez serve --socket <path>` (and `--listen` on a loopback TCP port) keeps the content
@@ -17,6 +19,10 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
   `schema/serve.v1.schema.json`. See "Service mode" on the website.
 - **`ai-rulez graph` and `ai-rulez resolve` (#625).** Render the content graph as a terminal tree, JSON, Mermaid or Graphviz DOT, filtered by kind, scope, path or findings, and print every file that loads for a path in order with its reason and every exclusion with its reason. Output is sorted and identical across runs; names are escaped for each format. `Graph.Render`, `Graph.Filter` and `content.WriteContexts` are the library behind them. See [ai-rulez graph](https://goldziher.github.io/ai-rulez/graph-command/).
 - **Versioned JSON Schemas for every machine-readable output (#628).** `schema/content-scan.schema.json`, `content-resolve.schema.json` and `graph.schema.json` join the convert and lint report schemas; `ai-rulez schema <name>` prints any embedded schema, `content.Result` and `content.Context` carry `schema_version`, and tests fail when an output and its schema drift. The compatibility policy is on the schema page.
+- **Context resolution and graph packages (#623, #624).** `content.Resolve` returns every file that loads for a path, in
+  load order, with the reason it loads and every exclusion with its reason. `pkg/airulez/graph` builds the graph of
+  scopes and items of a repository, reachability from a path, and diagnostics for conflicts, shadowing, dangling or
+  cyclic imports and unreachable items.
 - **Content scan and generic load model (#631, #622).** The new package `pkg/airulez/content` (Experimental) scans the
   rules, skills, instructions, agents, commands and checks a repository carries, in every preset layout and at any depth,
   from a directory, memory or a git snapshot without a checkout. Items keep their frontmatter parse status, hash, size and
@@ -36,6 +42,13 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
   validated against the SARIF 2.1.0 schema in the tests. The log is built with go-sarif v3
   (`github.com/owenrumney/go-sarif/v3`, Unlicense); its documents spell out empty collections and defaults such as
   `"fixes": []` and `"rank": -1`. See [SARIF export](https://goldziher.github.io/ai-rulez/sarif/).
+
+### Fixed
+
+- **`convert` carries nested instruction files, scope, `excludeAgent` and origin (#630).** Nested instruction files are
+  converted with a directory-scoped glob, an empty `globs` value is dropped instead of kept, an empty file keeps its
+  content in a dry run, and aliases of a removed empty scope key are inlined. The convert report is described by
+  `schema/convert-report.schema.json`.
 
 ## [5.17.0] - 2026-12-04
 

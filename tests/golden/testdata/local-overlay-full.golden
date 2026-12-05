@@ -327,7 +327,7 @@ policy:
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 21842 2ff80ee1d81d0953338b5259af4aba964fdd3a6e7a90af357ec9226f3dc12253
+.ai-rulez/.generated-manifest.local.json file 0644 21842 4bcad23e61f36e2c7f7ebedbaa3b4d0c446168368d4b0f11653c4091d62704f9
 >>>>
 {
   "version": "1",
@@ -417,7 +417,7 @@ policy:
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "5d233a4ade5cdfdbc595f4b84ca0aa4fd4b3fb923afe57a39bf69dd0bf0c1d45"
+          "82a57f9feda74689be8c1375b8e01a9adac4270730e8dc1b026b912a1cc4d376"
         ]
       },
       {
@@ -502,7 +502,7 @@ policy:
           "PreToolUse"
         ],
         "elementSums": [
-          "29b65803368bc4e85f49ba4af3eca0f4354b46776a9df9018683713b9235e243",
+          "60c764af2a19370cf6e0fa54554785612e7d56d6a292abf025281436580e9204",
           "6142df9f8b8fd4aa9ef31c70b56860147ed9c4f9b7a42b2024fed63fbcc7f4aa"
         ]
       },
@@ -560,8 +560,8 @@ policy:
           "preToolUse"
         ],
         "elementSums": [
-          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "da2c273566fc8955cd101255b92f06d0b443855887265f77357416a8ca552344"
+          "32ad4fb7a270a38f172076af0c8f9e8f8ec765f3d611b6806c5ffad90422a2ce",
+          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274"
         ]
       },
       {
@@ -655,8 +655,8 @@ policy:
           "BeforeTool"
         ],
         "elementSums": [
-          "2b4b8b962341e55fae7263e8eb0cfe85ffdeb0131443f89b5a540b1d9231a136",
-          "b6060c1e7c588ab46beea6f89a9d5653c31986912b168afd36c75d68b2b34235"
+          "08cc43150f5fb45f0f0b2cdc04ab2e5e7d4ffd419299f6992bde8adbb7d4a1b2",
+          "2b4b8b962341e55fae7263e8eb0cfe85ffdeb0131443f89b5a540b1d9231a136"
         ],
         "local": true
       },
@@ -1010,23 +1010,23 @@ policy:
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".agents/skills/ship/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    ".claude/settings.json": "1f9579274a70be151df5c729dfff5afc25ffdfb9bb0bf27acbb823c6decce65b",
+    ".claude/settings.json": "2d868ea7d6f7ba96fca7adf73b5ac359e2adcfa04a213181fbcb738c475e8ad8",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".codex/agents/architect.toml": "100b7bc0d204d3f398585809f0f84c3b04581ea502d899f62797bafc05c53d13",
     ".codex/agents/helper.toml": "2cd2537d532bb3ce063715d3dd4b80145e251a6a7149411d2ae0dfbc5f500ef2",
     ".codex/agents/tester.toml": "220954cc19dffd1eab6ef984b40645ae7a2380649877b4e4ed8a5b0ca54ea46c",
     ".codex/config.toml": "6f0b3476c475df2da3584c8da39c8708e9cf0e5d61888c1a7b1ded4f803a2aed",
-    ".codex/hooks.json": "e12678c413b2b9ea3703b1c2783057c3dcad2a7220dcecf15f6682f7b706fe5c",
+    ".codex/hooks.json": "871fbb3eeab01cb72416d043cc0af03dc78479008c97163d6606b679973daaf2",
     ".cursor/BUGBOT.md": "e27f8811597fc9462d5515790ad275947a409d8e535601f01498686437bbf180",
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/quick.md": "6da8934bdbd5f2a1c39f521bf3118d90a929b0e6cb49ae801b21ea21ae9febc1",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "6298ca7261414c56783d302ae3f530ccd1509680d090d2f409c30fc24eeacfa0",
+    ".cursor/hooks.json": "119f85a1d2e385115f87f0d0e625c1025f5bf551b07e04539626c670dbdf31cd",
     ".cursor/mcp.json": "428aac10059646f5cf50a6837dc670321494c4f9baf97df6996ccff653ae20db",
-    ".gemini/settings.json": "4159d956c9a2d601959b4c315a3162798bb93fcb90240f0e188ef07c0dc4be78",
-    ".github/hooks/ai-rulez.json": "362c3a5a8a0aef4dfd720522460de1854f3d3b36ed0d9fcc379286fae54f0e2f",
+    ".gemini/settings.json": "bc4765c90b040d43b39c6d9b232c463afb056f9ff86e8bc4fce3cc89432999a5",
+    ".github/hooks/ai-rulez.json": "4da7afe4c78183fcc516202f5127546ed58c87fde9468d4a3981fe5f17a8a265",
     ".github/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".github/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".kilo/plugins/ai-rulez-hooks.js": "bb68fbfbf7ffa3c450175ddbb7968d668584e11f841be026454a06e40b29015c",
