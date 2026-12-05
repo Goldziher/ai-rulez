@@ -32,6 +32,7 @@ exclude = [
   "internal/publish/emit/testdata/**",
   "internal/agentplugins/testdata/**",
   "internal/okf/testdata/**",
+  "pkg/airulez/content/testdata/**",
   "internal/okfbridge/testdata/**",
   "internal/migrate/testdata/**",
   "internal/ard/schema/**",

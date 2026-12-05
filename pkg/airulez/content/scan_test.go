@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Goldziher/ai-rulez/v5/internal/testutil"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
 )
@@ -231,9 +232,7 @@ func gitCommit(t *testing.T, files map[string]string, links map[string]string) s
 		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Symlink(target, p); err != nil {
-			t.Skipf("symlinks are not available: %v", err)
-		}
+		testutil.SymlinkOrSkip(t, target, p)
 	}
 	ident := []string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}
 	for _, args := range [][]string{
