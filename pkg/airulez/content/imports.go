@@ -102,8 +102,10 @@ func (s *scanner) resolveImports() {
 	}
 }
 
-// resolve resolves the references of the text of file from. chain holds the
-// files that led here, so a reference back onto one is a cycle.
+// resolve resolves the references of the text of file from. A relative reference
+// is taken from the directory of the path the file was named by, not from where a
+// symlink leads, so one file reads the same targets as an item and as an import.
+// chain holds the files that led here, so a reference back onto one is a cycle.
 func (r *importRun) resolve(from, body string, offset int, chain []string, depth int) []Import {
 	refs := importRefs(body)
 	if len(refs) == 0 {
@@ -127,11 +129,13 @@ func (r *importRun) target(im *Import, chain []string, depth int) {
 	}
 	if r.budget <= 0 {
 		im.Status, im.Path, im.Detail = ImportLimit, rel, "more imports than the per-item limit"
+		r.s.refusedImports++
 		return
 	}
 	r.budget--
 	if depth > r.s.limits.MaxImportDepth {
 		im.Status, im.Path, im.Detail = ImportTooDeep, rel, fmt.Sprintf("deeper than %d hops", r.s.limits.MaxImportDepth)
+		r.s.refusedDeep++
 		return
 	}
 	fr := r.s.readFile(rel)
@@ -151,13 +155,16 @@ func (r *importRun) target(im *Import, chain []string, depth int) {
 		im.Status, im.Detail = ImportCycle, "the file is already on the import chain"
 		return
 	}
-	im.Status, im.Hash, im.Size = ImportResolved, repoindex.Hash(fr.data), fr.size
+	im.Status, im.Hash, im.Size, im.Truncated = ImportResolved, repoindex.Hash(fr.data), fr.size, fr.truncated
+	if fr.truncated {
+		r.s.truncated[fr.final] = true
+	}
 	block := frontmatter.Split(fr.data)
 	offset := 0
 	if block.Closed {
 		offset = block.BodyLine - 1
 	}
-	im.Imports = r.resolve(fr.final, block.Body, offset, append(slices.Clone(chain), fr.final), depth+1)
+	im.Imports = r.resolve(rel, block.Body, offset, append(slices.Clone(chain), fr.final), depth+1)
 }
 
 // importPath turns a reference into a root-relative path, lexically. reason is
@@ -178,6 +185,12 @@ func importProblems(imports []Import) []Problem {
 	var out []Problem
 	for i := range imports {
 		im := &imports[i]
+		if im.Truncated {
+			out = append(out, Problem{
+				Code: ProblemTruncated, Path: im.Path,
+				Detail: fmt.Sprintf("line %d: @%s: only the first bytes up to the limit were read", im.Line, im.Ref),
+			})
+		}
 		if im.Status != ImportResolved {
 			out = append(out, Problem{
 				Code: ProblemUnresolvedImport, Path: im.From,

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"os"
 	"path"
 	"strings"
 
@@ -63,6 +64,12 @@ func (s *scanner) load(name string) *fileRead {
 		return r
 	}
 	defer f.Close() //nolint:errcheck // read-only
+	// A parent directory swapped for a symlink between Lstat and Open would make
+	// the open follow it out of the root; the handle must be the file Lstat saw.
+	if opened, statErr := f.Stat(); statErr != nil || !sameFile(info, opened) {
+		r.err = errors.New("the file changed while it was read")
+		return r
+	}
 	data, err := io.ReadAll(io.LimitReader(f, s.limits.MaxFileBytes+1))
 	if err != nil {
 		r.err = err
@@ -73,6 +80,15 @@ func (s *scanner) load(name string) *fileRead {
 	}
 	r.data = data
 	return r
+}
+
+// sameFile reports whether two infos describe one file. Infos that carry no
+// system data (an in-memory or snapshot workspace) cannot differ by a swap.
+func sameFile(a, b fs.FileInfo) bool {
+	if a.Sys() == nil || b.Sys() == nil {
+		return true
+	}
+	return os.SameFile(a, b)
 }
 
 func failed(err error) *fileRead {

@@ -68,6 +68,10 @@ const (
 	LimitFileBytes Limit = "max_file_bytes"
 	LimitDepth     Limit = "max_depth"
 	LimitEntries   Limit = "max_entries"
+	// LimitImports counts the imports refused for exceeding Limits.MaxImports.
+	LimitImports Limit = "max_imports"
+	// LimitImportDepth counts the imports refused for exceeding Limits.MaxImportDepth.
+	LimitImportDepth Limit = "max_import_depth"
 )
 
 // LimitHit reports one bound that cut the result.
@@ -76,7 +80,7 @@ const (
 type LimitHit struct {
 	Limit Limit `json:"limit"`
 	Max   int64 `json:"max"`
-	// Skipped counts what was left out: items, directories or files, by Limit.
+	// Skipped counts what was left out: items, directories, files or imports, by Limit.
 	// For LimitEntries it is 0, since the walk stops where it is.
 	Skipped int `json:"skipped"`
 }
@@ -240,6 +244,11 @@ type scanner struct {
 	cache  map[string]*fileRead
 	// bodyLine maps a file to the 0-based line its body starts at.
 	bodyLine map[string]int
+	// truncated holds the files read only up to MaxFileBytes, items and imports.
+	truncated map[string]bool
+	// refusedImports and refusedDeep count the imports MaxImports and
+	// MaxImportDepth turned away.
+	refusedImports, refusedDeep int
 }
 
 func (s *scanner) run() (*Result, error) {
@@ -257,7 +266,7 @@ func (s *scanner) run() (*Result, error) {
 	}
 	s.cache = map[string]*fileRead{}
 	s.bodyLine = map[string]int{}
-	truncatedFiles := 0
+	s.truncated = map[string]bool{}
 	for i := range units {
 		if err := s.ctx.Err(); err != nil {
 			return nil, oops.Wrapf(err, "scan content")
@@ -267,14 +276,20 @@ func (s *scanner) run() (*Result, error) {
 			continue
 		}
 		if hasProblem(it.Problems, ProblemTruncated) {
-			truncatedFiles++
+			s.truncated[s.readFile(it.Path).final] = true
 		}
 		s.res.Items = append(s.res.Items, it)
 	}
-	if truncatedFiles > 0 {
-		s.hit(LimitFileBytes, s.limits.MaxFileBytes, truncatedFiles)
-	}
 	s.resolveImports()
+	if len(s.truncated) > 0 {
+		s.hit(LimitFileBytes, s.limits.MaxFileBytes, len(s.truncated))
+	}
+	if s.refusedImports > 0 {
+		s.hit(LimitImports, int64(s.limits.MaxImports), s.refusedImports)
+	}
+	if s.refusedDeep > 0 {
+		s.hit(LimitImportDepth, int64(s.limits.MaxImportDepth), s.refusedDeep)
+	}
 	s.res.Scopes = summarize(s.res.Items)
 	s.finish()
 	return &s.res, nil

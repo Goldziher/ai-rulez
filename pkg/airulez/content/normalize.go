@@ -171,7 +171,11 @@ func explicitAlways(fm map[string]any) bool {
 		return true
 	}
 	list, ok := frontmatter.StringList(fm[keyApplyTo])
-	return ok && len(list) == 1 && (list[0] == "**" || list[0] == "**/*")
+	if !ok || len(list) != 1 {
+		return false
+	}
+	glob := strings.TrimSpace(list[0])
+	return glob == "**" || glob == "**/*"
 }
 
 // exclusions reads the agents an item must not apply to.

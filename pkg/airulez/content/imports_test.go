@@ -1,7 +1,12 @@
 package content_test
 
 import (
+	"io/fs"
+	"os"
+	"path/filepath"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
@@ -158,5 +163,113 @@ func TestScanSymlinkEscapes(t *testing.T) {
 	}
 	if got := itemAt(t, res, "GEMINI.md"); got.Body != "inside\n" || len(got.Problems) != 0 {
 		t.Errorf("an item linking inside the root: %q %v", got.Body, got.Problems)
+	}
+}
+
+func TestScanImportBaseIsTheLinkLocation(t *testing.T) {
+	t.Parallel()
+	ws := airulez.NewMemWorkspace()
+	ws.Set("shared/source.md", "@./x.md\n", 0o644)
+	ws.Set("shared/x.md", "shared\n", 0o644)
+	ws.Set("pkg/x.md", "pkg\n", 0o644)
+	ws.Set("AGENTS.md", "@pkg/AGENTS.md\n", 0o644)
+	ws.Symlink("pkg/AGENTS.md", "../shared/source.md")
+	res, err := content.Scan(t.Context(), ws, content.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asItem, asImport []string
+	flat(itemAt(t, res, "pkg/AGENTS.md").Load.Imports, &asItem)
+	flat(itemAt(t, res, "AGENTS.md").Load.Imports, &asImport)
+	if got := itemAt(t, res, "pkg/AGENTS.md").Load.Imports[0].Path; got != "pkg/x.md" {
+		t.Errorf("as an item resolved %s, want pkg/x.md", got)
+	}
+	if got := itemAt(t, res, "AGENTS.md").Load.Imports[0].Imports[0].Path; got != "pkg/x.md" {
+		t.Errorf("as an import resolved %s, want pkg/x.md", got)
+	}
+	if want := []string{"./x.md:resolved"}; !reflect.DeepEqual(asItem, want) {
+		t.Errorf("as an item = %v, want %v", asItem, want)
+	}
+	if want := []string{"pkg/AGENTS.md:resolved", "./x.md:resolved"}; !reflect.DeepEqual(asImport, want) {
+		t.Errorf("as an import = %v, want %v", asImport, want)
+	}
+}
+
+func TestScanImportLimitsAndTruncationAreReported(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		files  map[string]string
+		limits content.Limits
+		want   content.LimitHit
+	}{
+		{
+			name:   "too many imports",
+			files:  map[string]string{"AGENTS.md": "@a.md @b.md @c.md\n", "a.md": "a", "b.md": "b", "c.md": "c"},
+			limits: content.Limits{MaxImports: 2},
+			want:   content.LimitHit{Limit: content.LimitImports, Max: 2, Skipped: 1},
+		},
+		{
+			name:   "imports too deep",
+			files:  map[string]string{"AGENTS.md": "@a.md\n", "a.md": "@b.md\n", "b.md": "b"},
+			limits: content.Limits{MaxImportDepth: 1},
+			want:   content.LimitHit{Limit: content.LimitImportDepth, Max: 1, Skipped: 1},
+		},
+		{
+			name:   "truncated import",
+			files:  map[string]string{"AGENTS.md": "@big.md\n", "big.md": strings.Repeat("x", 100)},
+			limits: content.Limits{MaxFileBytes: 50},
+			want:   content.LimitHit{Limit: content.LimitFileBytes, Max: 50, Skipped: 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			res := scanFiles(t, tt.files, content.Options{Limits: tt.limits})
+			if !res.Truncated || !reflect.DeepEqual(res.Limits, []content.LimitHit{tt.want}) {
+				t.Errorf("truncated = %v, limits = %+v, want %+v", res.Truncated, res.Limits, tt.want)
+			}
+		})
+	}
+	res := scanFiles(t, tests[2].files, content.Options{Limits: tests[2].limits})
+	im := itemAt(t, res, "AGENTS.md").Load.Imports[0]
+	if !im.Truncated || im.Size != 100 || !slices.Contains(problemCodes(itemAt(t, res, "AGENTS.md")), content.ProblemTruncated) {
+		t.Errorf("a truncated import reads as complete: %+v", im)
+	}
+}
+
+// swapWorkspace opens another file than the one asked for, as a parent
+// directory swapped for a link between the check and the open would.
+type swapWorkspace struct {
+	airulez.Workspace
+	from, to string
+}
+
+func (w swapWorkspace) Open(name string) (fs.File, error) {
+	if name == w.from {
+		name = w.to
+	}
+	return w.Workspace.Open(name)
+}
+
+func TestScanRefusesAFileSwappedBetweenCheckAndOpen(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for name, text := range map[string]string{"AGENTS.md": "# safe\n", "other.md": "# secret\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ws, err := airulez.DirWorkspace(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := content.Scan(t.Context(), swapWorkspace{Workspace: ws, from: "AGENTS.md", to: "other.md"}, content.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := itemAt(t, res, "AGENTS.md")
+	if got.Body != "" || !slices.Contains(problemCodes(got), content.ProblemUnreadable) {
+		t.Errorf("a swapped file was read: body %q, problems %v", got.Body, got.Problems)
 	}
 }

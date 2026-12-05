@@ -39,6 +39,7 @@ func TestFormatKeyMapping(t *testing.T) {
 		{name: "cursor no keys is manual", path: ".cursor/rules/r.mdc", front: "title: x", activation: content.ActivationManual, scope: content.ScopeRoot, unmapped: []string{"title"}, noteCodes: []string{"approximated"}},
 		{name: "copilot applyTo", path: ".github/instructions/r.instructions.md", front: "applyTo: '**/*.py'", activation: content.ActivationGlob, scope: content.ScopeGlobs, globs: []string{"**/*.py"}},
 		{name: "copilot applyTo everything", path: ".github/instructions/r.instructions.md", front: "applyTo: '**'", activation: content.ActivationAlways, scope: content.ScopeRoot},
+		{name: "copilot applyTo everything with whitespace", path: ".github/instructions/r.instructions.md", front: "applyTo: ' ** '", activation: content.ActivationAlways, scope: content.ScopeRoot},
 		{name: "copilot excludeAgent", path: ".github/instructions/r.instructions.md", front: "applyTo: '**'\nexcludeAgent: code-review", activation: content.ActivationAlways, scope: content.ScopeRoot, exclusions: []string{"code-review"}},
 		{name: "kiro fileMatch", path: ".kiro/steering/r.md", front: "inclusion: fileMatch\nfileMatchPattern: '*.tsx'", activation: content.ActivationGlob, scope: content.ScopeGlobs, globs: []string{"*.tsx"}},
 		{name: "kiro manual", path: ".kiro/steering/r.md", front: "inclusion: manual", activation: content.ActivationManual, scope: content.ScopeRoot},

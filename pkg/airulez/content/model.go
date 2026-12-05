@@ -188,9 +188,13 @@ type Import struct {
 	Status ImportStatus `json:"status"`
 	// Detail says why a target did not resolve.
 	Detail string `json:"detail,omitempty"`
-	// Hash and Size describe the imported file when it was read.
+	// Hash is the digest of the bytes read; Size is the size of the whole file.
+	// They differ in extent when Truncated is set.
 	Hash string `json:"hash,omitempty"`
 	Size int64  `json:"size,omitempty"`
+	// Truncated is set when the file is longer than Limits.MaxFileBytes and Hash
+	// covers only the bytes read.
+	Truncated bool `json:"truncated,omitempty"`
 	// Imports are the imports of the imported file.
 	Imports []Import `json:"imports,omitempty"`
 }
