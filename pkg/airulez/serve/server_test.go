@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/Goldziher/ai-rulez/v5/internal/testutil"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
 )
 
@@ -202,7 +203,7 @@ func TestDirectoryWorkspaceIsRestrictedToRoots(t *testing.T) {
 	outside := shortTempDir(t)
 	writeTree(t, filepath.Join(root, "ok"), agentsFiles)
 	writeTree(t, outside, map[string]string{"AGENTS.md": "secret\n"})
-	require.NoError(t, os.Symlink(outside, filepath.Join(root, "link")))
+	testutil.SymlinkOrSkip(t, outside, filepath.Join(root, "link"))
 	_, sock := startServer(t, Config{Roots: []string{root}})
 	c := dial(t, sock)
 
@@ -260,7 +261,7 @@ func TestHostileTreesYieldBoundedErrorsAndTheServerKeepsServing(t *testing.T) {
 
 	escape := filepath.Join(root, "escape")
 	writeTree(t, escape, map[string]string{"AGENTS.md": "@../../outside.md\n"})
-	require.NoError(t, os.Symlink(filepath.Join(outside, "secret.md"), filepath.Join(escape, "CLAUDE.md")))
+	testutil.SymlinkOrSkip(t, filepath.Join(outside, "secret.md"), filepath.Join(escape, "CLAUDE.md"))
 
 	wide := filepath.Join(root, "wide")
 	for i := range 50 {
