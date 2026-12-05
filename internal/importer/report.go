@@ -44,8 +44,10 @@ type FileAction struct {
 	// Globs are the file globs the planned item is scoped to.
 	Globs []string `json:"globs,omitempty"`
 	// Content is the full planned content of the file. It is set in a dry run
-	// (nothing written) for a text file, so a conversion can be inspected without a write.
-	Content string `json:"content,omitempty"`
+	// (nothing written) for a text file, so a conversion can be inspected without a
+	// write; nil, and so absent, otherwise. A pointer, so an empty file is present
+	// as "".
+	Content *string `json:"content,omitempty"`
 }
 
 // OriginProject is the origin of a planned file built from the project as a whole.

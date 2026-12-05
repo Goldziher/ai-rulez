@@ -9,7 +9,7 @@ type fileDetails struct {
 	origin  string
 	kind    Kind
 	globs   []string
-	content string
+	content *string
 }
 
 // action is the report entry of the file at rel with the given action.
@@ -30,7 +30,8 @@ func describeFiles(plan *Plan, domain string, files map[string][]byte, withConte
 			d.origin = srcs[0]
 		}
 		if withContent && utf8.Valid(data) {
-			d.content = string(data)
+			content := string(data)
+			d.content = &content
 		}
 		out[planned] = d
 	}

@@ -225,13 +225,17 @@ func TestConvert_DryRunReturnsContentAndGlobs(t *testing.T) {
 			assert.Equal(t, []string{"docs/**"}, nested.Globs)
 			assert.Equal(t, "rule", rule.Kind)
 			if !tt.wantContent {
-				assert.Empty(t, rule.Content)
-				assert.Empty(t, nested.Content)
+				assert.Nil(t, rule.Content)
+				assert.Nil(t, nested.Content)
 				return
 			}
-			assert.Contains(t, rule.Content, "Use strict mode.")
-			assert.Contains(t, nested.Content, "Docs.")
-			assert.Contains(t, fileByPath(t, report, "config.toml").Content, "version")
+			require.NotNil(t, rule.Content)
+			assert.Contains(t, *rule.Content, "Use strict mode.")
+			require.NotNil(t, nested.Content)
+			assert.Contains(t, *nested.Content, "Docs.")
+			cfg := fileByPath(t, report, "config.toml").Content
+			require.NotNil(t, cfg)
+			assert.Contains(t, *cfg, "version")
 			assert.False(t, report.Written)
 			_, serr := os.Stat(filepath.Join(dir, ".ai-rulez"))
 			assert.True(t, os.IsNotExist(serr), "a dry run writes nothing")
@@ -261,4 +265,77 @@ func TestReport_DryRunWithNestedFilesConformsToSchema(t *testing.T) {
 	// Assert
 	result := schema.Validate(buf.Bytes())
 	assert.True(t, result.IsValid(), "%v", result.Errors)
+}
+
+func TestNativeDetect_ReportsNestedInstructionFiles(t *testing.T) {
+	// Arrange
+	fsys := mapFS(map[string]string{"docs/CLAUDE.md": "Docs.\n"})
+
+	// Act
+	got := nativeImporter{}.Detect(fsys)
+
+	// Assert
+	assert.Equal(t, []string{"docs/CLAUDE.md"}, got)
+}
+
+func TestConvert_AutoImportsProjectWithOnlyANestedFile(t *testing.T) {
+	// Arrange
+	dir := t.TempDir()
+	testutil.WriteTree(t, dir, map[string]string{"docs/CLAUDE.md": "Docs.\n"})
+
+	// Act
+	report, err := Convert(context.Background(), ConvertOptions{Source: dir})
+
+	// Assert
+	require.NoError(t, err)
+	nested := fileByPath(t, report, "context/claude-docs.md")
+	assert.Equal(t, "docs/CLAUDE.md", nested.Origin)
+	assert.Equal(t, []string{"docs/**"}, nested.Globs)
+}
+
+func TestDescribeFiles_EmptyTextContent(t *testing.T) {
+	tests := []struct {
+		name        string
+		data        []byte
+		withContent bool
+		wantJSON    string
+	}{
+		{"an empty file in a dry run keeps an empty content", []byte{}, true, `"content":""`},
+		{"a write leaves the content out", []byte("x"), false, ""},
+		{"a binary file leaves the content out", []byte{0xff, 0xfe}, true, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Act
+			d := describeFiles(&Plan{}, "", map[string][]byte{"f.txt": tt.data}, tt.withContent)["f.txt"]
+			raw, err := json.Marshal(d.action("f.txt", ActionCreate))
+
+			// Assert
+			require.NoError(t, err)
+			if tt.wantJSON == "" {
+				assert.NotContains(t, string(raw), `"content"`)
+				return
+			}
+			assert.Contains(t, string(raw), tt.wantJSON)
+		})
+	}
+}
+
+func TestScopeToDir(t *testing.T) {
+	tests := []struct {
+		name string
+		text string
+		want string
+	}{
+		{"no frontmatter", "Body\n", "---\nglobs:\n  - 'docs/**'\n---\n\nBody\n"},
+		{"populated globs are kept", "---\nglobs: src/**\n---\nBody\n", "---\nglobs: src/**\n---\nBody\n"},
+		{"populated paths are kept", "---\npaths:\n  - src/**\n---\nBody\n", "---\npaths:\n  - src/**\n---\nBody\n"},
+		{"empty globs list is replaced", "---\nglobs: []\n---\nBody\n", "---\nglobs:\n  - 'docs/**'\n---\nBody\n"},
+		{"empty paths is replaced, other keys kept", "---\npaths:\ndescription: x\n---\nBody\n", "---\nglobs:\n  - 'docs/**'\ndescription: x\n---\nBody\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, scopeToDir(tt.text, "docs"))
+		})
+	}
 }
