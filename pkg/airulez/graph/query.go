@@ -49,14 +49,15 @@ func (g *Graph) Subgraph(file string) (*Subgraph, error) {
 		return nil, oops.With("path", file).Errorf("subgraph: the path is not a root-relative file")
 	}
 	sg := &Subgraph{Path: clean, Scopes: []string{}, Loaded: []string{}, Offered: []string{}, Imported: []string{}}
-	for _, n := range g.Nodes {
-		if n.Type == NodeScope && content.NewScope(n.Path, nil).Contains(clean) {
+	for i := range g.Nodes {
+		if n := &g.Nodes[i]; n.Type == NodeScope && content.NewScope(n.Path, nil).Contains(clean) {
 			sg.Scopes = append(sg.Scopes, n.ID)
 		}
 	}
 	sort.Slice(sg.Scopes, func(i, j int) bool { return scopeOrder(sg.Scopes[i], sg.Scopes[j]) })
 	var loaded, offered []content.Item
-	for _, it := range g.items {
+	for id := range g.items {
+		it := g.items[id]
 		if !it.Load.Scope.Contains(clean) {
 			continue
 		}
@@ -129,8 +130,8 @@ func (g *Graph) imported(roots []string) []string {
 // Experimental.
 func (g *Graph) Unreachable() []string {
 	out := []string{}
-	for _, d := range g.Diagnostics {
-		if d.Code == CodeUnreachableItem {
+	for i := range g.Diagnostics {
+		if d := &g.Diagnostics[i]; d.Code == CodeUnreachableItem {
 			out = append(out, d.Node)
 		}
 	}
