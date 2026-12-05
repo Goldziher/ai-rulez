@@ -24,7 +24,7 @@ var scannerSandbox = sandbox.Default()
 func scanContext() context.Context { return context.Background() }
 
 // scanCtx is the context scanner runs and their probes use: the run's own, so a
-// cancelled lint call stops the scanner, else the fallback.
+// canceled lint call stops the scanner, else the fallback.
 func (r *runner) scanCtx() context.Context {
 	if r.ctx != nil {
 		return r.ctx
