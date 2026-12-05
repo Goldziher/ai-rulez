@@ -9,9 +9,9 @@ import (
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
 )
 
-// proseKeys are frontmatter keys that hold text for a reader: differing values
+// isProseKey reports frontmatter keys that hold text for a reader: differing values
 // are not a conflict, and the graph never compares them.
-var proseKeys = map[string]bool{"name": true, "description": true}
+func isProseKey(k string) bool { return k == "name" || k == "description" }
 
 // frontmatterConflicts reports rules with one scope that set the same
 // frontmatter key to different values. It is exact: it compares the parsed
@@ -62,7 +62,7 @@ func cleanFrontmatter(s content.ParseStatus) bool {
 func differingKeys(a, b *content.Item) []string {
 	var out []string
 	for k, av := range a.Frontmatter.Fields {
-		if proseKeys[k] {
+		if isProseKey(k) {
 			continue
 		}
 		if bv, ok := b.Frontmatter.Fields[k]; ok && !reflect.DeepEqual(av, bv) {
