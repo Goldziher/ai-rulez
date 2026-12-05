@@ -105,10 +105,12 @@ func analyzerRelationship(analyzer string) *sarif.ReportingDescriptorRelationshi
 }
 
 // scanProblemRules describes the rules of the scan problems.
-var scanProblemRules = map[string]*sarif.ReportingDescriptor{
-	ruleScanUnreadable: scanProblemRule(ruleScanUnreadable, "scan-unreadable", "a content file could not be read, so it was not linted", sarifout.LevelWarn),
-	ruleScanNotLinted:  scanProblemRule(ruleScanNotLinted, "scan-not-linted", "a file the run was asked to lint was not linted", sarifout.LevelNote),
-	ruleScanTruncated:  scanProblemRule(ruleScanTruncated, "scan-truncated", "the changed-files scope was cut short by its file cap, so findings in the files left out are not reported", sarifout.LevelWarn),
+func scanProblemRules() map[string]*sarif.ReportingDescriptor {
+	return map[string]*sarif.ReportingDescriptor{
+		ruleScanUnreadable: scanProblemRule(ruleScanUnreadable, "scan-unreadable", "a content file could not be read, so it was not linted", sarifout.LevelWarn),
+		ruleScanNotLinted:  scanProblemRule(ruleScanNotLinted, "scan-not-linted", "a file the run was asked to lint was not linted", sarifout.LevelNote),
+		ruleScanTruncated:  scanProblemRule(ruleScanTruncated, "scan-truncated", "the changed-files scope was cut short by its file cap, so findings in the files left out are not reported", sarifout.LevelWarn),
+	}
 }
 
 func scanProblemRule(id, name, desc, level string) *sarif.ReportingDescriptor {
@@ -154,7 +156,7 @@ type sarifBuilder struct {
 // ruleIndex registers the rule of code (or the scan problem rule of that id)
 // and returns its index.
 func (b *sarifBuilder) ruleIndex(code string, def Severity) int {
-	if rule, ok := scanProblemRules[code]; ok {
+	if rule, ok := scanProblemRules()[code]; ok {
 		return sarifout.AddRule(b.run, rule)
 	}
 	b.analyzers[AnalyzerFor(code).Name] = true
@@ -366,7 +368,7 @@ func (b *sarifBuilder) addProblems(problems []ScanProblem) []*sarif.Notification
 	var notes []*sarif.Notification
 	for _, p := range problems {
 		id := problemRuleID(p.Kind)
-		level := scanProblemRules[id].DefaultConfiguration.Level
+		level := scanProblemRules()[id].DefaultConfiguration.Level
 		res := sarifout.NewResult(id, b.ruleIndex(id, SeverityInfo), level, p.Message)
 		res.Properties = sarifout.Props(map[string]any{"problem": p.Kind})
 		note := sarifout.Notification(level, p.Message)
