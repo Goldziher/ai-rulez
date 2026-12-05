@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"time"
 
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
@@ -84,7 +83,7 @@ type VersionResult struct {
 func (s *Server) opHealth(context.Context, json.RawMessage) (any, *Error) {
 	return HealthResult{
 		Status:        "ok",
-		UptimeSeconds: int64(time.Since(s.started).Seconds()),
+		UptimeSeconds: int64(s.cfg.Clock.Now().Sub(s.started).Seconds()),
 		Connections:   s.conns.Load(),
 		Active:        s.active.Load(),
 		Cache:         s.cache.stats(),
@@ -170,21 +169,21 @@ func (s *Server) opGraph(ctx context.Context, params json.RawMessage) (any, *Err
 	if werr != nil {
 		return nil, werr
 	}
-	v, cached, err := s.memo("graph", ws.fingerprint, s.scanOptions(p), func() (any, *Error) {
+	g, cached, err := memoAs(s, "graph", ws.fingerprint, s.scanOptions(p), func() (*graph.Graph, *Error) {
 		res, _, _, err := s.scanOf(ctx, ws, p)
 		if err != nil {
 			return nil, err
 		}
-		g, gerr := graph.Build(res, graph.Options{})
+		built, gerr := graph.Build(res, graph.Options{})
 		if gerr != nil {
 			return nil, newError(KindFailed, "build the graph: %v", gerr)
 		}
-		return g, nil
+		return built, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return GraphResult{Fingerprint: ws.fingerprint, Cached: cached, Graph: v.(*graph.Graph)}, nil //nolint:forcetypeassert // memo returns what the closure built
+	return GraphResult{Fingerprint: ws.fingerprint, Cached: cached, Graph: g}, nil
 }
 
 func (s *Server) opLint(ctx context.Context, params json.RawMessage) (any, *Error) {
@@ -219,7 +218,7 @@ func (s *Server) lintReport(ctx context.Context, params json.RawMessage) (*airul
 		return nil, false, err
 	}
 	if p.Document != nil {
-		return s.lintDocument(p)
+		return s.lintDocument(ctx, p)
 	}
 	if p.Workspace.Dir == "" {
 		return nil, false, newError(KindUnsupported, "lint reads a directory workspace (workspace.dir) or one document (document); a git or inline workspace has no tree to lint")
@@ -228,7 +227,7 @@ func (s *Server) lintReport(ctx context.Context, params json.RawMessage) (*airul
 	if werr != nil {
 		return nil, false, werr
 	}
-	v, cached, err := s.memo("lint", ws.fingerprint, p.Options, func() (any, *Error) {
+	report, cached, err := memoAs(s, "lint", ws.fingerprint, p.Options, func() (*airulez.LintReport, *Error) {
 		w, oerr := ws.open(ctx)
 		if oerr != nil {
 			return nil, newError(KindWorkspaceInvalid, "open the workspace: %v", oerr)
@@ -237,43 +236,43 @@ func (s *Server) lintReport(ctx context.Context, params json.RawMessage) (*airul
 		if lerr != nil {
 			return nil, lintError(ctx, lerr)
 		}
-		report, lerr := project.Lint(ctx, airulez.LintOptions{
+		linted, lerr := project.Lint(ctx, airulez.LintOptions{
 			Only: p.Options.Only, Skip: p.Options.Skip, Severity: p.Options.Severity, Analyzers: p.Options.Analyzers,
 			SecurityOnly: p.Options.SecurityOnly, Profile: p.Options.Profile, BlockOn: p.Options.BlockOn, FailOn: p.Options.FailOn,
 		})
 		if lerr != nil {
 			return nil, lintError(ctx, lerr)
 		}
-		return report, nil
+		return linted, nil
 	})
 	if err != nil {
 		return nil, false, err
 	}
-	return v.(*airulez.LintReport), cached, nil //nolint:forcetypeassert // memo returns what the closure built
+	return report, cached, nil
 }
 
-func (s *Server) lintDocument(p LintParams) (*airulez.LintReport, bool, *Error) {
+func (s *Server) lintDocument(ctx context.Context, p LintParams) (*airulez.LintReport, bool, *Error) {
 	if p.Workspace.Dir != "" || p.Workspace.Git != nil || p.Workspace.Files != nil {
 		return nil, false, newError(KindInvalidParams, "lint takes a workspace or a document, not both")
 	}
 	if len(p.Document.Content) > s.cfg.MaxRequestBytes {
 		return nil, false, limitError(KindLimitExceeded, "max_request_bytes", int64(s.cfg.MaxRequestBytes), "the document is too large")
 	}
-	v, cached, err := s.memo("lint-document", "", p, func() (any, *Error) {
+	report, cached, err := memoAs(s, "lint-document", "", p, func() (*airulez.LintReport, *Error) {
 		o := p.Options
-		report, lerr := airulez.CheckDocument(
+		checked, lerr := airulez.CheckDocument(
 			airulez.Document{Kind: p.Document.Kind, Name: p.Document.Name, Path: p.Document.Path, Content: p.Document.Content},
 			airulez.DocumentOptions{Only: o.Only, Skip: o.Skip, Severity: o.Severity, Profile: o.Profile, BlockOn: o.BlockOn},
 		)
 		if lerr != nil {
-			return nil, lintError(context.Background(), lerr)
+			return nil, lintError(ctx, lerr)
 		}
-		return report, nil
+		return checked, nil
 	})
 	if err != nil {
 		return nil, false, err
 	}
-	return v.(*airulez.LintReport), cached, nil //nolint:forcetypeassert // memo returns what the closure built
+	return report, cached, nil
 }
 
 // lintError maps a failure of the lint API: options the engine refuses are
@@ -306,14 +305,16 @@ func (s *Server) scan(ctx context.Context, p ScanParams) (res *content.Result, f
 	return s.scanOf(ctx, ws, p)
 }
 
-func (s *Server) scanOf(ctx context.Context, ws *workspace, p ScanParams) (*content.Result, string, bool, *Error) {
+func (s *Server) scanOf(ctx context.Context, ws *workspace, p ScanParams) (res *content.Result, fingerprint string, cached bool, err *Error) {
 	opts := s.scanOptions(p)
 	key, kerr := cacheKey(s.cfg.Version, "scan", ws.fingerprint, opts)
 	if kerr != nil {
 		return nil, "", false, newError(KindInternal, "derive the cache key: %v", kerr)
 	}
 	if v, ok := s.cache.get(key); ok {
-		return v.(*content.Result), ws.fingerprint, true, nil //nolint:forcetypeassert // the key only holds scans
+		if hit, isScan := typed[*content.Result](v); isScan {
+			return hit, ws.fingerprint, true, nil
+		}
 	}
 	w, oerr := ws.open(ctx)
 	if oerr != nil {
@@ -325,9 +326,9 @@ func (s *Server) scanOf(ctx context.Context, ws *workspace, p ScanParams) (*cont
 		if replayKey, kerr = s.replayKey(ws.repo, opts); kerr != nil {
 			return nil, "", false, newError(KindInternal, "derive the cache key: %v", kerr)
 		}
-		if res := s.replayLookup(replayKey, w); res != nil {
-			s.cache.put(key, res)
-			return res, ws.fingerprint, true, nil
+		if replayed := s.replayLookup(replayKey, w); replayed != nil {
+			s.cache.put(key, replayed)
+			return replayed, ws.fingerprint, true, nil
 		}
 		rec = newRecorder(w)
 		w = rec
@@ -351,6 +352,27 @@ func gitOrCtxError(ctx context.Context, err error) *Error {
 		return contextError(ctx.Err())
 	}
 	return newError(KindWorkspaceInvalid, "open the workspace: %v", err)
+}
+
+// memoAs is memo for a computation that yields a T. A cached value of another
+// type cannot be stored under the key and is reported as an internal error.
+func memoAs[T any](s *Server, op, fingerprint string, options any, compute func() (T, *Error)) (value T, cached bool, err *Error) {
+	var zero T
+	v, hit, merr := s.memo(op, fingerprint, options, func() (any, *Error) {
+		out, cerr := compute()
+		if cerr != nil {
+			return nil, cerr
+		}
+		return out, nil
+	})
+	if merr != nil {
+		return zero, false, merr
+	}
+	out, ok := typed[T](v)
+	if !ok {
+		return zero, false, newError(KindInternal, "the cached %s result has an unexpected type", op)
+	}
+	return out, hit, nil
 }
 
 // memo returns the cached value of (op, fingerprint, options) or computes it with

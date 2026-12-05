@@ -63,24 +63,26 @@ const (
 	KindInternal         Kind = "internal"
 )
 
-// rpcCodes maps a Kind to its JSON-RPC error code: the reserved codes where
+// rpcCode is the JSON-RPC error code of a Kind: the reserved codes where
 // JSON-RPC defines one, the implementation-defined range otherwise.
-var rpcCodes = map[Kind]int{
-	KindParse:            -32700,
-	KindInvalidRequest:   -32600,
-	KindMethodNotFound:   -32601,
-	KindInvalidParams:    -32602,
-	KindInternal:         -32603,
-	KindRequestTooLarge:  -32001,
-	KindResultTooLarge:   -32002,
-	KindBusy:             -32003,
-	KindTimeout:          -32004,
-	KindCanceled:         -32005,
-	KindWorkspaceDenied:  -32006,
-	KindWorkspaceInvalid: -32007,
-	KindLimitExceeded:    -32008,
-	KindUnsupported:      -32009,
-	KindFailed:           -32010,
+func rpcCode(kind Kind) int {
+	return map[Kind]int{
+		KindParse:            -32700,
+		KindInvalidRequest:   -32600,
+		KindMethodNotFound:   -32601,
+		KindInvalidParams:    -32602,
+		KindInternal:         -32603,
+		KindRequestTooLarge:  -32001,
+		KindResultTooLarge:   -32002,
+		KindBusy:             -32003,
+		KindTimeout:          -32004,
+		KindCanceled:         -32005,
+		KindWorkspaceDenied:  -32006,
+		KindWorkspaceInvalid: -32007,
+		KindLimitExceeded:    -32008,
+		KindUnsupported:      -32009,
+		KindFailed:           -32010,
+	}[kind]
 }
 
 // Request is one client message. A message without an id is a notification and
@@ -120,7 +122,7 @@ func (e *Error) Error() string { return fmt.Sprintf("%s: %s", e.Data.Kind, e.Mes
 
 // newError builds the Error of a kind.
 func newError(kind Kind, format string, args ...any) *Error {
-	return &Error{Code: rpcCodes[kind], Message: fmt.Sprintf(format, args...), Data: Data{Kind: kind}}
+	return &Error{Code: rpcCode(kind), Message: fmt.Sprintf(format, args...), Data: Data{Kind: kind}}
 }
 
 // limitError is an Error that names the bound that was hit.

@@ -11,7 +11,7 @@ import (
 	"github.com/samber/oops"
 	"github.com/spf13/cobra"
 
-	"github.com/Goldziher/ai-rulez/v5/internal/serve"
+	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/serve"
 )
 
 // Flags of `serve`.
@@ -28,9 +28,7 @@ const (
 	flagServeMaxTimeout     = "max-request-timeout"
 )
 
-// ServeCmd runs the content service: scan, resolve, graph and lint over a socket.
-var ServeCmd = newServeCmd()
-
+// newServeCmd builds the command that runs the content service: scan, resolve, graph and lint over a socket.
 func newServeCmd() *cobra.Command {
 	var (
 		socket, listen             string
@@ -73,7 +71,9 @@ loopback address unless --allow-non-loopback is set, and the Unix socket (mode 0
 				return fail(err)
 			}
 			for _, l := range listeners {
-				fmt.Fprintf(cmd.ErrOrStderr(), "ai-rulez serve: listening on %s %s\n", l.Addr().Network(), l.Addr())
+				if _, werr := fmt.Fprintf(cmd.ErrOrStderr(), "ai-rulez serve: listening on %s %s\n", l.Addr().Network(), l.Addr()); werr != nil {
+					return fail(errors.Join(oops.Wrapf(werr, "report the listeners"), closeServeListeners(listeners)))
+				}
 			}
 			ctx, stop := signal.NotifyContext(watchParentContext(cmd), syscall.SIGINT, syscall.SIGTERM)
 			defer stop()
@@ -92,6 +92,17 @@ loopback address unless --allow-non-loopback is set, and the Unix socket (mode 0
 	f.DurationVar(&requestTimeout, flagServeRequestTimeout, 0, "Deadline of a request that names none; 0 is the default (30s)")
 	f.DurationVar(&maxTimeout, flagServeMaxTimeout, 0, "Longest deadline a request may ask for; 0 is the default (5m)")
 	return cmd
+}
+
+// closeServeListeners closes every listener and joins the close errors.
+func closeServeListeners(listeners []net.Listener) error {
+	var errs []error
+	for _, l := range listeners {
+		if err := l.Close(); err != nil {
+			errs = append(errs, oops.Wrapf(err, "close the listener on %s", l.Addr()))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // openServeListeners binds the requested listeners; on a failure the ones

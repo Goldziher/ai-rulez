@@ -5,13 +5,22 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Goldziher/ai-rulez/v5/internal/ambient"
 	"github.com/Goldziher/ai-rulez/v5/internal/runner"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 )
 
-// gitSubcommands are the only git subcommands the service starts: they read
-// objects and refs and run no hook, filter or configured program.
-var gitSubcommands = map[string]bool{"rev-parse": true, "ls-tree": true, "cat-file": true}
+// allowedGitSubcommand reports whether sub is one of the only git subcommands
+// the service starts: they read objects and refs and run no hook, filter or
+// configured program.
+func allowedGitSubcommand(sub string) bool {
+	switch sub {
+	case "rev-parse", "ls-tree", "cat-file":
+		return true
+	default:
+		return false
+	}
+}
 
 // gitOnly is the Runner of every git request. It starts git for the read-only
 // subcommands above and refuses anything else, and it gives git a fixed
@@ -20,13 +29,15 @@ var gitSubcommands = map[string]bool{"rev-parse": true, "ls-tree": true, "cat-fi
 type gitOnly struct {
 	// next runs the command; nil starts the real process.
 	next airulez.Runner
+	// env supplies PATH; nil is the process environment.
+	env ambient.Env
 }
 
 func (g gitOnly) Run(ctx context.Context, spec airulez.Spec) airulez.Result {
 	if err := checkGitArgv(spec.Argv); err != nil {
 		return airulez.Result{Status: airulez.StatusUnavailable, ExitCode: -1, Err: err}
 	}
-	spec.Env, spec.InheritEnv = gitEnv(), false
+	spec.Env, spec.InheritEnv = gitEnv(g.env), false
 	if g.next != nil {
 		return g.next.Run(ctx, spec)
 	}
@@ -45,14 +56,14 @@ func checkGitArgv(argv []string) error {
 	if len(rest) >= 2 && rest[0] == "-C" {
 		rest = rest[2:]
 	}
-	if len(rest) == 0 || !gitSubcommands[rest[0]] {
+	if len(rest) == 0 || !allowedGitSubcommand(rest[0]) {
 		return &runner.DeniedError{Argv: argv}
 	}
 	return nil
 }
 
 // gitEnv is the whole environment git runs with.
-func gitEnv() []string {
+func gitEnv(e ambient.Env) []string {
 	env := []string{
 		"HOME=" + os.DevNull,
 		"GIT_CONFIG_NOSYSTEM=1",
@@ -61,7 +72,7 @@ func gitEnv() []string {
 		"GIT_OPTIONAL_LOCKS=0",
 		"LC_ALL=C",
 	}
-	if p := os.Getenv("PATH"); p != "" && !strings.ContainsRune(p, 0) {
+	if p := ambient.Getenv(e, "PATH"); p != "" && !strings.ContainsRune(p, 0) {
 		env = append(env, "PATH="+p)
 	}
 	return env

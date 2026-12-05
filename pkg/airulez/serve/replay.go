@@ -2,9 +2,12 @@ package serve
 
 import (
 	"crypto/sha256"
+	"encoding/binary"
 	"errors"
+	"hash"
 	"io"
 	"io/fs"
+	"strconv"
 	"sync"
 
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
@@ -107,10 +110,7 @@ type recordedFile struct {
 	rec  *recorder
 	name string
 	mu   sync.Mutex
-	h    interface {
-		io.Writer
-		Sum([]byte) []byte
-	}
+	h    hash.Hash
 	n    int64
 	done bool
 }
@@ -118,7 +118,7 @@ type recordedFile struct {
 func (f *recordedFile) Read(p []byte) (int, error) {
 	n, err := f.File.Read(p)
 	f.mu.Lock()
-	f.h.Write(p[:n]) //nolint:errcheck,gosec // hash writes never fail
+	f.h.Write(p[:n])
 	f.n += int64(n)
 	f.mu.Unlock()
 	return n, err //nolint:wrapcheck // a transparent wrapper
@@ -145,7 +145,7 @@ func digestDir(entries []fs.DirEntry, err error) [sha256.Size]byte {
 	h := sha256.New()
 	hashErr(h, err)
 	for _, e := range entries {
-		hashEntry(h, "entry", e.Name(), []byte{byte(e.Type() >> 24), byte(e.Type() >> 16), byte(e.Type() >> 8), byte(e.Type())})
+		hashEntry(h, "entry", e.Name(), binary.BigEndian.AppendUint32(nil, uint32(e.Type())))
 	}
 	return sum(h.Sum(nil))
 }
@@ -154,8 +154,8 @@ func digestInfo(info fs.FileInfo, err error) [sha256.Size]byte {
 	h := sha256.New()
 	hashErr(h, err)
 	if info != nil {
-		hashEntry(h, "info", info.Name(), []byte{byte(info.Mode() >> 24), byte(info.Mode() >> 16), byte(info.Mode() >> 8), byte(info.Mode())})
-		hashEntry(h, "size", "", []byte{byte(info.Size() >> 24), byte(info.Size() >> 16), byte(info.Size() >> 8), byte(info.Size())})
+		hashEntry(h, "info", info.Name(), binary.BigEndian.AppendUint32(nil, uint32(info.Mode())))
+		hashEntry(h, "size", "", strconv.AppendInt(nil, info.Size(), 10))
 	}
 	return sum(h.Sum(nil))
 }
@@ -168,7 +168,7 @@ func digestBytes(data []byte, err error) [sha256.Size]byte {
 }
 
 // hashErr feeds the class of err to h: success, absence, or another failure.
-func hashErr(h io.Writer, err error) {
+func hashErr(h hash.Hash, err error) {
 	switch {
 	case err == nil:
 		hashEntry(h, "err", "", nil)
@@ -252,7 +252,11 @@ func (s *Server) replayLookup(key string, ws airulez.Workspace) *content.Result 
 	if !ok {
 		return nil
 	}
-	for _, e := range v.(*replaySet).entries { //nolint:forcetypeassert // the key only holds *replaySet
+	set, ok := typed[*replaySet](v)
+	if !ok {
+		return nil
+	}
+	for _, e := range set.entries {
 		if replayMatches(ws, e.log) {
 			return e.result
 		}
@@ -263,7 +267,9 @@ func (s *Server) replayLookup(key string, ws airulez.Workspace) *content.Result 
 func (s *Server) replayRemember(key string, log []access, res *content.Result) {
 	var entries []replayEntry
 	if v, ok := s.cache.peek(key); ok {
-		entries = v.(*replaySet).entries //nolint:forcetypeassert // the key only holds *replaySet
+		if set, isSet := typed[*replaySet](v); isSet {
+			entries = set.entries
+		}
 	}
 	entries = append([]replayEntry{{log: log, result: res}}, entries...)
 	if len(entries) > maxReplayEntries {

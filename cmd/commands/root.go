@@ -145,7 +145,7 @@ func init() {
 	RootCmd.AddCommand(InitCmd)
 	RootCmd.AddCommand(ConvertCmd)
 	RootCmd.AddCommand(MCPCmd)
-	RootCmd.AddCommand(ServeCmd)
+	RootCmd.AddCommand(newServeCmd())
 	RootCmd.AddCommand(DomainCmd)
 	RootCmd.AddCommand(AddCmd)
 	RootCmd.AddCommand(RemoveCmd)

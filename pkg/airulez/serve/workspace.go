@@ -20,9 +20,9 @@ import (
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
 )
 
-// fingerprintSkipped are the directories no operation reads, so a change in them
-// never changes a result.
-var fingerprintSkipped = map[string]bool{".git": true, "node_modules": true}
+// fingerprintSkipped reports whether base is a directory
+// no operation reads, so a change in it never changes a result.
+func fingerprintSkipped(base string) bool { return base == ".git" || base == "node_modules" }
 
 // workspace is a request's content, resolved and checked, with the fingerprint
 // that keys its results. Opening the tree is deferred so that a request answered
@@ -91,7 +91,7 @@ func (s *Server) gitWorkspace(ctx context.Context, ref GitRef) (*workspace, *Err
 	if err := gitutil.CheckArg("revision", rev); err != nil {
 		return nil, newError(KindInvalidParams, "%v", err)
 	}
-	run := gitOnly{next: s.cfg.Runner}
+	run := gitOnly{next: s.cfg.Runner, env: s.cfg.Env}
 	tree, err := gitObject(ctx, run, repo, rev+"^{tree}")
 	if err != nil {
 		return nil, gitError(ctx, err, rev)
@@ -233,7 +233,8 @@ func (f *fingerprinter) dir(name string, depth int) error {
 		if err := f.ctx.Err(); err != nil {
 			return err //nolint:wrapcheck // a canceled request
 		}
-		if f.entries++; f.entries > f.limits.MaxEntries {
+		f.entries++
+		if f.entries > f.limits.MaxEntries {
 			return &limitHit{limit: "max_entries", max: int64(f.limits.MaxEntries)}
 		}
 		rel := path.Join(name, e.Name())
@@ -257,7 +258,7 @@ func (f *fingerprinter) entry(rel, base string, depth int) error {
 		}
 		hashEntry(f.h, "link", rel, []byte(target))
 	case mode.IsDir():
-		if fingerprintSkipped[base] {
+		if fingerprintSkipped(base) {
 			return nil
 		}
 		hashEntry(f.h, "dir", rel, nil)
@@ -289,10 +290,10 @@ func (f *fingerprinter) file(rel string, info fs.FileInfo) error {
 
 // hashEntry feeds one tree entry to h unambiguously: kind, name and data are
 // length-prefixed.
-func hashEntry(h io.Writer, kind, name string, data []byte) {
+func hashEntry(h hash.Hash, kind, name string, data []byte) {
 	for _, part := range [][]byte{[]byte(kind), []byte(name), data} {
-		n := uint32(len(part))                                                      //nolint:gosec // a request is far below 4 GiB
-		_, _ = h.Write([]byte{byte(n >> 24), byte(n >> 16), byte(n >> 8), byte(n)}) //nolint:errcheck // hash writes never fail
-		_, _ = h.Write(part)                                                        //nolint:errcheck // hash writes never fail
+		h.Write(strconv.AppendInt(nil, int64(len(part)), 10))
+		h.Write([]byte{':'})
+		h.Write(part)
 	}
 }

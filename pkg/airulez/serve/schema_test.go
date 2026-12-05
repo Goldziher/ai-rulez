@@ -14,7 +14,7 @@ import (
 // definition compiles one definition of the protocol schema.
 func definition(t *testing.T, name string) *jsonschema.Schema {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "..", "schema", "serve.v1.schema.json"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "schema", "serve.v1.schema.json"))
 	require.NoError(t, err)
 	var doc map[string]any
 	require.NoError(t, json.Unmarshal(raw, &doc))

@@ -6,6 +6,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"sync"
+
+	"github.com/samber/oops"
 )
 
 // cache is a bounded LRU of operation results by content key. Values are shared
@@ -24,6 +26,22 @@ type cacheEntry struct {
 	value any
 }
 
+// entryOf is the entry an element of the cache's list holds; the list holds
+// nothing else.
+func entryOf(el *list.Element) *cacheEntry {
+	if e, ok := el.Value.(*cacheEntry); ok {
+		return e
+	}
+	return &cacheEntry{}
+}
+
+// typed is v as a T, for a value the cache holds under a key that only ever
+// stores a T.
+func typed[T any](v any) (T, bool) {
+	t, ok := v.(T)
+	return t, ok
+}
+
 func newCache(maxEntries int) *cache {
 	return &cache{max: maxEntries, order: list.New(), entries: map[string]*list.Element{}}
 }
@@ -39,7 +57,7 @@ func (c *cache) get(key string) (any, bool) {
 	}
 	c.hits++
 	c.order.MoveToFront(el)
-	return el.Value.(*cacheEntry).value, true //nolint:forcetypeassert // the list only holds *cacheEntry
+	return entryOf(el).value, true
 }
 
 // peek is get without counting a hit or a miss, for bookkeeping entries.
@@ -51,7 +69,7 @@ func (c *cache) peek(key string) (any, bool) {
 		return nil, false
 	}
 	c.order.MoveToFront(el)
-	return el.Value.(*cacheEntry).value, true //nolint:forcetypeassert // the list only holds *cacheEntry
+	return entryOf(el).value, true
 }
 
 // put stores value under key and evicts the least recently used entries beyond
@@ -63,7 +81,7 @@ func (c *cache) put(key string, value any) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if el, ok := c.entries[key]; ok {
-		el.Value.(*cacheEntry).value = value //nolint:forcetypeassert // the list only holds *cacheEntry
+		entryOf(el).value = value
 		c.order.MoveToFront(el)
 		return
 	}
@@ -71,7 +89,7 @@ func (c *cache) put(key string, value any) {
 	for c.order.Len() > c.max {
 		last := c.order.Back()
 		c.order.Remove(last)
-		delete(c.entries, last.Value.(*cacheEntry).key) //nolint:forcetypeassert // the list only holds *cacheEntry
+		delete(c.entries, entryOf(last).key)
 	}
 }
 
@@ -95,12 +113,12 @@ func (c *cache) stats() CacheStats {
 func cacheKey(version, op, fingerprint string, options any) (string, error) {
 	opts, err := json.Marshal(options)
 	if err != nil {
-		return "", err //nolint:wrapcheck // the caller wraps it with the operation
+		return "", oops.Wrapf(err, "encode the cache options")
 	}
-	h := sha256.New()
+	var buf []byte
 	for _, part := range [][]byte{[]byte(version), []byte(op), []byte(fingerprint), opts} {
-		h.Write(part) //nolint:errcheck,gosec // hash writes never fail
-		h.Write([]byte{0})
+		buf = append(append(buf, part...), 0)
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	sum := sha256.Sum256(buf)
+	return hex.EncodeToString(sum[:]), nil
 }

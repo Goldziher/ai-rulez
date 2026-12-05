@@ -17,6 +17,7 @@ import (
 
 	"github.com/samber/oops"
 
+	"github.com/Goldziher/ai-rulez/v5/internal/ambient"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez/content"
 )
@@ -68,6 +69,10 @@ type Config struct {
 	// Runner runs the git commands of git workspaces, after they were checked to
 	// be one of the read-only subcommands the service uses; nil starts git.
 	Runner airulez.Runner
+	// Clock is the time source for uptime and write deadlines; nil is the wall clock.
+	Clock ambient.Clock
+	// Env is the environment git is given PATH from; nil is the process environment.
+	Env ambient.Env
 	// Logger receives operational messages; nil discards them.
 	Logger *slog.Logger
 }
@@ -103,7 +108,7 @@ func New(cfg Config) (*Server, error) {
 		roots = append(roots, resolved)
 	}
 	cfg.Roots = roots
-	s := &Server{cfg: cfg, cache: newCache(cfg.CacheEntries), started: time.Now(), sem: make(chan struct{}, cfg.MaxConcurrent), log: cfg.Logger}
+	s := &Server{cfg: cfg, cache: newCache(cfg.CacheEntries), started: cfg.Clock.Now(), sem: make(chan struct{}, cfg.MaxConcurrent), log: cfg.Logger}
 	s.ops = map[string]operation{
 		MethodScan:         s.opScan,
 		MethodResolve:      s.opResolve,
@@ -209,6 +214,7 @@ func (s *Server) accept(ctx context.Context, l net.Listener, wg *sync.WaitGroup)
 // connection is one client: its writer and the requests it has in flight.
 type connection struct {
 	conn     net.Conn
+	clock    ambient.Clock
 	writeMu  sync.Mutex
 	mu       sync.Mutex
 	inflight map[string]context.CancelFunc
@@ -221,7 +227,7 @@ func (c *connection) write(resp *Response) error {
 	}
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
-	_ = c.conn.SetWriteDeadline(time.Now().Add(writeTimeout)) //nolint:errcheck // a failed deadline surfaces as the write error
+	_ = c.conn.SetWriteDeadline(c.clock.Now().Add(writeTimeout)) //nolint:errcheck // a failed deadline surfaces as the write error
 	_, err = c.conn.Write(append(data, '\n'))
 	return err //nolint:wrapcheck // the caller closes the connection
 }
@@ -233,7 +239,7 @@ func (s *Server) serveConn(ctx context.Context, conn net.Conn) {
 	s.conns.Add(1)
 	defer s.conns.Add(-1)
 	ctx, cancel := context.WithCancel(ctx)
-	c := &connection{conn: conn, inflight: map[string]context.CancelFunc{}}
+	c := &connection{conn: conn, clock: s.cfg.Clock, inflight: map[string]context.CancelFunc{}}
 	var wg sync.WaitGroup
 	defer func() {
 		cancel()
