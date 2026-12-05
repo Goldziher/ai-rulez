@@ -176,7 +176,8 @@ each one receives. A tool that is not listed can be added as a [custom preset](h
 | Govern | `lock`, `update`, `approve`, `sign`, `verify`, `sbom` | [Lock file](https://goldziher.github.io/ai-rulez/lockfile/), [Signing](https://goldziher.github.io/ai-rulez/signing/), [Policy](https://goldziher.github.io/ai-rulez/policy/) |
 | Bundle and publish | `generate --plugin`, `verify --plugin`, `publish` | [Plugins](https://goldziher.github.io/ai-rulez/plugins/), [Publish](https://goldziher.github.io/ai-rulez/publish/) |
 | Operate | `mcp --serve-skills`, `search`, `eval`, `tokens`, `cost`, `catalog`, `telemetry` | [MCP server](https://goldziher.github.io/ai-rulez/mcp-server/), [Evals](https://goldziher.github.io/ai-rulez/evals/) |
-| Embed | `pkg/airulez` | [Go API](https://goldziher.github.io/ai-rulez/embedding/) |
+| Context | `graph`, `resolve`, `serve`, `schema` | [Content model](https://goldziher.github.io/ai-rulez/content-model/), [Graph](https://goldziher.github.io/ai-rulez/graph-command/), [Resolve](https://goldziher.github.io/ai-rulez/resolve-command/), [Service mode](https://goldziher.github.io/ai-rulez/serve/), [Schema](https://goldziher.github.io/ai-rulez/schema/) |
+| Embed | `pkg/airulez`, `pkg/airulez/content`, `pkg/airulez/graph`, `pkg/airulez/serve` | [Go API](https://goldziher.github.io/ai-rulez/embedding/), [Lint API](https://goldziher.github.io/ai-rulez/lint-api/), [SARIF export](https://goldziher.github.io/ai-rulez/sarif/) |
 
 `validate --strict` flags a defect, `--explain` describes it, and `generate --check` fails on drift:
 
