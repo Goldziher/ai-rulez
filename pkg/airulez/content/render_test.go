@@ -105,14 +105,14 @@ func TestWriteContextsUnknownFormat(t *testing.T) {
 
 func TestWriteContextsEscapesHostileNames(t *testing.T) {
 	t.Parallel()
-	const hostile = "a\nb\x1b[31m‮c"
+	const hostile = "a\nb\x1b[31m\u202ec"
 	ctx := &content.Context{
 		Path: hostile, Agent: hostile,
 		Entries:    []content.Entry{{Reason: content.ReasonImport, Kind: content.KindRule, Path: hostile, Of: hostile, Name: hostile}},
 		Exclusions: []content.Exclusion{{Reason: content.ExcludedAgent, Path: hostile, By: hostile, Detail: hostile}},
 	}
 	text := writeCtxs(t, []*content.Context{ctx}, content.ContextTree, content.ContextRenderOptions{})
-	if strings.ContainsAny(text, "\x1b‮") {
+	if strings.ContainsAny(text, "\x1b\u202e") {
 		t.Fatalf("raw control characters:\n%q", text)
 	}
 	// path, agent, loads, one entry, excluded header, one exclusion.

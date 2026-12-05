@@ -31,9 +31,11 @@ func (g *Graph) renderMermaid(out *bytes.Buffer) {
 	worst := g.worstSeverity()
 	writeLines(out, "flowchart LR")
 	classes := map[string][]string{}
-	for _, n := range g.sortedNodes() {
+	nodes := g.sortedNodes()
+	for i := range nodes {
+		n := &nodes[i]
 		id := mermaidID(n.ID)
-		label := mermaidText(nodeLabel(&n))
+		label := mermaidText(nodeLabel(n))
 		var shape string
 		switch n.Type {
 		case NodeScope:
@@ -81,8 +83,10 @@ func (g *Graph) renderDOT(out *bytes.Buffer) {
 	worst := g.worstSeverity()
 	color := map[Severity]string{SeverityError: "red", SeverityWarning: "orange", SeverityInfo: "blue"}
 	writeLines(out, "digraph ai_rulez {", "  rankdir=LR;", `  node [fontname="monospace"];`)
-	for _, n := range g.sortedNodes() {
-		attrs := []string{"label=" + dotText(nodeLabel(&n))}
+	nodes := g.sortedNodes()
+	for i := range nodes {
+		n := &nodes[i]
+		attrs := []string{"label=" + dotText(nodeLabel(n))}
 		switch n.Type {
 		case NodeScope:
 			attrs = append(attrs, "shape=folder")

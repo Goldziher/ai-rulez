@@ -42,13 +42,9 @@ func (g *Graph) Filter(f Filter) (*Graph, error) {
 	if f.none() {
 		return g, nil
 	}
-	var sub map[string]bool
-	if f.Path != "" {
-		sg, err := g.Subgraph(f.Path)
-		if err != nil {
-			return nil, oops.Wrapf(err, "filter graph")
-		}
-		sub = idSet(sg.Scopes, sg.Loaded, sg.Offered, sg.Imported)
+	sub, err := g.pathSet(f.Path)
+	if err != nil {
+		return nil, err
 	}
 	scope := path.Clean(cmpOr(f.Scope, content.RootDir))
 	diagNodes := g.diagnosticNodes()
@@ -62,21 +58,39 @@ func (g *Graph) Filter(f Filter) (*Graph, error) {
 	}
 	g.keepScopes(keep, f, scope, sub, diagNodes)
 	g.keepNeighbours(keep, f, sub, diagNodes)
+	return g.restrictTo(keep), nil
+}
 
+// pathSet returns the IDs of the nodes that load for file, or nil when no file is given.
+func (g *Graph) pathSet(file string) (map[string]bool, error) {
+	if file == "" {
+		return nil, nil
+	}
+	sg, err := g.Subgraph(file)
+	if err != nil {
+		return nil, oops.Wrapf(err, "filter graph")
+	}
+	return idSet(sg.Scopes, sg.Loaded, sg.Offered, sg.Imported), nil
+}
+
+// restrictTo copies g with only the kept nodes, the edges between them and the
+// diagnostics about them or about the graph as a whole.
+func (g *Graph) restrictTo(keep map[string]bool) *Graph {
 	out := &Graph{
 		SchemaVersion: g.SchemaVersion, Truncated: g.Truncated, Limits: slices.Clone(g.Limits),
 		ScanTruncated: g.ScanTruncated, FilesGiven: g.FilesGiven, items: g.items,
 		Nodes: []Node{}, Edges: []Edge{}, Diagnostics: []Diagnostic{},
 	}
-	for _, n := range g.Nodes {
-		if keep[n.ID] {
-			out.Nodes = append(out.Nodes, n)
+	for i := range g.Nodes {
+		if keep[g.Nodes[i].ID] {
+			out.Nodes = append(out.Nodes, g.Nodes[i])
 		}
 	}
 	keptEdges := map[string]bool{}
-	for _, e := range g.Edges {
+	for i := range g.Edges {
+		e := &g.Edges[i]
 		if keep[e.From] && keep[e.To] {
-			out.Edges = append(out.Edges, e)
+			out.Edges = append(out.Edges, *e)
 			keptEdges[e.ID] = true
 		}
 	}
@@ -86,7 +100,7 @@ func (g *Graph) Filter(f Filter) (*Graph, error) {
 			out.Diagnostics = append(out.Diagnostics, *d)
 		}
 	}
-	return out, nil
+	return out
 }
 
 func cmpOr(s, fallback string) string {
@@ -128,16 +142,7 @@ func (g *Graph) wantItem(n *Node, f Filter, scope string, sub, diagNodes map[str
 // diagnostic and the ones above them.
 func (g *Graph) keepScopes(keep map[string]bool, f Filter, scope string, sub, diagNodes map[string]bool) {
 	narrow := len(f.Kinds) > 0 || f.OnlyDiagnostics
-	parent := map[string]string{}
-	owner := map[string]bool{}
-	for _, e := range g.Edges {
-		switch {
-		case e.Kind == EdgeParentScope:
-			parent[e.From] = e.To
-		case e.Kind == EdgeContains && keep[e.To]:
-			owner[e.From] = true
-		}
-	}
+	parent, owner := g.scopeLinks(keep)
 	allowed := func(n *Node) bool {
 		return n.Type == NodeScope && inSubtree(n.Path, scope) && (sub == nil || sub[n.ID])
 	}
@@ -150,12 +155,34 @@ func (g *Graph) keepScopes(keep map[string]bool, f Filter, scope string, sub, di
 	}
 	for _, id := range kept {
 		keep[id] = true
-		for up := parent[id]; up != ""; up = parent[up] {
-			if n, ok := g.Node(up); !ok || !allowed(&n) {
-				break
-			}
-			keep[up] = true
+		g.keepAncestors(keep, parent, id, allowed)
+	}
+}
+
+// scopeLinks maps each scope to its parent and marks the scopes that own a kept item.
+func (g *Graph) scopeLinks(keep map[string]bool) (parent map[string]string, owner map[string]bool) {
+	parent = map[string]string{}
+	owner = map[string]bool{}
+	for i := range g.Edges {
+		e := &g.Edges[i]
+		switch {
+		case e.Kind == EdgeParentScope:
+			parent[e.From] = e.To
+		case e.Kind == EdgeContains && keep[e.To]:
+			owner[e.From] = true
 		}
+	}
+	return parent, owner
+}
+
+// keepAncestors keeps the scopes above id for as long as they are allowed.
+func (g *Graph) keepAncestors(keep map[string]bool, parent map[string]string, id string, allowed func(*Node) bool) {
+	for up := parent[id]; up != ""; up = parent[up] {
+		n, ok := g.Node(up)
+		if !ok || !allowed(&n) {
+			return
+		}
+		keep[up] = true
 	}
 }
 

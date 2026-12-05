@@ -113,7 +113,7 @@ func TestTreeColorIsOffByDefaultAndOnRequest(t *testing.T) {
 }
 
 // hostile is a name that tries to break out of every format.
-const hostile = "a\"b]\n[c)|`<x>&#%{}\\ \x1b[31m‮ é世"
+const hostile = "a\"b]\n[c)|`<x>&#%{}\\ \x1b[31m\u202e é世"
 
 func hostileGraph() *graph.Graph {
 	return &graph.Graph{
@@ -151,7 +151,7 @@ func TestMermaidEscapesHostileNames(t *testing.T) {
 	if len(lines) < 10 {
 		t.Fatalf("only %d lines:\n%s", len(lines), text)
 	}
-	for _, raw := range []string{"\x1b", "‮", " ", "<x>", "a\"b"} {
+	for _, raw := range []string{"\x1b", "\u202e", " ", "<x>", "a\"b"} {
 		if strings.Contains(text, raw) {
 			t.Errorf("the output holds %q raw", raw)
 		}
@@ -179,7 +179,7 @@ func TestDOTEscapesHostileNames(t *testing.T) {
 			t.Errorf("line %q is not a well-formed DOT statement", l)
 		}
 	}
-	for _, raw := range []string{"\x1b", "‮", " "} {
+	for _, raw := range []string{"\x1b", "\u202e", " "} {
 		if strings.Contains(text, raw) {
 			t.Errorf("the output holds %q raw", raw)
 		}
@@ -192,7 +192,7 @@ func TestDOTEscapesHostileNames(t *testing.T) {
 func TestTreeEscapesHostileNames(t *testing.T) {
 	t.Parallel()
 	text := render(t, hostileGraph(), graph.FormatTree, graph.RenderOptions{})
-	for _, raw := range []string{"\x1b", "‮", " "} {
+	for _, raw := range []string{"\x1b", "\u202e", " "} {
 		if strings.Contains(text, raw) {
 			t.Errorf("the output holds %q raw", raw)
 		}

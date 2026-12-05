@@ -49,8 +49,8 @@ func (g *Graph) renderTree(out *bytes.Buffer, color bool) {
 		children: map[string][]string{}, items: map[string][]string{}, edges: map[string][]Edge{},
 		diags: map[string][]Diagnostic{}, nodes: map[string]Node{},
 	}
-	for _, n := range g.Nodes {
-		t.nodes[n.ID] = n
+	for i := range g.Nodes {
+		t.nodes[g.Nodes[i].ID] = g.Nodes[i]
 	}
 	hasParent := map[string]bool{}
 	for _, e := range g.sortedEdges() {
@@ -73,7 +73,9 @@ func (g *Graph) renderTree(out *bytes.Buffer, color bool) {
 			general = append(general, d)
 		}
 	}
-	for _, n := range g.sortedNodes() {
+	nodes := g.sortedNodes()
+	for i := range nodes {
+		n := &nodes[i]
 		if n.Type == NodeScope && !hasParent[n.ID] {
 			t.scope(n.ID, 0)
 		}
@@ -148,8 +150,9 @@ func (t *treeBuilder) target(id string) string {
 }
 
 func (t *treeBuilder) diagnostics(id string, depth int) {
-	for _, d := range t.diags[id] {
-		t.line(depth, t.diagnostic(d))
+	diags := t.diags[id]
+	for i := range diags {
+		t.line(depth, t.diagnostic(diags[i]))
 	}
 }
 
@@ -160,8 +163,8 @@ func (t *treeBuilder) diagnostic(d Diagnostic) string {
 // files lists the file nodes that import other files.
 func (t *treeBuilder) files() {
 	var ids []string
-	for id, n := range t.nodes {
-		if n.Type == NodeFile && (len(t.edges[id]) > 0 || len(t.diags[id]) > 0) {
+	for id := range t.nodes {
+		if t.nodes[id].Type == NodeFile && (len(t.edges[id]) > 0 || len(t.diags[id]) > 0) {
 			ids = append(ids, id)
 		}
 	}
@@ -178,8 +181,8 @@ func (t *treeBuilder) findings(general []Diagnostic) {
 		return
 	}
 	t.line(0, "diagnostics")
-	for _, d := range general {
-		t.line(1, t.diagnostic(d))
+	for i := range general {
+		t.line(1, t.diagnostic(general[i]))
 	}
 }
 
