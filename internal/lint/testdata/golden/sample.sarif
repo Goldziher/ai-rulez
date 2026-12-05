@@ -4,7 +4,7 @@
   "runs": [
     {
       "originalUriBaseIds": {
-        "SRCROOT": {
+        "%SRCROOT%": {
           "description": {
             "arguments": [],
             "text": "the repository root"
@@ -13,6 +13,7 @@
         }
       },
       "addresses": [],
+      "columnKind": "unicodeCodePoints",
       "graphs": [],
       "invocations": [
         {
