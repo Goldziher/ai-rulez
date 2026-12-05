@@ -325,11 +325,16 @@ func dropEmptyScopeKeys(fm string, parsed map[string]any) string {
 	}
 	root := doc.Content[0]
 	var keep []*yaml.Node
+	removed := map[*yaml.Node]bool{}
 	for i := 0; i+1 < len(root.Content); i += 2 {
 		if k := root.Content[i].Value; k == litGlobs || k == litPaths {
+			markNodes(removed, root.Content[i], root.Content[i+1])
 			continue
 		}
 		keep = append(keep, root.Content[i], root.Content[i+1])
+	}
+	for _, n := range keep {
+		inlineAliases(n, removed)
 	}
 	root.Content = keep
 	if len(keep) == 0 {
@@ -345,6 +350,40 @@ func dropEmptyScopeKeys(fm string, parsed map[string]any) string {
 		return fm
 	}
 	return buf.String()
+}
+
+// markNodes adds every node of the given trees to set.
+func markNodes(set map[*yaml.Node]bool, nodes ...*yaml.Node) {
+	for _, n := range nodes {
+		set[n] = true
+		markNodes(set, n.Content...)
+	}
+}
+
+// inlineAliases replaces each alias below n that refers to a removed node with
+// a copy of the value it refers to, so the alias does not outlive its anchor.
+func inlineAliases(n *yaml.Node, removed map[*yaml.Node]bool) {
+	if n.Kind == yaml.AliasNode && removed[n.Alias] {
+		*n = *detached(n.Alias, removed)
+		return
+	}
+	for _, c := range n.Content {
+		inlineAliases(c, removed)
+	}
+}
+
+// detached deep-copies n without its anchor, inlining aliases to removed nodes.
+func detached(n *yaml.Node, removed map[*yaml.Node]bool) *yaml.Node {
+	if n.Kind == yaml.AliasNode && removed[n.Alias] {
+		return detached(n.Alias, removed)
+	}
+	c := *n
+	c.Anchor = ""
+	c.Content = make([]*yaml.Node, len(n.Content))
+	for i, child := range n.Content {
+		c.Content[i] = detached(child, removed)
+	}
+	return &c
 }
 
 // nestRootKeys keeps a root file's frontmatter keys that no tool reads (title,

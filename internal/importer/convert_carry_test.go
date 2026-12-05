@@ -332,6 +332,7 @@ func TestScopeToDir(t *testing.T) {
 		{"populated paths are kept", "---\npaths:\n  - src/**\n---\nBody\n", "---\npaths:\n  - src/**\n---\nBody\n"},
 		{"empty globs list is replaced", "---\nglobs: []\n---\nBody\n", "---\nglobs:\n  - 'docs/**'\n---\nBody\n"},
 		{"empty paths is replaced, other keys kept", "---\npaths:\ndescription: x\n---\nBody\n", "---\nglobs:\n  - 'docs/**'\ndescription: x\n---\nBody\n"},
+		{"an alias of the removed scope keeps its value", "---\nglobs: &empty []\nmetadata:\n  saved: *empty\n---\nBody\n", "---\nglobs:\n  - 'docs/**'\nmetadata:\n  saved: []\n---\nBody\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
