@@ -24,9 +24,11 @@ const (
 	nestedHashBytes = 4
 )
 
-// nestedInstructionFiles are the instruction files a tool reads from a
+// nestedInstructionFiles returns the instruction files a tool reads from a
 // subdirectory for the files below it.
-var nestedInstructionFiles = []string{config.AgentsMDFilename, "CLAUDE.md", "GEMINI.md", "BUGBOT.md"}
+func nestedInstructionFiles() []string {
+	return []string{config.AgentsMDFilename, "CLAUDE.md", "GEMINI.md", "BUGBOT.md"}
+}
 
 // NestedFile is a nested instruction file found by a NestedWalker.
 type NestedFile struct {
@@ -54,7 +56,7 @@ type NestedWalker struct {
 // ConvertWalker is the walker convert uses: every instruction file name a tool
 // reads from a subdirectory.
 func ConvertWalker() NestedWalker {
-	return NestedWalker{MaxEntries: NestedMaxEntries, Names: nestedInstructionFiles}
+	return NestedWalker{MaxEntries: NestedMaxEntries, Names: nestedInstructionFiles()}
 }
 
 // Find walks fsys for the nested files in walk order. The second result is false
