@@ -330,6 +330,7 @@ code. The tables below are generated from the source.
 | `exposure collisions` | offline report of skill and agent listings that collide; no tool exposes it |
 | `exposure inventory` | offline listing of the session inventory; no tool exposes it |
 | `exposure leakage` | offline report of area terms in start-of-session text; validate runs the same rules |
+| `graph` | offline graph of the scopes and items a repository carries; the same data is the graph package of the Go API |
 | `guard` | a hook entry point the harness calls on tool use |
 | `skill update` | re-pins installed skills over the network and rewrites the lock |
 | `list` | prints where skills and commands land per harness; generate_outputs dry_run returns the same plan |
@@ -341,6 +342,7 @@ code. The tables below are generated from the source.
 | `export okf`, `import okf` | write a whole bundle or import a foreign one into the tree |
 | `plugin *` | installs, removes and updates plugins imported from marketplaces: network fetches, hook and MCP imports that run code |
 | `publish *` | builds and signs distribution artifacts and may push them |
+| `resolve` | offline resolution of the context of a path; the same data is the content package of the Go API |
 | `review *`, `rubric *` | spends model tokens in its default mode; no tool exposes its offline heuristics |
 | `roles show` | a presentation of one role; resolve_role returns what the role keeps |
 | `edit rule` | partial field edits and stdin input; update_rule is the whole-item replacement for a tool client |
