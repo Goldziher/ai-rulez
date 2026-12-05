@@ -10,7 +10,13 @@ import (
 
 // Directories a scan never enters: version control, dependencies and ai-rulez's
 // own source tree (its content is the input of generate, not native content).
-var skippedDirs = map[string]bool{".git": true, "node_modules": true, ".ai-rulez": true}
+func skippedDir(name string) bool {
+	switch name {
+	case ".git", "node_modules", ".ai-rulez":
+		return true
+	}
+	return false
+}
 
 // walk lists the files of the workspace in name order, bounded by the entry and
 // depth limits. A symlink is listed as a file and never entered as a directory.
@@ -57,7 +63,7 @@ func (w *walker) dir(name string, depth int) (stop bool, err error) {
 		if name != repoindex.RootScope {
 			rel = path.Join(name, e.Name())
 		}
-		if e.IsDir() && (skippedDirs[e.Name()] || w.exclude.ExcludedDir(rel)) {
+		if e.IsDir() && (skippedDir(e.Name()) || w.exclude.ExcludedDir(rel)) {
 			continue
 		}
 		if w.s.res.Stats.Entries >= w.s.limits.MaxEntries {
