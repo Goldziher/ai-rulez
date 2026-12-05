@@ -1,11 +1,12 @@
 package judge
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"sort"
 	"strings"
+
+	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 )
@@ -213,101 +214,6 @@ func joinCats(cs []Category) string {
 
 // SARIF 2.1.0 ---------------------------------------------------------------------------------
 
-type sarifLog struct {
-	Schema  string     `json:"$schema"`
-	Version string     `json:"version"`
-	Runs    []sarifRun `json:"runs"`
-}
-
-type sarifRun struct {
-	Tool        sarifTool         `json:"tool"`
-	Invocations []sarifInvocation `json:"invocations"`
-	Results     []sarifResult     `json:"results"`
-}
-
-type sarifTool struct {
-	Driver sarifDriver `json:"driver"`
-}
-
-type sarifDriver struct {
-	Name           string      `json:"name"`
-	InformationURI string      `json:"informationUri"`
-	Rules          []sarifRule `json:"rules"`
-}
-
-type sarifRule struct {
-	ID               string         `json:"id"`
-	Name             string         `json:"name"`
-	ShortDescription sarifText      `json:"shortDescription"`
-	Properties       map[string]any `json:"properties,omitempty"`
-}
-
-type sarifText struct {
-	Text string `json:"text"`
-}
-
-type sarifInvocation struct {
-	ExecutionSuccessful        bool                `json:"executionSuccessful"`
-	ToolExecutionNotifications []sarifNotification `json:"toolExecutionNotifications,omitempty"`
-}
-
-type sarifNotification struct {
-	Level   string    `json:"level"`
-	Message sarifText `json:"message"`
-}
-
-type sarifResult struct {
-	RuleID              string             `json:"ruleId"`
-	Level               string             `json:"level"`
-	Message             sarifText          `json:"message"`
-	Locations           []sarifLocation    `json:"locations"`
-	RelatedLocations    []sarifLocation    `json:"relatedLocations,omitempty"`
-	CodeFlows           []sarifCodeFlow    `json:"codeFlows,omitempty"`
-	PartialFingerprints map[string]string  `json:"partialFingerprints"`
-	Suppressions        []sarifSuppression `json:"suppressions,omitempty"`
-	Properties          map[string]any     `json:"properties"`
-}
-
-type sarifSuppression struct {
-	Kind          string `json:"kind"`
-	Justification string `json:"justification"`
-}
-
-type sarifLocation struct {
-	ID               int            `json:"id,omitempty"`
-	PhysicalLocation sarifPhysical  `json:"physicalLocation"`
-	Message          *sarifText     `json:"message,omitempty"`
-	Properties       map[string]any `json:"properties,omitempty"`
-}
-
-type sarifPhysical struct {
-	ArtifactLocation sarifArtifact `json:"artifactLocation"`
-	Region           *sarifRegion  `json:"region,omitempty"`
-}
-
-type sarifArtifact struct {
-	URI       string `json:"uri"`
-	URIBaseID string `json:"uriBaseId,omitempty"`
-}
-
-type sarifRegion struct {
-	StartLine int        `json:"startLine"`
-	EndLine   int        `json:"endLine,omitempty"`
-	Snippet   *sarifText `json:"snippet,omitempty"`
-}
-
-type sarifCodeFlow struct {
-	ThreadFlows []sarifThreadFlow `json:"threadFlows"`
-}
-
-type sarifThreadFlow struct {
-	Locations []sarifThreadFlowLocation `json:"locations"`
-}
-
-type sarifThreadFlowLocation struct {
-	Location sarifLocation `json:"location"`
-}
-
 func sarifLevel(s Severity) string {
 	switch s {
 	case SeverityCritical, SeverityHigh:
@@ -332,98 +238,94 @@ func securitySeverity(s Severity) string {
 	return "1.0"
 }
 
-func sarifLoc(l Location, quote string, id int) sarifLocation {
-	uri, base := sarifout.ArtifactURI(l.Path)
-	reg := &sarifRegion{StartLine: max(l.StartLine, 1), EndLine: max(l.EndLine, 1)}
+// sarifLoc is the location of l; id is the location id, or -1 for none.
+func sarifLoc(l Location, quote string, id int) *sarif.Location {
+	reg := sarifout.Region(max(l.StartLine, 1), 0, max(l.EndLine, 1), 0)
 	if quote != "" {
-		reg.Snippet = &sarifText{Text: quote}
+		reg.Snippet = sarifout.Content(quote)
 	}
-	return sarifLocation{ID: id, PhysicalLocation: sarifPhysical{ArtifactLocation: sarifArtifact{URI: uri, URIBaseID: base}, Region: reg}}
+	loc := sarifout.Loc(l.Path, reg)
+	loc.ID = id
+	return loc
 }
 
 // WriteSARIF writes the report as SARIF 2.1.0: one result per finding, coverage gaps as tool
 // execution notifications, and executionSuccessful false when the run was incomplete.
 func (r *Report) WriteSARIF(w io.Writer) error {
 	r = r.Sanitized()
-	run := sarifRun{Tool: sarifTool{Driver: sarifDriver{Name: "ai-rulez judge", InformationURI: sarifout.InformURI}}}
-	ruleSeen := map[string]bool{}
-	var results []sarifResult
-	inv := sarifInvocation{ExecutionSuccessful: r.Summary.Decision != DecisionIncomplete}
+	run := sarifout.NewRun("ai-rulez judge", "")
+	var notes []*sarif.Notification
 	for _, n := range r.Run.Notices {
-		inv.ToolExecutionNotifications = append(inv.ToolExecutionNotifications, sarifNotification{Level: sarifout.LevelNote, Message: sarifText{Text: n}})
+		notes = append(notes, sarifout.Notification(sarifout.LevelNote, n))
 	}
 	for ui := range r.Units {
 		u := &r.Units[ui]
 		for _, f := range u.Findings {
-			if !ruleSeen[f.Code] {
-				ruleSeen[f.Code] = true
-				info, _ := LookupCode(f.Code)
-				run.Tool.Driver.Rules = append(run.Tool.Driver.Rules, sarifRule{
-					ID: "ai-rulez/" + f.Code, Name: info.Name, ShortDescription: sarifText{Text: info.Summary},
-					Properties: map[string]any{keyCategory: string(info.Category)},
-				})
-			}
-			results = append(results, sarifFinding(f))
+			info, _ := LookupCode(f.Code)
+			rule := sarifout.NewRule("ai-rulez/"+f.Code, info.Name)
+			rule.ShortDescription = sarifout.Multi(info.Summary, "")
+			rule.Properties = sarifout.Props(map[string]any{keyCategory: string(info.Category)})
+			sarifout.AddRule(run, rule)
+			run.AddResult(sarifFinding(f))
 		}
 		for _, g := range u.Gaps {
-			inv.ToolExecutionNotifications = append(inv.ToolExecutionNotifications, sarifNotification{Level: sarifout.LevelWarn, Message: sarifText{Text: u.Path + ": " + g}})
+			notes = append(notes, sarifout.Notification(sarifout.LevelWarn, u.Path+": "+g))
 		}
 		if u.Status == StatusWithheld {
-			inv.ToolExecutionNotifications = append(inv.ToolExecutionNotifications, sarifNotification{Level: sarifout.LevelError, Message: sarifText{Text: u.Path + ": " + u.Reason}})
+			notes = append(notes, sarifout.Notification(sarifout.LevelError, u.Path+": "+u.Reason))
 		}
 	}
-	sort.SliceStable(run.Tool.Driver.Rules, func(i, j int) bool { return run.Tool.Driver.Rules[i].ID < run.Tool.Driver.Rules[j].ID })
-	if run.Tool.Driver.Rules == nil {
-		run.Tool.Driver.Rules = []sarifRule{}
-	}
-	if results == nil {
-		results = []sarifResult{}
-	}
-	run.Results = results
-	run.Invocations = []sarifInvocation{inv}
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	return enc.Encode(sarifLog{Schema: sarifout.Schema, Version: sarifout.Version, Runs: []sarifRun{run}}) //nolint:wrapcheck // writer error
+	indexRules(run)
+	run.Invocations = []*sarif.Invocation{sarifout.Invocation(r.Summary.Decision != DecisionIncomplete, notes)}
+	return sarifout.Encode(w, sarifout.NewReport(run))
 }
 
-func sarifFinding(f *Finding) sarifResult {
-	res := sarifResult{
-		RuleID:    "ai-rulez/" + f.Code,
-		Level:     sarifLevel(f.Severity),
-		Message:   sarifText{Text: f.Title + ": " + firstNonEmptyStr(f.Why, f.Quote)},
-		Locations: []sarifLocation{sarifLoc(f.Location, f.Quote, 0)},
-		PartialFingerprints: map[string]string{
-			"aiRulezJudge/v1": f.Fingerprint,
-		},
-		Properties: map[string]any{
-			"security-severity": securitySeverity(f.Severity), keyCategory: string(f.Category), "severity": string(f.Severity),
-			"confidence": string(f.Confidence), "verdict": string(f.Verdict), "origin": f.Origin, "id": f.ID,
-		},
+// indexRules orders the driver's rules by id, so the document does not depend on
+// the order the findings arrive in, and points each result at its rule.
+func indexRules(run *sarif.Run) {
+	rules := run.Tool.Driver.Rules
+	sort.SliceStable(rules, func(i, j int) bool { return *rules[i].ID < *rules[j].ID })
+	for _, res := range run.Results {
+		res.RuleIndex = sarifout.RuleIndex(run, *res.RuleID)
 	}
-	if len(f.Chain) > 0 {
-		tf := sarifThreadFlow{}
-		for i, s := range f.Chain {
-			loc := sarifLoc(s.Location, s.Quote, i)
-			loc.Message = &sarifText{Text: s.Role}
-			tf.Locations = append(tf.Locations, sarifThreadFlowLocation{Location: loc})
-		}
-		res.CodeFlows = []sarifCodeFlow{{ThreadFlows: []sarifThreadFlow{tf}}}
-	}
-	if f.Convention != nil {
-		res.RelatedLocations = append(res.RelatedLocations, sarifLocation{
-			ID: 1,
-			PhysicalLocation: sarifPhysical{
-				ArtifactLocation: sarifArtifact{URI: strings.TrimPrefix(strings.TrimPrefix(f.Convention.ID, "rule:"), "claude-md:"), URIBaseID: sarifout.SrcRoot},
-				Region:           &sarifRegion{StartLine: max(f.Convention.Line, 1), Snippet: &sarifText{Text: f.Convention.Quote}},
-			},
-			Message: &sarifText{Text: "convention"},
-		})
+}
+
+func sarifFinding(f *Finding) *sarif.Result {
+	msg := f.Title + ": " + firstNonEmptyStr(f.Why, f.Quote)
+	props := map[string]any{
+		"security-severity": securitySeverity(f.Severity), keyCategory: string(f.Category), "severity": string(f.Severity),
+		"confidence": string(f.Confidence), "verdict": string(f.Verdict), "origin": f.Origin, "id": f.ID,
 	}
 	// A SARIF fix needs the replacement text; the suggestion is prose, so it travels in the message
 	// and properties instead of a fix that a tool could apply as a deletion.
 	if f.SuggestedFix != nil && *f.SuggestedFix != "" {
-		res.Message.Text += "\nSuggested fix: " + *f.SuggestedFix
-		res.Properties["suggestedFix"] = *f.SuggestedFix
+		msg += "\nSuggested fix: " + *f.SuggestedFix
+		props["suggestedFix"] = *f.SuggestedFix
+	}
+	res := sarifout.NewResult("ai-rulez/"+f.Code, -1, sarifLevel(f.Severity), msg)
+	res.Locations = []*sarif.Location{sarifLoc(f.Location, f.Quote, -1)}
+	res.PartialFingerprints = map[string]string{"aiRulezJudge/v1": f.Fingerprint}
+	res.Properties = sarifout.Props(props)
+	if len(f.Chain) > 0 {
+		tf := sarif.NewThreadFlow()
+		for i, s := range f.Chain {
+			loc := sarifLoc(s.Location, s.Quote, i)
+			loc.Message = sarifout.Msg(s.Role)
+			step := sarif.NewThreadFlowLocation()
+			step.Location = loc
+			tf.Locations = append(tf.Locations, step)
+		}
+		flow := sarif.NewCodeFlow()
+		flow.ThreadFlows = []*sarif.ThreadFlow{tf}
+		res.CodeFlows = []*sarif.CodeFlow{flow}
+	}
+	if f.Convention != nil {
+		reg := sarifout.Region(max(f.Convention.Line, 1), 0, 0, 0)
+		reg.Snippet = sarifout.Content(f.Convention.Quote)
+		loc := sarifout.Loc(strings.TrimPrefix(strings.TrimPrefix(f.Convention.ID, "rule:"), "claude-md:"), reg)
+		loc.ID = 1
+		loc.Message = sarifout.Msg("convention")
+		res.RelatedLocations = append(res.RelatedLocations, loc)
 	}
 	return res
 }

@@ -51,6 +51,10 @@ type Combined struct {
 	// Notices lists the picked files that were not linted (--path, --glob,
 	// [lint] paths), each as "<file>: not linted (<reason>)".
 	Notices []string `json:"notices,omitempty"`
+	// Problems lists what kept the run from covering everything: unreadable
+	// files, picked files that were not linted, a truncated changed-files scope.
+	// SARIF carries them as results; the JSON report lists the notices only.
+	Problems []ScanProblem `json:"-"`
 }
 
 // Combine merges per-root reports into one document.
@@ -79,6 +83,7 @@ func Combine(reports []*Report) Combined {
 			c.Profile = r.Profile
 		}
 	}
+	c.Problems = problemsOf(reports, c.ChangedOnly, c.Notices)
 	c.tally()
 	return c
 }

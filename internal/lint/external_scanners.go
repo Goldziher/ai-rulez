@@ -61,6 +61,9 @@ type ScannerInfo struct {
 	// confinement tool this system would use ("" when none).
 	Isolation string
 	Backend   string
+	// Runner starts the version probe; nil starts it directly. A run sets the
+	// host's Runner so a denial also stops the probe.
+	Runner cmdrun.Runner
 }
 
 // Found reports whether the executable was resolved.
@@ -208,7 +211,11 @@ func ProbeScannerVersion(ctx context.Context, info ScannerInfo) (string, error) 
 	if limit <= 0 {
 		limit = DefaultVersionTimeout
 	}
-	res := cmdrun.Run(ctx, cmdrun.Spec{
+	var starter cmdrun.Runner = cmdrun.Exec{}
+	if info.Runner != nil {
+		starter = info.Runner
+	}
+	res := starter.Run(ctx, cmdrun.Spec{
 		Argv: argv, Dir: probeDir, Timeout: limit, MaxOutput: 64 << 10,
 		Env: cmdrun.ScrubEnv(cmdrun.HostEnv(), nil, []string{"HOME=" + dir, "TMPDIR=" + dir}),
 	})

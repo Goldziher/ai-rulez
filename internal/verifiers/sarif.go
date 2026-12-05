@@ -3,131 +3,35 @@ package verifiers
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"io"
 	"strconv"
 	"strings"
 
-	"github.com/samber/oops"
+	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 )
 
 const (
-	sarifSchema  = sarifout.Schema
-	sarifVersion = sarifout.Version
 	// fingerprintKey names the partial fingerprint; bump the suffix when the
 	// recipe changes.
 	fingerprintKey = "aiRulezVerifier/v1"
 )
 
-type sarifDoc struct {
-	Schema  string     `json:"$schema"`
-	Version string     `json:"version"`
-	Runs    []sarifRun `json:"runs"`
-}
-
-type sarifRun struct {
-	Tool        sarifTool         `json:"tool"`
-	Invocations []sarifInvocation `json:"invocations"`
-	Results     []sarifResult     `json:"results"`
-}
-
-type sarifTool struct {
-	Driver sarifDriver `json:"driver"`
-}
-
-type sarifDriver struct {
-	Name           string      `json:"name"`
-	Version        string      `json:"version,omitempty"`
-	InformationURI string      `json:"informationUri"`
-	Rules          []sarifRule `json:"rules"`
-}
-
-type sarifRule struct {
-	ID               string       `json:"id"`
-	Name             string       `json:"name"`
-	ShortDescription sarifText    `json:"shortDescription"`
-	Help             *sarifText   `json:"help,omitempty"`
-	Properties       sarifRuleExt `json:"properties"`
-}
-
-type sarifRuleExt struct {
-	Rule string `json:"rule,omitempty"`
-	Kind string `json:"kind,omitempty"`
-}
-
-type sarifText struct {
-	Text string `json:"text"`
-}
-
-type sarifInvocation struct {
-	ExecutionSuccessful bool                `json:"executionSuccessful"`
-	Notifications       []sarifNotification `json:"toolExecutionNotifications,omitempty"`
-}
-
-type sarifNotification struct {
-	Level   string    `json:"level"`
-	Message sarifText `json:"message"`
-}
-
-type sarifResult struct {
-	RuleID              string            `json:"ruleId"`
-	RuleIndex           int               `json:"ruleIndex"`
-	Level               string            `json:"level"`
-	Message             sarifText         `json:"message"`
-	Locations           []sarifLocation   `json:"locations,omitempty"`
-	RelatedLocations    []sarifLocation   `json:"relatedLocations,omitempty"`
-	PartialFingerprints map[string]string `json:"partialFingerprints"`
-	Properties          sarifResultExt    `json:"properties"`
-}
-
-type sarifResultExt struct {
-	Verifier string `json:"verifier"`
-	Rule     string `json:"rule,omitempty"`
-	Kind     string `json:"kind,omitempty"`
-	Code     string `json:"code"`
-	Fix      string `json:"fix,omitempty"`
-}
-
-type sarifLocation struct {
-	ID               int           `json:"id,omitempty"`
-	PhysicalLocation sarifPhysical `json:"physicalLocation"`
-	Message          *sarifText    `json:"message,omitempty"`
-}
-
-type sarifPhysical struct {
-	ArtifactLocation sarifArtifact `json:"artifactLocation"`
-	Region           *sarifRegion  `json:"region,omitempty"`
-}
-
-type sarifArtifact struct {
-	URI       string `json:"uri"`
-	URIBaseID string `json:"uriBaseId,omitempty"`
-}
-
-type sarifRegion struct {
-	StartLine int `json:"startLine"`
-}
-
 // WriteSARIF writes failures and invalid declarations as SARIF 2.1.0. Each
 // result carries the verifier id and the declaring rule or skill (as a related
 // location and in properties); the fingerprint is stable across line shifts.
 func WriteSARIF(w io.Writer, r *Report, version string) error {
-	var (
-		rules   = []sarifRule{}
-		index   = map[string]int{}
-		results = []sarifResult{}
-		notes   []sarifNotification
-	)
+	run := sarifout.NewRun("ai-rulez verifiers", version)
+	var notes []*sarif.Notification
 	for i := range r.Results {
 		res := &r.Results[i]
 		if res.Status == StatusError && res.Code == "" {
-			notes = append(notes, sarifNotification{Level: severityError, Message: sarifText{Text: res.Name + ": " + res.Message}})
+			notes = append(notes, sarifout.Notification(severityError, res.Name+": "+res.Message))
 			continue
 		}
 		if res.Status == StatusSkipped {
-			notes = append(notes, sarifNotification{Level: "note", Message: sarifText{Text: res.Code + " " + res.Name + ": " + res.Message}})
+			notes = append(notes, sarifout.Notification("note", res.Code+" "+res.Name+": "+res.Message))
 			continue
 		}
 		if res.Status != StatusFail && res.Status != StatusError {
@@ -137,31 +41,18 @@ func WriteSARIF(w io.Writer, r *Report, version string) error {
 		if res.Code != "" {
 			ruleID = res.Code + "/" + res.Name
 		}
-		idx, ok := index[ruleID]
-		if !ok {
-			idx = len(rules)
-			index[ruleID] = idx
-			rules = append(rules, sarifRuleFor(ruleID, res))
+		for _, sr := range sarifResultsFor(res, ruleID, sarifout.AddRule(run, sarifRuleFor(ruleID, res))) {
+			run.AddResult(sr)
 		}
-		results = append(results, sarifResultsFor(res, ruleID, idx)...)
 	}
 	if r.Err != nil {
-		notes = append(notes, sarifNotification{Level: severityError, Message: sarifText{Text: "run failed: " + sanitize(r.Err.Error())}})
+		notes = append(notes, sarifout.Notification(severityError, "run failed: "+sanitize(r.Err.Error())))
 	}
-	doc := sarifDoc{Schema: sarifSchema, Version: sarifVersion, Runs: []sarifRun{{
-		Tool:        sarifTool{Driver: sarifDriver{Name: "ai-rulez verifiers", Version: version, InformationURI: sarifout.InformURI, Rules: rules}},
-		Invocations: []sarifInvocation{{ExecutionSuccessful: !hasErrorNote(notes) && r.Err == nil, Notifications: notes}},
-		Results:     results,
-	}}}
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(doc); err != nil {
-		return oops.Wrapf(err, "write verifiers SARIF")
-	}
-	return nil
+	run.Invocations = []*sarif.Invocation{sarifout.Invocation(!hasErrorNote(notes) && r.Err == nil, notes)}
+	return sarifout.Encode(w, sarifout.NewReport(run))
 }
 
-func sarifRuleFor(ruleID string, res *Result) sarifRule {
+func sarifRuleFor(ruleID string, res *Result) *sarif.ReportingDescriptor {
 	desc := res.Description
 	if desc == "" && res.Target != nil {
 		desc = res.Message
@@ -169,20 +60,28 @@ func sarifRuleFor(ruleID string, res *Result) sarifRule {
 	if desc == "" {
 		desc = "verifier " + res.Name + " (" + res.Type + ")"
 	}
-	rule := sarifRule{
-		ID: ruleID, Name: res.Name, ShortDescription: sarifText{Text: sanitize(desc)},
-		Properties: sarifRuleExt{},
-	}
+	rule := sarifout.NewRule(ruleID, res.Name)
+	rule.ShortDescription = sarifout.Multi(sanitize(desc), "")
+	props := map[string]any{}
 	if res.Target != nil {
-		rule.Properties = sarifRuleExt{Rule: res.Target.ID, Kind: res.Target.Kind}
+		setIf(props, "rule", res.Target.ID)
+		setIf(props, "kind", res.Target.Kind)
 	}
+	rule.Properties = sarifout.Props(props)
 	if res.Fix != "" {
-		rule.Help = &sarifText{Text: sanitize(res.Fix)}
+		rule.Help = sarifout.Multi(sanitize(res.Fix), "")
 	}
 	return rule
 }
 
-func sarifResultsFor(res *Result, ruleID string, idx int) []sarifResult {
+// setIf stores a non-empty value under key.
+func setIf(props map[string]any, key, value string) {
+	if value != "" {
+		props[key] = value
+	}
+}
+
+func sarifResultsFor(res *Result, ruleID string, idx int) []*sarif.Result {
 	level := sarifout.Level(res.Severity)
 	if res.Status == StatusError {
 		level = sarifout.LevelError
@@ -191,45 +90,43 @@ func sarifResultsFor(res *Result, ruleID string, idx int) []sarifResult {
 	if len(findings) == 0 {
 		findings = []Finding{{Message: res.Message}}
 	}
-	out := make([]sarifResult, 0, len(findings))
+	out := make([]*sarif.Result, 0, len(findings))
 	seen := map[string]int{}
 	for _, f := range findings {
 		msg := f.Message
 		if res.Target != nil && res.Message != "" && res.Message != summarize(res.Findings) && len(res.Findings) > 0 {
 			msg = res.Message + " (" + f.Message + ")"
 		}
-		sr := sarifResult{
-			RuleID: ruleID, RuleIndex: idx, Level: level, Message: sarifText{Text: sanitize(msg)},
-			PartialFingerprints: map[string]string{fingerprintKey: occurrenceFingerprint(seen, res.Name, f)},
-			Properties:          sarifResultExt{Verifier: res.Name, Code: res.Code, Fix: sanitize(res.Fix)},
-		}
+		props := map[string]any{"verifier": res.Name, "code": res.Code}
+		setIf(props, "fix", sanitize(res.Fix))
+		sr := sarifout.NewResult(ruleID, idx, level, sanitize(msg))
+		sr.PartialFingerprints = map[string]string{fingerprintKey: occurrenceFingerprint(seen, res.Name, f)}
 		if res.Target != nil {
-			sr.Properties.Rule, sr.Properties.Kind = res.Target.ID, res.Target.Kind
+			setIf(props, "rule", res.Target.ID)
+			setIf(props, "kind", res.Target.Kind)
 			if res.Target.Path != "" {
-				sr.RelatedLocations = []sarifLocation{{ID: 1, PhysicalLocation: physical(res.Target.Path, res.Target.Line),
-					Message: &sarifText{Text: "declared by " + res.Target.Kind + " " + sanitize(res.Target.ID)}}}
+				rel := physical(res.Target.Path, res.Target.Line)
+				rel.ID = 1
+				rel.Message = sarifout.Msg("declared by " + res.Target.Kind + " " + sanitize(res.Target.ID))
+				sr.RelatedLocations = []*sarif.Location{rel}
 			}
 		}
+		sr.Properties = sarifout.Props(props)
 		switch {
 		case f.File != "":
-			sr.Locations = []sarifLocation{{PhysicalLocation: physical(f.File, f.Line)}}
+			sr.Locations = []*sarif.Location{physical(f.File, f.Line)}
 		case res.Target != nil && res.Target.Path != "":
-			sr.Locations = []sarifLocation{{PhysicalLocation: physical(res.Target.Path, res.Target.Line)}}
+			sr.Locations = []*sarif.Location{physical(res.Target.Path, res.Target.Line)}
 		case res.Source != "":
-			sr.Locations = []sarifLocation{{PhysicalLocation: physical(res.Source, 0)}}
+			sr.Locations = []*sarif.Location{physical(res.Source, 0)}
 		}
 		out = append(out, sr)
 	}
 	return out
 }
 
-func physical(p string, line int) sarifPhysical {
-	uri, base := sarifout.ArtifactURI(sanitize(p))
-	ph := sarifPhysical{ArtifactLocation: sarifArtifact{URI: uri, URIBaseID: base}}
-	if line > 0 {
-		ph.Region = &sarifRegion{StartLine: line}
-	}
-	return ph
+func physical(p string, line int) *sarif.Location {
+	return sarifout.Loc(sanitize(p), sarifout.Region(line, 0, 0, 0))
 }
 
 // occurrenceFingerprint is fingerprint with a counter for findings that hash the
@@ -257,7 +154,7 @@ func fingerprint(verifier string, f Finding) string {
 
 // hasErrorNote reports whether a notification is an error; a skipped verifier's
 // "note" does not make the invocation unsuccessful.
-func hasErrorNote(notes []sarifNotification) bool {
+func hasErrorNote(notes []*sarif.Notification) bool {
 	for _, n := range notes {
 		if n.Level == "error" {
 			return true

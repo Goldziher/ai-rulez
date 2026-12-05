@@ -64,21 +64,26 @@ func LoadBaseline(path string) (*Baseline, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read baseline %s: %w", path, err)
 	}
+	return ParseBaseline(data, path)
+}
+
+// ParseBaseline reads a baseline from its JSON; label names it in errors.
+func ParseBaseline(data []byte, label string) (*Baseline, error) {
 	var b Baseline
 	if err := json.Unmarshal(data, &b); err != nil {
-		return nil, fmt.Errorf("parse baseline %s: %w", path, err)
+		return nil, fmt.Errorf("parse baseline %s: %w", label, err)
 	}
 	if b.Version != baselineVersion {
-		return nil, fmt.Errorf("baseline %s: unsupported version %d (want %d)", path, b.Version, baselineVersion)
+		return nil, fmt.Errorf("baseline %s: unsupported version %d (want %d)", label, b.Version, baselineVersion)
 	}
 	for i := range b.Entries {
 		e := &b.Entries[i]
 		if e.Fingerprint == "" {
-			return nil, fmt.Errorf("baseline %s: entry %d has no fingerprint", path, i)
+			return nil, fmt.Errorf("baseline %s: entry %d has no fingerprint", label, i)
 		}
 		if e.Expires != "" {
 			if _, perr := time.Parse(dateLayout, e.Expires); perr != nil {
-				return nil, fmt.Errorf("baseline %s: entry %s: expires %q is not a YYYY-MM-DD date", path, e.Fingerprint, e.Expires)
+				return nil, fmt.Errorf("baseline %s: entry %s: expires %q is not a YYYY-MM-DD date", label, e.Fingerprint, e.Expires)
 			}
 		}
 	}

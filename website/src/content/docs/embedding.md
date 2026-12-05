@@ -158,6 +158,9 @@ runs the content and security checks with their stable `AR` codes, which needs a
 list tracked files, runs through `Options.Runner`; with the default `DenyAll()` the directory is walked instead. A
 canceled context stops validation between steps.
 
+For typed lint and security results, a security verdict, a baseline, a changed-files scope, optional external scanners
+and the SARIF document, see [Lint and security API](/ai-rulez/lint-api/).
+
 ## Locks
 
 `Project.Lock(ctx, LockOptions)` writes `.ai-rulez/ai-rulez.lock` as `ai-rulez lock` does, with the same gates: the
@@ -221,6 +224,7 @@ Failures a caller needs to tell apart are `*airulez.Error` values with a stable 
 | `apply` | `CodeApply` | A generate run failed while applying its plan |
 | `disk-required` | `CodeDiskRequired` | `Generate` with `Write`, strict `Validate`, `Lock` or `LockCheck` on a workspace that is not a directory; `errors.Is(err, airulez.ErrDiskRequired)` |
 | `refused` | `CodeRefused` | A run would overwrite a file ai-rulez cannot prove it wrote (a hand-written file or a symlink); nothing was written; `errors.Is(err, airulez.ErrRefused)` |
+| `lint-options` | `CodeLintOptions` | `Lint` or `CheckDocument` refused an option or a document ([Lint and security API](/ai-rulez/lint-api/#errors)) |
 | `lock` | `CodeLock` | `Lock` or `LockCheck` could not run |
 | `findings` | `CodeFindings` | The security scan refused content while locking; the cause is a `*FindingsError` |
 
@@ -234,8 +238,8 @@ if errors.As(err, &e) && e.Code == airulez.CodeDiskRequired {
 
 ## Not in the API
 
-The agent subcommand, file watching, the `init` prompts, the scanners, usage recording, the eval runners and the MCP
-server are available only from the command line.
+The agent subcommand, file watching, the `init` prompts, usage recording, the eval runners and the MCP server are
+available only from the command line. The external scanners run only through `Lint` with `External` set.
 
 ## Versioning
 
