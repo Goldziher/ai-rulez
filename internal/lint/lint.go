@@ -230,17 +230,20 @@ type runner struct {
 	forceSev Severity
 	// noInlineIgnore refuses `ai-rulez-lint-ignore` comments (served content).
 	noInlineIgnore bool
-	opts           Options
-	drift          []PluginDrift
-	agentPlugins   []AgentPluginFinding
-	ard            []ard.Finding
-	delivery       []DeliveryFinding
-	verifiers      []VerifierFinding
-	lockDrift      []LockDrift
-	approvals      []ApprovalFinding
-	sbom           []SBOMFinding
-	okfBundles     []okfBundle
-	llmsTxtFiles   []LLMsTxtFile
+	// inMemory marks a run over a Document: nothing beside its path is read, so
+	// a manifest counts as unlocked whatever the host holds there.
+	inMemory     bool
+	opts         Options
+	drift        []PluginDrift
+	agentPlugins []AgentPluginFinding
+	ard          []ard.Finding
+	delivery     []DeliveryFinding
+	verifiers    []VerifierFinding
+	lockDrift    []LockDrift
+	approvals    []ApprovalFinding
+	sbom         []SBOMFinding
+	okfBundles   []okfBundle
+	llmsTxtFiles []LLMsTxtFile
 	// deps records which file refers to which (both absolute): links, name
 	// references, skill resources and hook scripts. --since uses it to report
 	// files that refer to a changed file.

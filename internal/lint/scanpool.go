@@ -199,7 +199,7 @@ func (r *runner) scanScratch() *runner {
 		baseRel: r.baseRel, cwd: r.cwd, host: r.host,
 		sev: sev, ignore: r.ignore, ignorePaths: r.ignorePaths, ignoreRules: r.ignoreRules, allow: r.allow,
 		exampleGlobs: r.exampleGlobs, protected: r.protected, noInline: r.noInline,
-		noInlineIgnore: r.noInlineIgnore, sel: r.sel,
+		noInlineIgnore: r.noInlineIgnore, inMemory: r.inMemory, sel: r.sel,
 		skills: r.skills, commands: r.commands, agents: r.agents, rules: r.rules, contexts: r.contexts,
 		names: r.names, docs: map[string]doc{},
 	}

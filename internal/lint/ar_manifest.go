@@ -490,8 +490,12 @@ func manifestLines(t *scanText) []manifestLine {
 	return out
 }
 
-// lockedBeside reports whether the directory of a manifest holds one of the lock files.
-func lockedBeside(abs string, locks ...string) bool {
+// lockedBeside reports whether the directory of a manifest holds one of the lock
+// files. An in-memory document has nothing beside it.
+func (r *runner) lockedBeside(abs string, locks ...string) bool {
+	if r.inMemory {
+		return false
+	}
 	dir := filepath.Dir(abs)
 	for _, name := range locks {
 		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
@@ -664,7 +668,7 @@ func (r *runner) checkPyproject(t *scanText) {
 		return
 	}
 	idx := newLineIndex(t.rawLines())
-	rep := &depReporter{r: r, abs: t.abs, locked: lockedBeside(t.abs, pythonLocks()...)}
+	rep := &depReporter{r: r, abs: t.abs, locked: r.lockedBeside(t.abs, pythonLocks()...)}
 	for _, spec := range pyprojectSpecs(doc) {
 		if req, ok := parseRequirement(spec); ok {
 			rep.dep(idx.literal(spec), req, pyPIUniverse())
@@ -836,7 +840,7 @@ func (r *runner) checkPackageJSON(t *scanText) {
 		return
 	}
 	keys := jsonKeyLines(t.rawLines())
-	rep := &depReporter{r: r, abs: t.abs, locked: lockedBeside(t.abs, npmLocks()...)}
+	rep := &depReporter{r: r, abs: t.abs, locked: r.lockedBeside(t.abs, npmLocks()...)}
 	for _, section := range packageJSONSections() {
 		var deps map[string]json.RawMessage
 		if raw, ok := pkg[section]; !ok || json.Unmarshal(raw, &deps) != nil {

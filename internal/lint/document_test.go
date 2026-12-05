@@ -1,6 +1,8 @@
 package lint
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -190,6 +192,36 @@ func TestCheckDocumentHonorsTheConfiguredAnalyzers(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, tt.wantFound, slices.Contains(codesOf(fs), CodeSecretDetected))
+		})
+	}
+}
+
+// A document is checked on its own text: a lock file on the disk beside the
+// path it is placed at must not suppress AR054.
+func TestCheckDocumentIgnoresLockFilesOnDisk(t *testing.T) {
+	tests := []struct {
+		name string
+		doc  Document
+		lock string
+	}{
+		{name: "package.json", doc: Document{Kind: kindRule, Path: "package.json", Content: `{"dependencies":{"left-pad":"latest"}}`}, lock: "package-lock.json"},
+		{name: "pyproject.toml", doc: Document{Kind: kindRule, Path: "pyproject.toml", Content: "[project]\nname = \"x\"\ndependencies = [\"requests\"]\n"}, lock: "uv.lock"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			bare, locked := t.TempDir(), t.TempDir()
+			require.NoError(t, os.WriteFile(filepath.Join(locked, tt.lock), []byte("{}\n"), 0o600))
+
+			// Act
+			want, err := checkDocumentIn(bare, tt.doc, nil)
+			require.NoError(t, err)
+			got, err := checkDocumentIn(locked, tt.doc, nil)
+			require.NoError(t, err)
+
+			// Assert
+			assert.Contains(t, codesOf(want), CodeUnpinnedManifest)
+			assert.Equal(t, codesOf(want), codesOf(got))
 		})
 	}
 }

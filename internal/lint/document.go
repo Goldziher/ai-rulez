@@ -64,19 +64,26 @@ func documentKinds() []string {
 // lc supplies the [lint] settings (severities, budgets, allowed hosts, custom
 // patterns); nil uses the defaults.
 func CheckDocument(d Document, lc *config.LintConfig, opts ...Option) ([]Finding, error) {
+	return checkDocumentIn(documentRoot, d, lc, opts...)
+}
+
+// checkDocumentIn is CheckDocument with the document placed under root, which
+// must not change the findings.
+func checkDocumentIn(root string, d Document, lc *config.LintConfig, opts ...Option) ([]Finding, error) {
 	if err := validateDocument(&d); err != nil {
 		return nil, err
 	}
-	abs := filepath.Join(documentRoot, filepath.FromSlash(d.Path))
+	abs := filepath.Join(root, filepath.FromSlash(d.Path))
 	cfg := &config.Config{}
 	if lc != nil {
 		cfg.Lint = lc
 	}
-	r, err := newRunner(cfg, &Tree{}, Options{Cwd: documentRoot})
+	r, err := newRunner(cfg, &Tree{}, Options{Cwd: root})
 	if err != nil {
 		return nil, err
 	}
 	r.noInlineIgnore = true
+	r.inMemory = true
 	for _, opt := range opts {
 		opt(r)
 	}
@@ -94,7 +101,7 @@ func CheckDocument(d Document, lc *config.LintConfig, opts ...Option) ([]Finding
 		}
 		return a.Code < b.Code
 	})
-	assignIdentityReading(r.findings, nil, documentRoot, func(string) []string { return splitLines(d.Content) })
+	assignIdentityReading(r.findings, nil, root, func(string) []string { return splitLines(d.Content) })
 	for i := range r.findings {
 		r.findings[i].Root = ""
 		r.findings[i].meta().Item = &ItemRef{Kind: d.Kind, Name: it.nameOrID()}
