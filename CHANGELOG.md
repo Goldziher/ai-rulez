@@ -8,6 +8,7 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ### Added
 
+- **`ai-rulez graph` and `ai-rulez resolve` (#625).** Render the content graph as a terminal tree, JSON, Mermaid or Graphviz DOT, filtered by kind, scope, path or findings, and print every file that loads for a path in order with its reason and every exclusion with its reason. Output is sorted and identical across runs; names are escaped for each format. `Graph.Render`, `Graph.Filter` and `content.WriteContexts` are the library behind them. See [ai-rulez graph](https://goldziher.github.io/ai-rulez/graph-command/).
 - **Content scan and generic load model (#631, #622).** The new package `pkg/airulez/content` (Experimental) scans the
   rules, skills, instructions, agents, commands and checks a repository carries, in every preset layout and at any depth,
   from a directory, memory or a git snapshot without a checkout. Items keep their frontmatter parse status, hash, size and

@@ -1,0 +1,658 @@
+[
+  {
+    "path": "services/api/handlers/user.go",
+    "entries": [
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "services/api/AGENTS.override.md",
+        "name": "AGENTS.override.md",
+        "bytes": 15
+      },
+      {
+        "reason": "glob",
+        "kind": "rule",
+        "path": "services/api/.claude/rules/http.md",
+        "name": "http",
+        "glob": "handlers/**",
+        "bytes": 16
+      },
+      {
+        "reason": "always",
+        "kind": "rule",
+        "path": "services/api/.cursor/rules/db.mdc",
+        "name": "db",
+        "bytes": 18
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "services/api/.junie/guidelines.md",
+        "name": "guidelines.md",
+        "bytes": 19
+      },
+      {
+        "reason": "always",
+        "kind": "check",
+        "path": ".agents/checks/security.md",
+        "name": "security",
+        "description": "Security review",
+        "bytes": 19
+      },
+      {
+        "reason": "index",
+        "kind": "skill",
+        "path": ".agents/skills/lint/SKILL.md",
+        "name": "lint",
+        "description": "Lint the repo",
+        "bytes": 17
+      },
+      {
+        "reason": "index",
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "name": "planner",
+        "description": "Plans work",
+        "bytes": 17
+      },
+      {
+        "reason": "always",
+        "kind": "rule",
+        "path": ".claude/rules/always.md",
+        "name": "always",
+        "bytes": 12
+      },
+      {
+        "reason": "glob",
+        "kind": "rule",
+        "path": ".claude/rules/go-style.md",
+        "name": "go-style",
+        "description": "Go style",
+        "glob": "**/*.go",
+        "bytes": 11
+      },
+      {
+        "reason": "always",
+        "kind": "rule",
+        "path": ".cursor/rules/everywhere.mdc",
+        "name": "everywhere",
+        "description": "Applies everywhere",
+        "bytes": 8,
+        "notes": [
+          {
+            "code": "approximated",
+            "field": "globs",
+            "message": "the rule is always on, so its globs are dropped (ai-rulez would otherwise scope it to them)"
+          }
+        ]
+      },
+      {
+        "reason": "glob",
+        "kind": "rule",
+        "path": ".cursor/rules/go-style.mdc",
+        "name": "go-style",
+        "description": "Go style",
+        "glob": "**/*.go",
+        "bytes": 11
+      },
+      {
+        "reason": "index",
+        "kind": "rule",
+        "path": ".cursor/rules/model-picks.mdc",
+        "name": "model-picks",
+        "description": "Picked by the model",
+        "bytes": 30,
+        "notes": [
+          {
+            "code": "approximated",
+            "field": "description",
+            "message": "description-only auto-attach is approximated as activation: auto"
+          }
+        ]
+      },
+      {
+        "reason": "index",
+        "kind": "agent",
+        "path": ".github/agents/triage.agent.md",
+        "name": "triage",
+        "description": "Triage issues",
+        "bytes": 19
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": ".github/copilot-instructions.md",
+        "name": "copilot-instructions.md",
+        "bytes": 10
+      },
+      {
+        "reason": "glob",
+        "kind": "rule",
+        "path": ".github/instructions/go-style.instructions.md",
+        "name": "go-style",
+        "description": "Go style",
+        "glob": "**/*.go",
+        "bytes": 11
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "AGENTS.md",
+        "name": "AGENTS.md",
+        "bytes": 93
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "docs/style.md",
+        "of": "AGENTS.md",
+        "bytes": 40,
+        "import": {
+          "ref": "docs/style.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/style.md",
+          "status": "resolved",
+          "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+          "size": 40,
+          "imports": [
+            {
+              "ref": "../AGENTS.md",
+              "line": 3,
+              "from": "docs/style.md",
+              "path": "AGENTS.md",
+              "status": "cycle",
+              "detail": "the file is already on the import chain"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "CLAUDE.md",
+        "name": "CLAUDE.md",
+        "bytes": 11
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "AGENTS.md",
+        "of": "CLAUDE.md",
+        "bytes": 93,
+        "import": {
+          "ref": "AGENTS.md",
+          "line": 1,
+          "from": "CLAUDE.md",
+          "path": "AGENTS.md",
+          "status": "resolved",
+          "hash": "sha256:1b01de2b13a01ffd6648ee1d3ac390620b4f9593b3b4ac9b982e7889681b40b3",
+          "size": 93,
+          "imports": [
+            {
+              "ref": "docs/style.md",
+              "line": 3,
+              "from": "AGENTS.md",
+              "path": "docs/style.md",
+              "status": "resolved",
+              "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+              "size": 40,
+              "imports": [
+                {
+                  "ref": "../AGENTS.md",
+                  "line": 3,
+                  "from": "docs/style.md",
+                  "path": "AGENTS.md",
+                  "status": "cycle",
+                  "detail": "the file is already on the import chain"
+                }
+              ]
+            },
+            {
+              "ref": "./docs/missing.md",
+              "line": 3,
+              "from": "AGENTS.md",
+              "path": "docs/missing.md",
+              "status": "missing",
+              "detail": "the file does not exist"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "docs/style.md",
+        "of": "AGENTS.md",
+        "bytes": 40,
+        "import": {
+          "ref": "docs/style.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/style.md",
+          "status": "resolved",
+          "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+          "size": 40,
+          "imports": [
+            {
+              "ref": "../AGENTS.md",
+              "line": 3,
+              "from": "docs/style.md",
+              "path": "AGENTS.md",
+              "status": "cycle",
+              "detail": "the file is already on the import chain"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "GEMINI.md",
+        "name": "GEMINI.md",
+        "bytes": 15
+      }
+    ],
+    "exclusions": [
+      {
+        "reason": "overridden-by",
+        "path": "services/api/AGENTS.md",
+        "by": "services/api/AGENTS.override.md"
+      },
+      {
+        "reason": "manual",
+        "path": ".claude/commands/ship.md",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "manual",
+        "path": ".claude/skills/review/SKILL.md",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "manual",
+        "path": ".cursor/rules/bare.mdc",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "cyclic-import",
+        "path": "../AGENTS.md",
+        "by": "docs/style.md",
+        "detail": "the file is already on the import chain",
+        "import": {
+          "ref": "../AGENTS.md",
+          "line": 3,
+          "from": "docs/style.md",
+          "path": "AGENTS.md",
+          "status": "cycle",
+          "detail": "the file is already on the import chain"
+        }
+      },
+      {
+        "reason": "unresolved-import",
+        "path": "./docs/missing.md",
+        "by": "AGENTS.md",
+        "detail": "missing: the file does not exist",
+        "import": {
+          "ref": "./docs/missing.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/missing.md",
+          "status": "missing",
+          "detail": "the file does not exist"
+        }
+      },
+      {
+        "reason": "cyclic-import",
+        "path": "../AGENTS.md",
+        "by": "docs/style.md",
+        "detail": "the file is already on the import chain",
+        "import": {
+          "ref": "../AGENTS.md",
+          "line": 3,
+          "from": "docs/style.md",
+          "path": "AGENTS.md",
+          "status": "cycle",
+          "detail": "the file is already on the import chain"
+        }
+      },
+      {
+        "reason": "unresolved-import",
+        "path": "./docs/missing.md",
+        "by": "AGENTS.md",
+        "detail": "missing: the file does not exist",
+        "import": {
+          "ref": "./docs/missing.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/missing.md",
+          "status": "missing",
+          "detail": "the file does not exist"
+        }
+      }
+    ],
+    "bytes": 525
+  },
+  {
+    "path": "packages/web/app.tsx",
+    "entries": [
+      {
+        "reason": "index",
+        "kind": "skill",
+        "path": "packages/web/.agents/skills/ui/SKILL.md",
+        "name": "ui",
+        "description": "Build UI",
+        "bytes": 10
+      },
+      {
+        "reason": "always",
+        "kind": "check",
+        "path": "packages/web/.cursor/BUGBOT.md",
+        "name": "BUGBOT",
+        "bytes": 16
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "packages/web/.cursorrules",
+        "name": ".cursorrules",
+        "bytes": 21
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "packages/web/.github/copilot-instructions.md",
+        "name": "copilot-instructions.md",
+        "bytes": 14
+      },
+      {
+        "reason": "glob",
+        "kind": "rule",
+        "path": "packages/web/.kiro/steering/design.md",
+        "name": "design",
+        "glob": "*.tsx",
+        "bytes": 15
+      },
+      {
+        "reason": "always",
+        "kind": "check",
+        "path": ".agents/checks/security.md",
+        "name": "security",
+        "description": "Security review",
+        "bytes": 19
+      },
+      {
+        "reason": "index",
+        "kind": "agent",
+        "path": ".claude/agents/planner.md",
+        "name": "planner",
+        "description": "Plans work",
+        "bytes": 17
+      },
+      {
+        "reason": "always",
+        "kind": "rule",
+        "path": ".claude/rules/always.md",
+        "name": "always",
+        "bytes": 12
+      },
+      {
+        "reason": "always",
+        "kind": "rule",
+        "path": ".cursor/rules/everywhere.mdc",
+        "name": "everywhere",
+        "description": "Applies everywhere",
+        "bytes": 8,
+        "notes": [
+          {
+            "code": "approximated",
+            "field": "globs",
+            "message": "the rule is always on, so its globs are dropped (ai-rulez would otherwise scope it to them)"
+          }
+        ]
+      },
+      {
+        "reason": "index",
+        "kind": "rule",
+        "path": ".cursor/rules/model-picks.mdc",
+        "name": "model-picks",
+        "description": "Picked by the model",
+        "bytes": 30,
+        "notes": [
+          {
+            "code": "approximated",
+            "field": "description",
+            "message": "description-only auto-attach is approximated as activation: auto"
+          }
+        ]
+      },
+      {
+        "reason": "index",
+        "kind": "agent",
+        "path": ".github/agents/triage.agent.md",
+        "name": "triage",
+        "description": "Triage issues",
+        "bytes": 19
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": ".github/copilot-instructions.md",
+        "name": "copilot-instructions.md",
+        "bytes": 10
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "AGENTS.md",
+        "name": "AGENTS.md",
+        "bytes": 93
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "docs/style.md",
+        "of": "AGENTS.md",
+        "bytes": 40,
+        "import": {
+          "ref": "docs/style.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/style.md",
+          "status": "resolved",
+          "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+          "size": 40,
+          "imports": [
+            {
+              "ref": "../AGENTS.md",
+              "line": 3,
+              "from": "docs/style.md",
+              "path": "AGENTS.md",
+              "status": "cycle",
+              "detail": "the file is already on the import chain"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "CLAUDE.md",
+        "name": "CLAUDE.md",
+        "bytes": 11
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "AGENTS.md",
+        "of": "CLAUDE.md",
+        "bytes": 93,
+        "import": {
+          "ref": "AGENTS.md",
+          "line": 1,
+          "from": "CLAUDE.md",
+          "path": "AGENTS.md",
+          "status": "resolved",
+          "hash": "sha256:1b01de2b13a01ffd6648ee1d3ac390620b4f9593b3b4ac9b982e7889681b40b3",
+          "size": 93,
+          "imports": [
+            {
+              "ref": "docs/style.md",
+              "line": 3,
+              "from": "AGENTS.md",
+              "path": "docs/style.md",
+              "status": "resolved",
+              "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+              "size": 40,
+              "imports": [
+                {
+                  "ref": "../AGENTS.md",
+                  "line": 3,
+                  "from": "docs/style.md",
+                  "path": "AGENTS.md",
+                  "status": "cycle",
+                  "detail": "the file is already on the import chain"
+                }
+              ]
+            },
+            {
+              "ref": "./docs/missing.md",
+              "line": 3,
+              "from": "AGENTS.md",
+              "path": "docs/missing.md",
+              "status": "missing",
+              "detail": "the file does not exist"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "import-of",
+        "kind": "instruction",
+        "path": "docs/style.md",
+        "of": "AGENTS.md",
+        "bytes": 40,
+        "import": {
+          "ref": "docs/style.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/style.md",
+          "status": "resolved",
+          "hash": "sha256:8a50484720c37a5210c98c951d3894c42b1d62e7ae42173c3bca1b13d69d010d",
+          "size": 40,
+          "imports": [
+            {
+              "ref": "../AGENTS.md",
+              "line": 3,
+              "from": "docs/style.md",
+              "path": "AGENTS.md",
+              "status": "cycle",
+              "detail": "the file is already on the import chain"
+            }
+          ]
+        }
+      },
+      {
+        "reason": "ancestor",
+        "kind": "instruction",
+        "path": "GEMINI.md",
+        "name": "GEMINI.md",
+        "bytes": 15
+      }
+    ],
+    "exclusions": [
+      {
+        "reason": "out-of-scope",
+        "path": ".agents/skills/lint/SKILL.md",
+        "detail": "no glob of the scope matches the path"
+      },
+      {
+        "reason": "manual",
+        "path": ".claude/commands/ship.md",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "out-of-scope",
+        "path": ".claude/rules/go-style.md",
+        "detail": "no glob of the scope matches the path"
+      },
+      {
+        "reason": "manual",
+        "path": ".claude/skills/review/SKILL.md",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "manual",
+        "path": ".cursor/rules/bare.mdc",
+        "detail": "activation is manual"
+      },
+      {
+        "reason": "out-of-scope",
+        "path": ".cursor/rules/go-style.mdc",
+        "detail": "no glob of the scope matches the path"
+      },
+      {
+        "reason": "out-of-scope",
+        "path": ".github/instructions/go-style.instructions.md",
+        "detail": "no glob of the scope matches the path"
+      },
+      {
+        "reason": "cyclic-import",
+        "path": "../AGENTS.md",
+        "by": "docs/style.md",
+        "detail": "the file is already on the import chain",
+        "import": {
+          "ref": "../AGENTS.md",
+          "line": 3,
+          "from": "docs/style.md",
+          "path": "AGENTS.md",
+          "status": "cycle",
+          "detail": "the file is already on the import chain"
+        }
+      },
+      {
+        "reason": "unresolved-import",
+        "path": "./docs/missing.md",
+        "by": "AGENTS.md",
+        "detail": "missing: the file does not exist",
+        "import": {
+          "ref": "./docs/missing.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/missing.md",
+          "status": "missing",
+          "detail": "the file does not exist"
+        }
+      },
+      {
+        "reason": "cyclic-import",
+        "path": "../AGENTS.md",
+        "by": "docs/style.md",
+        "detail": "the file is already on the import chain",
+        "import": {
+          "ref": "../AGENTS.md",
+          "line": 3,
+          "from": "docs/style.md",
+          "path": "AGENTS.md",
+          "status": "cycle",
+          "detail": "the file is already on the import chain"
+        }
+      },
+      {
+        "reason": "unresolved-import",
+        "path": "./docs/missing.md",
+        "by": "AGENTS.md",
+        "detail": "missing: the file does not exist",
+        "import": {
+          "ref": "./docs/missing.md",
+          "line": 3,
+          "from": "AGENTS.md",
+          "path": "docs/missing.md",
+          "status": "missing",
+          "detail": "the file does not exist"
+        }
+      }
+    ],
+    "bytes": 483
+  }
+]

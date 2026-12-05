@@ -1,0 +1,65 @@
+path services/api/handlers/user.go
+loads (21 entries, 525 bytes)
+   1. services/api/AGENTS.override.md  instruction  ancestor  15 bytes
+   2. services/api/.claude/rules/http.md  rule  glob handlers/**  name=http  16 bytes
+   3. services/api/.cursor/rules/db.mdc  rule  always  name=db  18 bytes
+   4. services/api/.junie/guidelines.md  instruction  ancestor  19 bytes
+   5. .agents/checks/security.md  check  always  name=security  19 bytes
+   6. .agents/skills/lint/SKILL.md  skill  index  name=lint  17 bytes
+   7. .claude/agents/planner.md  agent  index  name=planner  17 bytes
+   8. .claude/rules/always.md  rule  always  name=always  12 bytes
+   9. .claude/rules/go-style.md  rule  glob **/*.go  name=go-style  11 bytes
+  10. .cursor/rules/everywhere.mdc  rule  always  name=everywhere  8 bytes
+  11. .cursor/rules/go-style.mdc  rule  glob **/*.go  name=go-style  11 bytes
+  12. .cursor/rules/model-picks.mdc  rule  index  name=model-picks  30 bytes
+  13. .github/agents/triage.agent.md  agent  index  name=triage  19 bytes
+  14. .github/copilot-instructions.md  instruction  ancestor  10 bytes
+  15. .github/instructions/go-style.instructions.md  rule  glob **/*.go  name=go-style  11 bytes
+  16. AGENTS.md  instruction  ancestor  93 bytes
+  17. docs/style.md  instruction  import-of AGENTS.md  40 bytes
+  18. CLAUDE.md  instruction  ancestor  11 bytes
+  19. AGENTS.md  instruction  import-of CLAUDE.md  93 bytes
+  20. docs/style.md  instruction  import-of AGENTS.md  40 bytes
+  21. GEMINI.md  instruction  ancestor  15 bytes
+excluded (8)
+  - ../AGENTS.md  cyclic-import docs/style.md  (the file is already on the import chain)
+  - ../AGENTS.md  cyclic-import docs/style.md  (the file is already on the import chain)
+  - .claude/commands/ship.md  manual  (activation is manual)
+  - .claude/skills/review/SKILL.md  manual  (activation is manual)
+  - .cursor/rules/bare.mdc  manual  (activation is manual)
+  - services/api/AGENTS.md  overridden-by services/api/AGENTS.override.md
+  - ./docs/missing.md  unresolved-import AGENTS.md  (missing: the file does not exist)
+  - ./docs/missing.md  unresolved-import AGENTS.md  (missing: the file does not exist)
+
+path packages/web/app.tsx
+loads (18 entries, 483 bytes)
+   1. packages/web/.agents/skills/ui/SKILL.md  skill  index  name=ui  10 bytes
+   2. packages/web/.cursor/BUGBOT.md  check  always  name=BUGBOT  16 bytes
+   3. packages/web/.cursorrules  instruction  ancestor  21 bytes
+   4. packages/web/.github/copilot-instructions.md  instruction  ancestor  14 bytes
+   5. packages/web/.kiro/steering/design.md  rule  glob *.tsx  name=design  15 bytes
+   6. .agents/checks/security.md  check  always  name=security  19 bytes
+   7. .claude/agents/planner.md  agent  index  name=planner  17 bytes
+   8. .claude/rules/always.md  rule  always  name=always  12 bytes
+   9. .cursor/rules/everywhere.mdc  rule  always  name=everywhere  8 bytes
+  10. .cursor/rules/model-picks.mdc  rule  index  name=model-picks  30 bytes
+  11. .github/agents/triage.agent.md  agent  index  name=triage  19 bytes
+  12. .github/copilot-instructions.md  instruction  ancestor  10 bytes
+  13. AGENTS.md  instruction  ancestor  93 bytes
+  14. docs/style.md  instruction  import-of AGENTS.md  40 bytes
+  15. CLAUDE.md  instruction  ancestor  11 bytes
+  16. AGENTS.md  instruction  import-of CLAUDE.md  93 bytes
+  17. docs/style.md  instruction  import-of AGENTS.md  40 bytes
+  18. GEMINI.md  instruction  ancestor  15 bytes
+excluded (11)
+  - ../AGENTS.md  cyclic-import docs/style.md  (the file is already on the import chain)
+  - ../AGENTS.md  cyclic-import docs/style.md  (the file is already on the import chain)
+  - .claude/commands/ship.md  manual  (activation is manual)
+  - .claude/skills/review/SKILL.md  manual  (activation is manual)
+  - .cursor/rules/bare.mdc  manual  (activation is manual)
+  - .agents/skills/lint/SKILL.md  out-of-scope  (no glob of the scope matches the path)
+  - .claude/rules/go-style.md  out-of-scope  (no glob of the scope matches the path)
+  - .cursor/rules/go-style.mdc  out-of-scope  (no glob of the scope matches the path)
+  - .github/instructions/go-style.instructions.md  out-of-scope  (no glob of the scope matches the path)
+  - ./docs/missing.md  unresolved-import AGENTS.md  (missing: the file does not exist)
+  - ./docs/missing.md  unresolved-import AGENTS.md  (missing: the file does not exist)

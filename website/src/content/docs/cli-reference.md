@@ -1295,6 +1295,36 @@ ai-rulez generate --locked
 | `--watch` | bool |  | Generate, then watch the configuration directory and local include sources and regenerate on every change (Ctrl-C to stop) |
 | `--yes` / `-y` | bool |  | With --user: write without the confirmation prompt; always: do not warn about new hook and MCP commands |
 
+## `ai-rulez graph`
+
+Show the scopes, items and relationships of the repository's agent content
+
+```text
+ai-rulez graph [flags]
+```
+
+Examples:
+
+```bash
+ai-rulez graph
+ai-rulez graph --format mermaid
+ai-rulez graph --format dot --kind rule,skill
+ai-rulez graph --only-diagnostics --fail-on warning
+ai-rulez graph --path services/api/main.go --files-from git
+```
+
+| Flag | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `--color` | bool |  | Color the tree; NO_COLOR turns it off |
+| `--fail-on` | string | `none` | Lowest finding severity that exits 2: error, warning, info or none |
+| `--files-from` | string |  | Where the repository's file list comes from, to match globs to files: git or stdin |
+| `--format` | string | `tree` | Output format: json, tree, mermaid, dot |
+| `--kind` | string list |  | Only items of these kinds: instruction, rule, skill, agent, command, check (repeatable or comma separated) |
+| `--only-diagnostics` | bool |  | Only the nodes a finding is about, with the scopes above them |
+| `--path` | string |  | Only what loads for this file (root-relative) |
+| `--root` | string |  | Repository root to scan (default: the working directory) |
+| `--scope` | string |  | Only this directory and everything below it (root-relative) |
+
 ## `ai-rulez guard`
 
 Block agent edits to generated files (PreToolUse hook)
@@ -2794,6 +2824,29 @@ ai-rulez remove skill db-migrations --domain backend --yes
 | `--format` | string | `text` | Output format: text, json |
 | `--local` | bool |  | Remove from the machine-local tree (.ai-rulez/local/) |
 | `--yes` / `-y` | bool |  | Skip confirmation prompts |
+
+## `ai-rulez resolve`
+
+Show every file that loads for a path, in order, and every one that does not
+
+```text
+ai-rulez resolve <path>... [flags]
+```
+
+Examples:
+
+```bash
+ai-rulez resolve services/api/handlers/user.go
+ai-rulez resolve main.go packages/web/app.tsx --format json
+ai-rulez resolve services/api/main.go --agent claude
+```
+
+| Flag | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `--agent` | string |  | Resolve for this agent: items that exclude it are listed as excluded |
+| `--color` | bool |  | Color the tree; NO_COLOR turns it off |
+| `--format` | string | `tree` | Output format: tree, json |
+| `--root` | string |  | Repository root to scan (default: the working directory) |
 
 ## `ai-rulez review`
 
