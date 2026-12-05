@@ -409,7 +409,8 @@ func (r *resolution) exclude(x Exclusion) { r.ctx.Exclusions = append(r.ctx.Excl
 // rest as excluded.
 func (r *resolution) applyLimits() {
 	keep, bytes := 0, 0
-	for _, e := range r.ctx.Entries {
+	for i := range r.ctx.Entries {
+		e := &r.ctx.Entries[i]
 		if (r.opts.MaxEntries > 0 && keep >= r.opts.MaxEntries) || (r.opts.MaxBytes > 0 && bytes+e.Bytes > r.opts.MaxBytes) {
 			break
 		}
@@ -421,7 +422,8 @@ func (r *resolution) applyLimits() {
 		return
 	}
 	r.ctx.Truncated = true
-	for _, e := range r.ctx.Entries[keep:] {
+	for i := keep; i < len(r.ctx.Entries); i++ {
+		e := &r.ctx.Entries[i]
 		r.exclude(Exclusion{Reason: ExcludedLimit, Path: e.Path, By: e.Of, Item: e.Item, Import: e.Import,
 			Detail: "cut by MaxEntries or MaxBytes after " + string(e.Reason)})
 	}
