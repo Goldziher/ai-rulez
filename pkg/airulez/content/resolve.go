@@ -123,7 +123,9 @@ type Exclusion struct {
 //
 // Experimental.
 type Context struct {
-	Path string `json:"path"`
+	// SchemaVersion is SchemaVersion: the major version of schema/content-resolve.schema.json.
+	SchemaVersion int    `json:"schema_version"`
+	Path          string `json:"path"`
 	// Agent is the agent the Context was resolved for, if any.
 	Agent string `json:"agent,omitempty"`
 	// Entries are what applies, in load order: by the precedence of Compare, each
@@ -289,7 +291,7 @@ type resolution struct {
 }
 
 func (ix *scopeIndex) resolve(rel string, opts ResolveOptions) *Context {
-	r := &resolution{ix: ix, rel: rel, opts: opts, ctx: &Context{Path: rel, Agent: opts.Agent}}
+	r := &resolution{ix: ix, rel: rel, opts: opts, ctx: &Context{SchemaVersion: SchemaVersion, Path: rel, Agent: opts.Agent}}
 	r.ctx.Entries = []Entry{}
 	cands := ix.candidates(rel)
 	overrides := overrideSet(ix.res.Items, cands)

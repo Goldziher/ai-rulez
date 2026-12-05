@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Goldziher/ai-rulez/main/schema/content-scan.schema.json",
+  "title": "ai-rulez content scan result",
+  "description": "The Result of content.Scan (pkg/airulez/content): every typed unit of agent configuration found in a repository.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "items",
+    "scopes",
+    "truncated",
+    "stats"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "The major version of this schema; see the compatibility policy on the schema page."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "dir",
+          "formats",
+          "counts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "type": "string"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/kind"
+            },
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "limit",
+          "max",
+          "skipped"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "string",
+            "enum": [
+              "max_items",
+              "max_file_bytes",
+              "max_depth",
+              "max_entries"
+            ]
+          },
+          "max": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/problem"
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": [
+        "entries",
+        "files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": "integer"
+        },
+        "files": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "instruction",
+        "rule",
+        "skill",
+        "agent",
+        "command",
+        "check"
+      ]
+    },
+    "scopeKind": {
+      "type": "string",
+      "enum": [
+        "root",
+        "subtree",
+        "globs"
+      ]
+    },
+    "activation": {
+      "type": "string",
+      "enum": [
+        "always",
+        "glob",
+        "selected",
+        "manual"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "kind",
+        "dir"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/scopeKind"
+        },
+        "dir": {
+          "type": "string"
+        },
+        "globs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "importStatus": {
+      "type": "string",
+      "enum": [
+        "resolved",
+        "missing",
+        "unreadable",
+        "outside_root",
+        "cycle",
+        "too_deep",
+        "limit"
+      ]
+    },
+    "import": {
+      "type": "object",
+      "required": [
+        "ref",
+        "line",
+        "from",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/importStatus"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/import"
+          }
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "required": [
+        "code",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "unreadable",
+            "truncated",
+            "unresolved_import",
+            "symlink_outside_root",
+            "frontmatter"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "load": {
+      "type": "object",
+      "required": [
+        "name",
+        "scope",
+        "activation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/import"
+          }
+        },
+        "unmapped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      }
+    },
+    "frontmatter": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "absent",
+            "ok",
+            "lenient",
+            "partial",
+            "invalid",
+            "unclosed"
+          ]
+        },
+        "error": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "object"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "kind",
+        "path",
+        "dir",
+        "format",
+        "frontmatter",
+        "body",
+        "size",
+        "load"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "path": {
+          "type": "string"
+        },
+        "dir": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "override": {
+          "type": "boolean"
+        },
+        "frontmatter": {
+          "$ref": "#/$defs/frontmatter"
+        },
+        "body": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        },
+        "load": {
+          "$ref": "#/$defs/load"
+        }
+      }
+    }
+  }
+}

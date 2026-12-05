@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Goldziher/ai-rulez/main/schema/content-resolve.schema.json",
+  "title": "ai-rulez content resolve context",
+  "description": "The Context of content.Resolve (pkg/airulez/content): what applies to one repository-relative path, in load order, and what was considered and left out.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "path",
+    "entries",
+    "bytes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "The major version of this schema; see the compatibility policy on the schema page."
+    },
+    "path": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exclusion"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "bytes": {
+      "type": "integer"
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "instruction",
+        "rule",
+        "skill",
+        "agent",
+        "command",
+        "check"
+      ]
+    },
+    "scopeKind": {
+      "type": "string",
+      "enum": [
+        "root",
+        "subtree",
+        "globs"
+      ]
+    },
+    "activation": {
+      "type": "string",
+      "enum": [
+        "always",
+        "glob",
+        "selected",
+        "manual"
+      ]
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "importStatus": {
+      "type": "string",
+      "enum": [
+        "resolved",
+        "missing",
+        "unreadable",
+        "outside_root",
+        "cycle",
+        "too_deep",
+        "limit"
+      ]
+    },
+    "import": {
+      "type": "object",
+      "required": [
+        "ref",
+        "line",
+        "from",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/importStatus"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/import"
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "reason",
+        "kind",
+        "path",
+        "bytes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ancestor",
+            "glob",
+            "always",
+            "index",
+            "import-of",
+            "referenced-by"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "glob": {
+          "type": "string"
+        },
+        "of": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "import": {
+          "$ref": "#/$defs/import"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "required": [
+        "reason",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "overridden-by",
+            "excluded-for",
+            "manual",
+            "out-of-scope",
+            "unresolved-import",
+            "cyclic-import",
+            "unresolved-reference",
+            "limit-reached"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "import": {
+          "$ref": "#/$defs/import"
+        }
+      }
+    }
+  }
+}

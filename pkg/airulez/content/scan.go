@@ -57,6 +57,13 @@ type Options struct {
 	Logger airulez.Logger
 }
 
+// SchemaVersion is the major version of the JSON forms of Result
+// (schema/content-scan.schema.json) and Context (schema/content-resolve.schema.json).
+// An additive change keeps it; removing or retyping a field raises it.
+//
+// Experimental.
+const SchemaVersion = 1
+
 // Limit names a bound a scan can hit.
 //
 // Experimental.
@@ -194,6 +201,8 @@ type Stats struct {
 //
 // Experimental.
 type Result struct {
+	// SchemaVersion is SchemaVersion: the major version of schema/content-scan.schema.json.
+	SchemaVersion int `json:"schema_version"`
 	// Items are ordered by scope depth, scope, kind and path.
 	Items  []Item         `json:"items"`
 	Scopes []ScopeSummary `json:"scopes"`
@@ -243,7 +252,7 @@ type scanner struct {
 }
 
 func (s *scanner) run() (*Result, error) {
-	s.res = Result{Items: []Item{}, Scopes: []ScopeSummary{}}
+	s.res = Result{SchemaVersion: SchemaVersion, Items: []Item{}, Scopes: []ScopeSummary{}}
 	if err := s.walk(); err != nil {
 		return nil, err
 	}

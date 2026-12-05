@@ -174,6 +174,17 @@ before a command has a report prints the error document instead; see [JSON contr
 | `schema/worktree-provision.schema.json` | 1 | `worktree create` and `worktree setup` with `--format json`: what was carried into the linked worktree |
 | `schema/error-document.schema.json` | 1 | What a `--format json` command prints when it fails before it has a report |
 
+### Content, graph and lint API
+
+| File | Version | Describes |
+| ---- | ------- | --------- |
+| `schema/content-scan.schema.json` | 1 | The `Result` of `content.Scan`; see [Content model](/ai-rulez/content-model/) |
+| `schema/content-resolve.schema.json` | 1 | The `Context` of `content.Resolve`; see [Content resolve](/ai-rulez/content-resolve/) |
+| `schema/graph.schema.json` | 1 | The `Graph` of `graph.Build`; see [Content graph](/ai-rulez/graph/) |
+
+The lint report of the [lint API](/ai-rulez/lint-api/) (`LintReport.JSON()`) is the `validate --format json` document
+and uses `schema/validate-report.schema.json`.
+
 ### Lock, approvals and signing
 
 | File | Version | Describes |
@@ -266,3 +277,29 @@ Hint: Run `ai-rulez migrate v5` to rewrite this configuration for v5 (add --dry-
 ```
 
 See [Strict validation](/ai-rulez/strict-validation/) for the content checks and their codes.
+
+## Print a schema
+
+Every schema is embedded in the binary. `ai-rulez schema` lists the names and `ai-rulez schema <name>` prints one:
+`convert-report`, `lint-report`, `content-scan`, `content-resolve`, `graph`, and the stem of every file above
+(`validate-report`, `doctor-report`, and so on).
+
+```bash
+ai-rulez schema content-scan > content-scan.schema.json
+```
+
+## Compatibility policy
+
+Each machine-readable output carries a top-level `schema_version`, the major version of its schema. The schema file
+and the Go types of the public package (`pkg/airulez`, `pkg/airulez/content`, `pkg/airulez/graph`) change together;
+tests validate real outputs against the schema and compare the fields of the Go types with it, so an output cannot
+change without its schema.
+
+- Additive changes keep the major version: a new optional field, a new value of an enumerated field, a new output.
+  Read the fields you know and ignore the rest; treat an unknown value of an enumerated field as unknown, not as an
+  error.
+- Removing a field, renaming it, retyping it or changing what it means bumps the major version. The previous major
+  is not kept in the same binary.
+- A consumer may reject a document whose `schema_version` it does not know, and should do so rather than guess.
+- Schemas set `additionalProperties: false` where the output is closed. Validate with the schema shipped with the
+  binary that produced the document, not with a newer or older copy.

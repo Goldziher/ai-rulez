@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Goldziher/ai-rulez/main/schema/graph.schema.json",
+  "title": "ai-rulez content graph",
+  "description": "The Graph of graph.Build (pkg/airulez/graph): the scopes, items, files and tools of a scan, the edges between them and the diagnostics found.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "nodes",
+    "edges",
+    "diagnostics",
+    "truncated",
+    "scan_truncated",
+    "files_given"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "The major version of this schema; see the compatibility policy on the schema page."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "limit",
+          "max",
+          "skipped"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "string",
+            "enum": [
+              "max_nodes",
+              "max_edges",
+              "max_diagnostics"
+            ]
+          },
+          "max": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "scan_truncated": {
+      "type": "boolean"
+    },
+    "files_given": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "instruction",
+        "rule",
+        "skill",
+        "agent",
+        "command",
+        "check"
+      ]
+    },
+    "scopeKind": {
+      "type": "string",
+      "enum": [
+        "root",
+        "subtree",
+        "globs"
+      ]
+    },
+    "activation": {
+      "type": "string",
+      "enum": [
+        "always",
+        "glob",
+        "selected",
+        "manual"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "scope",
+            "item",
+            "file",
+            "tool"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "format": {
+          "type": "string"
+        },
+        "activation": {
+          "$ref": "#/$defs/activation"
+        },
+        "scope_kind": {
+          "$ref": "#/$defs/scopeKind"
+        },
+        "globs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "parent-scope",
+            "contains",
+            "imports",
+            "uses-skill",
+            "applies-to",
+            "overrides",
+            "excluded-for"
+          ]
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer"
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "unresolved_import",
+            "import_cycle",
+            "ambiguous_skill",
+            "missing_skill",
+            "shadowed_item",
+            "same_name_items",
+            "conflicting_frontmatter",
+            "glob_matches_no_file",
+            "unreachable_item",
+            "scan_problem",
+            "scan_truncated"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "string"
+        },
+        "chain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ### Added
 
+- **Versioned JSON Schemas for every machine-readable output (#628).** `schema/content-scan.schema.json`, `content-resolve.schema.json` and `graph.schema.json` join the convert and lint report schemas; `ai-rulez schema <name>` prints any embedded schema, `content.Result` and `content.Context` carry `schema_version`, and tests fail when an output and its schema drift. The compatibility policy is on the schema page.
 - **Content scan and generic load model (#631, #622).** The new package `pkg/airulez/content` (Experimental) scans the
   rules, skills, instructions, agents, commands and checks a repository carries, in every preset layout and at any depth,
   from a directory, memory or a git snapshot without a checkout. Items keep their frontmatter parse status, hash, size and
