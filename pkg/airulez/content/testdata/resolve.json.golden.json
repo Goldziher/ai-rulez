@@ -1,5 +1,6 @@
 [
   {
+    "schema_version": 1,
     "path": "services/api/handlers/user.go",
     "entries": [
       {
@@ -334,6 +335,7 @@
     "bytes": 525
   },
   {
+    "schema_version": 1,
     "path": "packages/web/app.tsx",
     "entries": [
       {
