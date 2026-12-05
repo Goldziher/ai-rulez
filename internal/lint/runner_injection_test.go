@@ -100,3 +100,33 @@ func TestWithCwdSetsTheDisplayBase(t *testing.T) {
 	assert.Equal(t, "/work", r.cwd)
 	assert.True(t, r.clock().Equal(time.Unix(0, 0)))
 }
+
+// A host Runner sees no MaxTimeout, so the scanner's timeout reaches it already
+// resolved under the policy's ceiling.
+func TestExecSpecResolvesTheTimeoutForTheHostRunner(t *testing.T) {
+	tests := []struct {
+		name                string
+		timeout, maxTimeout time.Duration
+		want                time.Duration
+	}{
+		{name: "an unset timeout takes a ceiling below the default", maxTimeout: time.Second, want: time.Second},
+		{name: "an unset timeout without a ceiling takes the default", want: proc.DefaultTimeout},
+		{name: "a timeout above the ceiling is lowered to it", timeout: time.Minute, maxTimeout: time.Second, want: time.Second},
+		{name: "a timeout under the ceiling is kept", timeout: 2 * time.Second, maxTimeout: time.Minute, want: 2 * time.Second},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			fake := &proc.Fake{}
+			r := &runner{host: ambient.Host{Runner: fake}}
+
+			// Act
+			r.execSpec(proc.Spec{Argv: []string{"scan"}, Timeout: tt.timeout, MaxTimeout: tt.maxTimeout})
+
+			// Assert
+			calls := fake.Calls()
+			require.Len(t, calls, 1)
+			assert.Equal(t, tt.want, calls[0].Timeout)
+		})
+	}
+}

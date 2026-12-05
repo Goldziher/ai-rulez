@@ -214,8 +214,11 @@ func (r *runner) runStaged(sc resolvedScanner, root string) (all []scannerFindin
 
 // execSpec starts a scanner through the host's Runner, so an embedding service
 // can deny, record or sandbox it; without one the command is started directly.
+// The host Runner gets the timeout already resolved under the policy's ceiling,
+// since a public Runner never sees MaxTimeout.
 func (r *runner) execSpec(spec cmdrun.Spec) cmdrun.Result {
 	if r.host.Runner != nil {
+		spec.Timeout = cmdrun.EffectiveTimeoutUpTo(spec.Timeout, spec.MaxTimeout)
 		return r.host.Runner.Run(r.scanCtx(), spec)
 	}
 	return cmdrun.Run(r.scanCtx(), spec)
