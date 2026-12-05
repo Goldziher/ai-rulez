@@ -35,7 +35,23 @@ type Counts struct {
 type FileAction struct {
 	Path   string `json:"path"`
 	Action string `json:"action"`
+	// Origin is the input file the planned file was built from; config.toml,
+	// which is built from the whole project, has OriginProject.
+	Origin string `json:"origin"`
+	// Kind is the content kind of the planned file (rule, context, skill, agent,
+	// command, check); empty for config.toml and bundle files.
+	Kind string `json:"kind,omitempty"`
+	// Globs are the file globs the planned item is scoped to.
+	Globs []string `json:"globs,omitempty"`
+	// Content is the full planned content of the file. It is set in a dry run
+	// (nothing written) for a text file, so a conversion can be inspected without a
+	// write; nil, and so absent, otherwise. A pointer, so an empty file is present
+	// as "".
+	Content *string `json:"content,omitempty"`
 }
+
+// OriginProject is the origin of a planned file built from the project as a whole.
+const OriginProject = "(project)"
 
 // SecurityResult is the outcome of the pre-write security scan.
 type SecurityResult struct {

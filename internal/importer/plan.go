@@ -3,6 +3,7 @@ package importer
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"path"
@@ -10,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
+	"github.com/samber/oops"
 )
 
 // Kind is the ai-rulez content kind an input construct maps to.
@@ -58,6 +60,21 @@ type Finding struct {
 	Target string `json:"target,omitempty"`
 	Reason string `json:"reason,omitempty"`
 	Code   string `json:"code,omitempty"`
+}
+
+// MarshalJSON writes the finding with its origin: the input file it is about,
+// which is Source, spelled out so a consumer reads one field on every item of the
+// report.
+func (f Finding) MarshalJSON() ([]byte, error) {
+	type plain Finding
+	data, err := json.Marshal(struct {
+		plain
+		Origin string `json:"origin"`
+	}{plain(f), f.Source})
+	if err != nil {
+		return nil, oops.Wrapf(err, "encode finding of %s", f.Source)
+	}
+	return data, nil
 }
 
 func newFinding(status Status, source, field, target, reason string) Finding {

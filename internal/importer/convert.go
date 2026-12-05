@@ -297,7 +297,7 @@ func (c *conversion) prepare(ctx context.Context, opts ConvertOptions) (*prepare
 		return nil, report, err
 	}
 	cfgAction = appendDisabled(files, block, cfgAction)
-	classify(report, files, c.intoAbs, opts.Force, cfgAction)
+	classify(report, files, c.intoAbs, opts.Force, cfgAction, describeFiles(plan, opts.Domain, files, !opts.Write))
 	report.count()
 
 	sc := scanContext{srcDir: c.abs, origins: origins(plan, opts.Domain), allow: opts.AllowFindings, fetched: plan.fetchedText}
@@ -628,7 +628,7 @@ func v3ConfigPresent(intoAbs string, plan *Plan, report *Report, files map[strin
 		delete(files, configTOML)
 		report.Findings = append(report.Findings, newFinding(StatusNeedsAction, name, "", "",
 			fmt.Sprintf("%s is a V3 config that ai-rulez no longer reads and was not changed; migrate it with ai-rulez 4.x (npx ai-rulez@4 migrate v4), or add by hand: %s", name, configSummary(plan))))
-		report.Files = append(report.Files, FileAction{Path: name, Action: ActionManual})
+		report.Files = append(report.Files, FileAction{Path: name, Action: ActionManual, Origin: name})
 		sortFindings(&Plan{Findings: report.Findings})
 		return true
 	}
@@ -732,7 +732,7 @@ func mergeInstalledSkills(merged, add *config.Config) (added int, notes []mergeN
 
 // classify compares the planned files with the disk and fills report.Files.
 // cfgAction is the already decided action of config.toml ("" when it is not written).
-func classify(report *Report, files map[string][]byte, intoAbs string, force bool, cfgAction string) {
+func classify(report *Report, files map[string][]byte, intoAbs string, force bool, cfgAction string, details map[string]fileDetails) {
 	paths := make([]string, 0, len(files))
 	for p := range files {
 		paths = append(paths, p)
@@ -742,7 +742,7 @@ func classify(report *Report, files map[string][]byte, intoAbs string, force boo
 		rel := diskRel(intoAbs, planned)
 		if planned == configTOML {
 			if cfgAction != "" {
-				report.Files = append(report.Files, FileAction{Path: rel, Action: cfgAction})
+				report.Files = append(report.Files, details[planned].action(rel, cfgAction))
 			}
 			continue
 		}
@@ -757,7 +757,7 @@ func classify(report *Report, files map[string][]byte, intoAbs string, force boo
 		default:
 			action = ActionConflict
 		}
-		report.Files = append(report.Files, FileAction{Path: rel, Action: action})
+		report.Files = append(report.Files, details[planned].action(rel, action))
 	}
 	sort.SliceStable(report.Files, func(i, j int) bool { return report.Files[i].Path < report.Files[j].Path })
 }
