@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Goldziher/ai-rulez/main/schema/serve.v1.schema.json",
+  "title": "ai-rulez serve protocol",
+  "description": "One line of the newline-delimited JSON-RPC 2.0 protocol of `ai-rulez serve`: a request a client writes, or a response the service writes. A client writes one request per line and matches responses by id; responses may arrive in any order.",
+  "oneOf": [{ "$ref": "#/definitions/request" }, { "$ref": "#/definitions/response" }],
+  "definitions": {
+    "id": {
+      "type": ["string", "integer"],
+      "description": "Chosen by the client; unique among its requests in flight on a connection. A request without an id is a notification and gets no response."
+    },
+    "request": {
+      "type": "object",
+      "required": ["jsonrpc", "method"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/definitions/id" },
+        "method": {
+          "enum": ["scan", "resolve", "resolve_batch", "graph", "lint", "sarif", "health", "version", "cancel"]
+        },
+        "params": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "method": { "const": "scan" } } },
+          "then": { "properties": { "params": { "$ref": "#/definitions/scanParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "graph" } } },
+          "then": { "properties": { "params": { "$ref": "#/definitions/scanParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "resolve" } } },
+          "then": { "properties": { "params": { "$ref": "#/definitions/resolveParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "resolve_batch" } } },
+          "then": { "properties": { "params": { "$ref": "#/definitions/resolveBatchParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "enum": ["lint", "sarif"] } } },
+          "then": { "properties": { "params": { "$ref": "#/definitions/lintParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "cancel" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/definitions/cancelParams" } } }
+        }
+      ]
+    },
+    "workspace": {
+      "type": "object",
+      "description": "The content a request works on: exactly one of dir, git and files.",
+      "additionalProperties": false,
+      "properties": {
+        "dir": { "type": "string", "description": "Absolute path of a directory below one of the service's roots." },
+        "git": {
+          "type": "object",
+          "required": ["repo", "rev"],
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "description": "Absolute path of a repository below one of the service's roots."
+            },
+            "rev": { "type": "string", "description": "Any revision git rev-parse accepts." }
+          }
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Relative slash-separated path to file content."
+        }
+      },
+      "oneOf": [{ "required": ["dir"] }, { "required": ["git"] }, { "required": ["files"] }]
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deadline of the request in milliseconds; 0 or absent uses the service default, a larger value is lowered to the service maximum."
+    },
+    "scanLimits": {
+      "type": "object",
+      "description": "Lowers the scan bounds; a value above the service's own is lowered to it.",
+      "additionalProperties": false,
+      "properties": {
+        "max_items": { "type": "integer", "minimum": 0 },
+        "max_file_bytes": { "type": "integer", "minimum": 0 },
+        "max_depth": { "type": "integer", "minimum": 0 },
+        "max_entries": { "type": "integer", "minimum": 0 },
+        "max_import_depth": { "type": "integer", "minimum": 0 },
+        "max_imports": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "scanParams": {
+      "type": "object",
+      "required": ["workspace"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "$ref": "#/definitions/workspace" },
+        "timeout_ms": { "$ref": "#/definitions/timeoutMs" },
+        "limits": { "$ref": "#/definitions/scanLimits" },
+        "presets": { "type": "array", "items": { "type": "string" } },
+        "exclude": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "resolveParams": {
+      "type": "object",
+      "required": ["workspace", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "$ref": "#/definitions/workspace" },
+        "timeout_ms": { "$ref": "#/definitions/timeoutMs" },
+        "limits": { "$ref": "#/definitions/scanLimits" },
+        "presets": { "type": "array", "items": { "type": "string" } },
+        "exclude": { "type": "array", "items": { "type": "string" } },
+        "path": { "type": "string", "description": "Repository-relative, slash-separated path." },
+        "agent": { "type": "string" },
+        "max_entries": { "type": "integer", "minimum": 0 },
+        "max_bytes": { "type": "integer", "minimum": 0 },
+        "kinds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "resolveBatchParams": {
+      "type": "object",
+      "required": ["workspace", "paths"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "$ref": "#/definitions/workspace" },
+        "timeout_ms": { "$ref": "#/definitions/timeoutMs" },
+        "limits": { "$ref": "#/definitions/scanLimits" },
+        "presets": { "type": "array", "items": { "type": "string" } },
+        "exclude": { "type": "array", "items": { "type": "string" } },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "agent": { "type": "string" },
+        "max_entries": { "type": "integer", "minimum": 0 },
+        "max_bytes": { "type": "integer", "minimum": 0 },
+        "kinds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "lintParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A directory workspace to lint, or one document; not both.",
+      "properties": {
+        "workspace": { "$ref": "#/definitions/workspace" },
+        "timeout_ms": { "$ref": "#/definitions/timeoutMs" },
+        "document": {
+          "type": "object",
+          "required": ["kind", "path", "content"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["rule", "context", "skill", "agent", "command"] },
+            "name": { "type": "string" },
+            "path": { "type": "string" },
+            "content": { "type": "string" }
+          }
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "only": { "type": "array", "items": { "type": "string" } },
+            "skip": { "type": "array", "items": { "type": "string" } },
+            "severity": { "type": "object", "additionalProperties": { "enum": ["error", "warning", "info", "off"] } },
+            "analyzers": { "type": "array", "items": { "type": "string" } },
+            "security_only": { "type": "boolean" },
+            "profile": { "type": "string" },
+            "block_on": { "type": "string" },
+            "fail_on": { "type": "string" }
+          }
+        }
+      },
+      "oneOf": [{ "required": ["workspace"] }, { "required": ["document"] }]
+    },
+    "cancelParams": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" } }
+    },
+    "response": {
+      "type": "object",
+      "required": ["jsonrpc", "id"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": {
+          "type": ["string", "integer", "null"],
+          "description": "The id of the request; null when the request could not be parsed or was too large to read."
+        },
+        "result": { "type": "object" },
+        "error": { "$ref": "#/definitions/error" }
+      },
+      "oneOf": [{ "required": ["result"] }, { "required": ["error"] }]
+    },
+    "error": {
+      "type": "object",
+      "required": ["code", "message", "data"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "JSON-RPC code: -32700 parse_error, -32600 invalid_request, -32601 method_not_found, -32602 invalid_params, -32603 internal, -32001..-32010 the service kinds."
+        },
+        "message": { "type": "string" },
+        "data": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": [
+                "parse_error",
+                "invalid_request",
+                "method_not_found",
+                "invalid_params",
+                "request_too_large",
+                "result_too_large",
+                "busy",
+                "timeout",
+                "canceled",
+                "workspace_denied",
+                "workspace_invalid",
+                "limit_exceeded",
+                "unsupported",
+                "failed",
+                "internal"
+              ]
+            },
+            "limit": {
+              "type": "string",
+              "description": "The bound that was hit, for request_too_large, result_too_large, busy and limit_exceeded."
+            },
+            "max": { "type": "integer", "description": "The value of that bound." }
+          }
+        }
+      }
+    },
+    "scanResult": {
+      "type": "object",
+      "required": ["fingerprint", "cached", "scan"],
+      "properties": {
+        "fingerprint": { "type": "string" },
+        "cached": { "type": "boolean", "description": "True when the result came from the cache." },
+        "scan": {
+          "type": "object",
+          "required": ["items", "scopes", "truncated", "stats"],
+          "properties": {
+            "items": { "type": "array", "items": { "type": "object" } },
+            "scopes": { "type": "array", "items": { "type": "object" } },
+            "truncated": { "type": "boolean" },
+            "limits": { "type": "array", "items": { "type": "object", "required": ["limit", "max", "skipped"] } },
+            "problems": { "type": "array", "items": { "type": "object", "required": ["code", "path"] } },
+            "stats": { "type": "object" }
+          }
+        }
+      }
+    },
+    "resolveResult": {
+      "type": "object",
+      "required": ["fingerprint", "cached", "context"],
+      "properties": {
+        "fingerprint": { "type": "string" },
+        "cached": { "type": "boolean" },
+        "context": { "type": "object" }
+      }
+    },
+    "resolveBatchResult": {
+      "type": "object",
+      "required": ["fingerprint", "cached", "contexts"],
+      "properties": {
+        "fingerprint": { "type": "string" },
+        "cached": { "type": "boolean" },
+        "contexts": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "graphResult": {
+      "type": "object",
+      "required": ["fingerprint", "cached", "graph"],
+      "properties": {
+        "fingerprint": { "type": "string" },
+        "cached": { "type": "boolean" },
+        "graph": { "type": "object" }
+      }
+    },
+    "lintResult": {
+      "type": "object",
+      "required": ["cached", "report"],
+      "properties": {
+        "cached": { "type": "boolean" },
+        "report": { "type": "object", "description": "The document `ai-rulez validate --format json` writes." }
+      }
+    },
+    "sarifResult": {
+      "type": "object",
+      "required": ["cached", "sarif"],
+      "properties": {
+        "cached": { "type": "boolean" },
+        "sarif": { "type": "object", "required": ["version"], "properties": { "version": { "const": "2.1.0" } } }
+      }
+    },
+    "healthResult": {
+      "type": "object",
+      "required": ["status", "uptime_seconds", "connections", "active_requests", "cache", "limits"],
+      "properties": {
+        "status": { "const": "ok" },
+        "uptime_seconds": { "type": "integer" },
+        "connections": { "type": "integer" },
+        "active_requests": { "type": "integer" },
+        "cache": {
+          "type": "object",
+          "required": ["entries", "max", "hits", "misses"],
+          "properties": {
+            "entries": { "type": "integer" },
+            "max": { "type": "integer" },
+            "hits": { "type": "integer" },
+            "misses": { "type": "integer" }
+          }
+        },
+        "limits": { "type": "object" }
+      }
+    },
+    "versionResult": {
+      "type": "object",
+      "required": ["version", "protocol"],
+      "properties": { "version": { "type": "string" }, "protocol": { "const": 1 } }
+    },
+    "cancelResult": {
+      "type": "object",
+      "required": ["canceled"],
+      "properties": {
+        "canceled": { "type": "boolean", "description": "False when no request with that id was running." }
+      }
+    }
+  }
+}

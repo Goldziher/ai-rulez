@@ -3308,6 +3308,35 @@ ai-rulez search --eval search-cases.yaml --baseline result.json --max-flips 0
 | `--source` | string list |  | Also search the skills of a source, repeatable: [git+]<url>[@<tag\|commit>][#<subdir>] or a local directory |
 | `--targets` | string |  | Preset whose rendering of the skills to search |
 
+## `ai-rulez serve`
+
+Serve the content scan, resolve, graph and lint API over a socket
+
+```text
+ai-rulez serve [flags]
+```
+
+Examples:
+
+```bash
+ai-rulez serve --socket /run/user/1000/ai-rulez.sock --root ~/code
+ai-rulez serve --socket /tmp/ai-rulez.sock
+ai-rulez serve --listen 127.0.0.1:7878 --root /srv/repos
+```
+
+| Flag | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `--allow-non-loopback` | bool |  | Allow --listen to bind a non-loopback address; the protocol has no authentication |
+| `--cache-entries` | int | `0` | Results the LRU cache holds; 0 is the default (64), a negative value disables it |
+| `--listen` | string |  | TCP address to listen on, loopback only unless --allow-non-loopback (for example 127.0.0.1:7878) |
+| `--max-concurrent` | int | `0` | Requests in flight at once; one more is refused with kind busy; 0 is the default (8) |
+| `--max-request-bytes` | int | `0` | Largest request in bytes; 0 is the default (4 MiB) |
+| `--max-request-timeout` | duration | `0s` | Longest deadline a request may ask for; 0 is the default (5m) |
+| `--max-result-bytes` | int | `0` | Largest encoded result in bytes; 0 is the default (32 MiB) |
+| `--request-timeout` | duration | `0s` | Deadline of a request that names none; 0 is the default (30s) |
+| `--root` | string list |  | Directory requests may read, repeatable; a directory or repository workspace must lie below one (none: inline files only) |
+| `--socket` | string |  | Unix socket to listen on (mode 0600; a stale socket is replaced, a live one is refused) |
+
 ## `ai-rulez session-start`
 
 Regenerate outputs and brief the agent when a remote session starts (SessionStart hook)

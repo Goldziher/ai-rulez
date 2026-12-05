@@ -8,6 +8,13 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ### Added
 
+- **Service mode (#629).** `ai-rulez serve --socket <path>` (and `--listen` on a loopback TCP port) keeps the content
+  scan, resolve, graph and lint API warm for consumers that are not written in Go, over newline-delimited JSON-RPC 2.0.
+  Requests name a directory, a git repository and revision, or inline files; results are cached by content hash, so a
+  repeated scan of unchanged content, or of a revision that only changed other files, returns from the cache. Requests
+  have deadlines and cancellation and are bounded in size, concurrency and result size; the service reads only below
+  `--root`, runs only read-only git and never crashes on hostile content. The protocol is described by
+  `schema/serve.v1.schema.json`. See "Service mode" on the website.
 - **Content scan and generic load model (#631, #622).** The new package `pkg/airulez/content` (Experimental) scans the
   rules, skills, instructions, agents, commands and checks a repository carries, in every preset layout and at any depth,
   from a directory, memory or a git snapshot without a checkout. Items keep their frontmatter parse status, hash, size and

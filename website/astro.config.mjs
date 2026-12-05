@@ -91,6 +91,7 @@ const sidebar = [
     label: "Operate",
     items: [
       { label: "MCP server", slug: "mcp-server" },
+      { label: "Service mode", slug: "serve" },
       { label: "Skill search", slug: "search" },
       { label: "Usage telemetry", slug: "usage-telemetry" },
       { label: "Item-load telemetry (OTLP)", slug: "telemetry" },
@@ -113,6 +114,8 @@ const sidebar = [
       { label: "Schema", slug: "schema" },
       { label: "Embedding (Go API)", slug: "embedding" },
       { label: "Content scan and load model", slug: "content-model" },
+      { label: "Resolving the context of a path", slug: "content-resolve" },
+      { label: "Content graph", slug: "graph" },
       { label: "Lint and security API (Go)", slug: "lint-api" },
       { label: "Architecture decision records", slug: "adr-index" },
       {
