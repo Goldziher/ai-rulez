@@ -33,18 +33,22 @@ const documentRoot = "/ai-rulez-document"
 // documentChecks are the item checks that read nothing but the item. The other
 // registered checks resolve links, paths, names and hook scripts against the
 // repository tree, or compare items with each other, and need a loaded project.
-var documentChecks = map[string]bool{
-	"checkFrontmatterMalformed": true,
-	"checkFrontmatterValues":    true,
-	"checkToolNames":            true,
-	"checkAutoInvocation":       true,
-	"checkBodyEmpty":            true,
-	"checkDescriptionNearLimit": true,
-	"checkReservedName":         true,
+func documentChecks() map[string]bool {
+	return map[string]bool{
+		"checkFrontmatterMalformed": true,
+		"checkFrontmatterValues":    true,
+		"checkToolNames":            true,
+		"checkAutoInvocation":       true,
+		"checkBodyEmpty":            true,
+		"checkDescriptionNearLimit": true,
+		"checkReservedName":         true,
+	}
 }
 
 // documentKinds lists the item kinds a Document may name.
-var documentKinds = []string{kindRule, kindContext, kindSkill, kindAgent, kindCommand}
+func documentKinds() []string {
+	return []string{kindRule, kindContext, kindSkill, kindAgent, kindCommand}
+}
 
 // CheckDocument runs the checks that need only one item on doc: the security
 // family (AR0xx, every text scan), the shape of the markdown and its
@@ -104,8 +108,8 @@ func CheckDocument(d Document, lc *config.LintConfig, opts ...Option) ([]Finding
 
 // validateDocument checks the kind and path and fills the defaults.
 func validateDocument(d *Document) error {
-	if !slices.Contains(documentKinds, d.Kind) {
-		return oops.Errorf("unknown document kind %q (want one of %s)", d.Kind, strings.Join(documentKinds, ", "))
+	if !slices.Contains(documentKinds(), d.Kind) {
+		return oops.Errorf("unknown document kind %q (want one of %s)", d.Kind, strings.Join(documentKinds(), ", "))
 	}
 	p := path.Clean(strings.ReplaceAll(d.Path, `\`, "/"))
 	if d.Path == "" || p == "." || path.IsAbs(p) || p == ".." || strings.HasPrefix(p, "../") {
@@ -157,8 +161,9 @@ func (r *runner) checkDocumentItem(it *item, raw string) {
 	r.unit(unitOf("budget", AnalyzerBudgets), func() { r.checkBudget(it, raw) })
 	r.unit(unitOf("required-metadata", AnalyzerMetadata), func() { r.checkRequiredMetadata(it, d, fm) })
 	r.unit(unitOf("skill-name", AnalyzerDescriptions), func() { r.checkSkillName(it, d) })
+	docChecks := documentChecks()
 	for _, c := range ruleTables().itemChecks {
-		if documentChecks[c.unit.name] {
+		if docChecks[c.unit.name] {
 			r.unit(c.unit, func() { c.fn(r, it, d, fm) })
 		}
 	}
