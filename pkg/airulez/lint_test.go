@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
+	"github.com/Goldziher/ai-rulez/v5/internal/schematest"
 	"github.com/Goldziher/ai-rulez/v5/pkg/airulez"
 )
 
@@ -447,6 +448,7 @@ func TestLintReportRendersJSONAndSARIF(t *testing.T) {
 		data, err := report.JSON()
 
 		require.NoError(t, err)
+		schematest.Validate(t, "lint-report", data)
 		var doc struct {
 			Findings []struct {
 				Code        string `json:"code"`

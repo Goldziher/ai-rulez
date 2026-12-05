@@ -347,6 +347,7 @@ code. The tables below are generated from the source.
 | `roles show` | a presentation of one role; resolve_role returns what the role keeps |
 | `edit rule` | partial field edits and stdin input; update_rule is the whole-item replacement for a tool client |
 | `scanners *` | run external scanner programs, possibly with egress |
+| `schema` | prints an embedded JSON Schema of a machine-readable output; a tool client does not need the schema of a CLI report |
 | `serve` | long-lived process that listens on a socket for scan, resolve, graph and lint requests; an agent talks to the MCP server instead |
 | `session-start` | a hook entry point the harness calls when a session starts; it runs generate |
 | `sign`, `trust update` | signs with a key, an OIDC identity or a transparency log: credentials and egress |

@@ -1474,6 +1474,7 @@ Every command in the binary. Flags, defaults and examples of each are in the [Co
 | `ai-rulez scanners` | Inspect the external scanners configured in [[lint.external]] |
 | `ai-rulez scanners doctor` | Check named scanners: binary, version, egress, environment and configuration |
 | `ai-rulez scanners list` | List the configured scanners with their egress declaration and whether they are installed |
+| `ai-rulez schema` | Print the JSON Schema of a machine-readable output |
 | `ai-rulez search` | Rank the served skills against a query, build the embedding index, or evaluate the ranking |
 | `ai-rulez serve` | Serve the content scan, resolve, graph and lint API over a socket |
 | `ai-rulez session-start` | Regenerate outputs and brief the agent when a remote session starts (SessionStart hook) |

@@ -3309,6 +3309,21 @@ ai-rulez scanners list --format json
 | `--format` | string | `text` | Output format: text, json |
 | `--no-local` | bool |  | Ignore the machine-local config.local.* overlay and local/ content |
 
+## `ai-rulez schema`
+
+Print the JSON Schema of a machine-readable output
+
+```text
+ai-rulez schema [name] [flags]
+```
+
+Examples:
+
+```bash
+ai-rulez schema
+ai-rulez schema content-scan
+```
+
 ## `ai-rulez search`
 
 Rank the served skills against a query, build the embedding index, or evaluate the ranking
