@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -169,5 +170,26 @@ func TestEveryDocumentCheckIsRegistered(t *testing.T) {
 	}
 	for name := range documentChecks() {
 		assert.True(t, registered[name], "documentChecks names %s, which no longer exists", name)
+	}
+}
+
+func TestCheckDocumentHonorsTheConfiguredAnalyzers(t *testing.T) {
+	doc := Document{Kind: "skill", Path: "skills/deploy/SKILL.md", Content: goodSkill + "\nexport AWS_KEY=" + awsKey + "\n"}
+	tests := []struct {
+		name      string
+		analyzers []string
+		wantFound bool
+	}{
+		{"all analyzers", nil, true},
+		{"the security analyzer", []string{AnalyzerSecurity}, true},
+		{"another analyzer only", []string{"budgets"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fs, err := CheckDocument(doc, &config.LintConfig{Analyzers: tt.analyzers})
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantFound, slices.Contains(codesOf(fs), CodeSecretDetected))
+		})
 	}
 }

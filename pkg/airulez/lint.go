@@ -383,9 +383,13 @@ func (p *Project) Lint(ctx context.Context, o LintOptions) (*LintReport, error) 
 		return nil, &Error{Code: CodeValidate, Err: oops.Wrapf(err, "index repository files")}
 	}
 	opts := append(lintInputs(cfg, o), lint.WithContext(ctx), lint.WithHost(ambient.Host{Runner: p.run}))
+	analyzers := o.Analyzers
+	if o.SecurityOnly && len(analyzers) == 0 {
+		analyzers = []string{lint.AnalyzerSecurity}
+	}
 	rep, err := lint.RunWith(cfg, tree, lint.Options{
 		SecurityOnly: o.SecurityOnly, External: o.External, AllowEgress: o.AllowEgress,
-		Analyzers: o.Analyzers, NeedDeps: o.Changed != nil, Cwd: cfg.BaseDir,
+		Analyzers: analyzers, NeedDeps: o.Changed != nil, Cwd: cfg.BaseDir,
 	}, opts...)
 	if err != nil {
 		return nil, &Error{Code: CodeValidate, Err: oops.Wrapf(err, "run the checks")}
@@ -445,6 +449,9 @@ func (p *Project) lintConfig(o LintOptions) (*config.Config, error) {
 	if err := validateRuleNames(o.Only); err != nil {
 		return nil, err
 	}
+	if err := validateBlockOn(o.BlockOn); err != nil {
+		return nil, err
+	}
 	cfg.Lint = &lc
 	return &cfg, nil
 }
@@ -456,14 +463,27 @@ func withLintOverrides(lc config.LintConfig, o LintOptions) config.LintConfig {
 	}
 	lc.Ignore = append(append([]string(nil), lc.Ignore...), o.Skip...)
 	sev := make(map[string]string, len(lc.Severity)+len(o.Severity))
-	for k, v := range lc.Severity {
-		sev[k] = v
-	}
-	for k, v := range o.Severity {
-		sev[k] = v
+	for _, layer := range []map[string]string{lc.Severity, o.Severity} { // options last, so they win
+		for k, v := range layer {
+			if code, ok := lint.ResolveCode(k); ok {
+				k = code
+			}
+			sev[k] = v
+		}
 	}
 	lc.Severity = sev
 	return lc
+}
+
+// validateBlockOn refuses a BlockOn that is no severity; empty keeps the default.
+func validateBlockOn(blockOn string) error {
+	if blockOn == "" {
+		return nil
+	}
+	if sev, ok := lint.ParseSeverity(blockOn); !ok || sev == lint.SeverityOff {
+		return oops.Errorf("unknown block-on severity %q (want error, warning or info)", blockOn)
+	}
+	return nil
 }
 
 // validateRuleNames refuses a name that is no rule, so a typo cannot silently

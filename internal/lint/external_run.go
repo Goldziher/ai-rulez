@@ -20,9 +20,17 @@ import (
 // scannerSandbox confines staged scanners. Tests replace it.
 var scannerSandbox = sandbox.Default()
 
-// scanContext is the context scanner runs and their probes use. A lint run has
-// no cancellation of its own; the runner's timeout bounds each process.
+// scanContext is the context a run falls back to when its caller gave none.
 func scanContext() context.Context { return context.Background() }
+
+// scanCtx is the context scanner runs and their probes use: the run's own, so a
+// cancelled lint call stops the scanner, else the fallback.
+func (r *runner) scanCtx() context.Context {
+	if r.ctx != nil {
+		return r.ctx
+	}
+	return scanContext()
+}
 
 // scanScope says how a scanner's reported paths map to project files.
 type scanScope struct {
@@ -208,9 +216,9 @@ func (r *runner) runStaged(sc resolvedScanner, root string) (all []scannerFindin
 // can deny, record or sandbox it; without one the command is started directly.
 func (r *runner) execSpec(spec cmdrun.Spec) cmdrun.Result {
 	if r.host.Runner != nil {
-		return r.host.Runner.Run(scanContext(), spec)
+		return r.host.Runner.Run(r.scanCtx(), spec)
 	}
-	return cmdrun.Run(scanContext(), spec)
+	return cmdrun.Run(r.scanCtx(), spec)
 }
 
 // execStaged starts a staged scanner (confined when isolation allows) and
@@ -346,9 +354,9 @@ func (r *runner) probeVersion(sc resolvedScanner, binary, root string) (string, 
 	if binary == "" {
 		return "", nil
 	}
-	return ProbeScannerVersion(scanContext(), ScannerInfo{
+	return ProbeScannerVersion(r.scanCtx(), ScannerInfo{
 		Path: binary, Isolation: string(policyOf(&r.lc).isolation), VersionCommand: sc.VersionCommand, Dir: root,
-		VersionTimeout: sc.versionTimeout(),
+		VersionTimeout: sc.versionTimeout(), Runner: r.host.Runner,
 	})
 }
 
@@ -363,9 +371,9 @@ func (r *runner) versionSatisfied(sc resolvedScanner, root string) bool {
 	if binary == "" {
 		return true
 	}
-	check := CheckScannerVersion(scanContext(), ScannerInfo{
+	check := CheckScannerVersion(r.scanCtx(), ScannerInfo{
 		Path: binary, Isolation: string(policyOf(&r.lc).isolation), Version: sc.Version, VersionCommand: sc.VersionCommand, Dir: root,
-		VersionTimeout: sc.versionTimeout(),
+		VersionTimeout: sc.versionTimeout(), Runner: r.host.Runner,
 	})
 	if check.Problem != "" {
 		r.addRun(check.Code, sc.Name, check.Problem)
@@ -484,7 +492,7 @@ func (r *runner) banner(sc resolvedScanner) {
 // directory. It reports false when isolation is required and unavailable.
 func (r *runner) isolate(sc resolvedScanner, st *scannerStage, argv []string, binary string) ([]string, bool) {
 	mode := policyOf(&r.lc).isolation
-	on, err := scannerSandbox.Resolve(scanContext(), mode)
+	on, err := scannerSandbox.Resolve(r.scanCtx(), mode)
 	if err != nil {
 		r.addRun(CodeScannerRunFailed, sc.Name, fmt.Sprintf("isolation = \"require\" but %s", sanitizeScannerText(err.Error())))
 		return argv, false

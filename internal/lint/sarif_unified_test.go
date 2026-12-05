@@ -251,7 +251,7 @@ func TestSARIFRunMetadata(t *testing.T) {
 			run := sarifOf(t, sampleCombined(), SARIFOptions{Version: "9.9.9", RootURI: tt.rootURI}).Runs[0]
 
 			assert.Equal(t, "9.9.9", run.Tool.Driver.Version)
-			assert.Equal(t, tt.wantBase, run.OriginalURIBaseIDs["SRCROOT"])
+			assert.Equal(t, tt.wantBase, run.OriginalURIBaseIDs["%SRCROOT%"])
 			require.Len(t, run.Invocations, 1)
 			assert.True(t, run.Invocations[0].ExecutionSuccessful)
 			assert.Equal(t, tt.wantWD, run.Invocations[0].WorkingDirectory)
@@ -458,4 +458,11 @@ func TestSARIFEmptyCollectionsHaveOneStableShape(t *testing.T) {
 			assert.NotContains(t, buf.String(), "null")
 		})
 	}
+}
+
+func TestSARIFDeclaresTheColumnUnit(t *testing.T) {
+	run := BuildSARIF(Combined{}, SARIFOptions{}).Runs[0]
+
+	require.NotNil(t, run.ColumnKind)
+	assert.Equal(t, "unicodeCodePoints", *run.ColumnKind)
 }

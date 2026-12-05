@@ -84,6 +84,7 @@ func CheckDocument(d Document, lc *config.LintConfig, opts ...Option) ([]Finding
 		r.lc = *lc
 	}
 	r.resolveSettings()
+	r.selectAnalyzers(Options{})
 	it := documentItem(&d, abs)
 	r.checkDocumentItem(&it, d.Content)
 	sort.SliceStable(r.findings, func(i, j int) bool {

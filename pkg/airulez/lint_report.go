@@ -193,10 +193,7 @@ func fixOf(fix *lint.Fix) *FixSuggestion {
 // and at least as severe as blockOn.
 func securityOf(findings []LintFinding, blockOn string) SecuritySummary {
 	s := SecuritySummary{BlockOn: blockOn}
-	threshold, ok := lint.ParseSeverity(blockOn)
-	if !ok {
-		threshold = lint.SeverityError
-	}
+	threshold, _ := lint.ParseSeverity(blockOn) // validated before the run; the zero value never blocks less than error
 	files := map[string]bool{}
 	for i := range findings {
 		f := findings[i]
@@ -296,6 +293,9 @@ func CheckDocument(d Document, o DocumentOptions) (*LintReport, error) {
 		return nil, &Error{Code: CodeLintOptions, Err: oops.Errorf("invalid lint settings: %v", problems)}
 	}
 	if err := validateRuleNames(o.Only); err != nil {
+		return nil, &Error{Code: CodeLintOptions, Err: err}
+	}
+	if err := validateBlockOn(o.BlockOn); err != nil {
 		return nil, &Error{Code: CodeLintOptions, Err: err}
 	}
 	findings, err := lint.CheckDocument(lint.Document{Kind: d.Kind, Name: d.Name, Path: d.Path, Content: d.Content}, &lc)

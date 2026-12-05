@@ -1,7 +1,9 @@
 package sarifout
 
 import (
+	"encoding/json"
 	"io"
+	"reflect"
 
 	"github.com/owenrumney/go-sarif/v3/pkg/report/v210/sarif"
 	"github.com/samber/oops"
@@ -44,14 +46,38 @@ func Encode(w io.Writer, r *sarif.Report) error {
 }
 
 // Validate reports whether doc, a SARIF JSON document, conforms to the SARIF
-// 2.1.0 schema. The check is the library's own: the document is read into the
-// model and validated there.
+// 2.1.0 schema. The library validates its model, not the text, so a property it
+// does not carry would vanish and a missing required one would turn into null
+// before the schema saw them: the document must also come back from the model
+// unchanged.
 func Validate(doc []byte) error {
 	r, err := sarif.FromBytes(doc, sarif.WithStrictValidation())
 	if err != nil {
 		return oops.Wrapf(err, "read SARIF")
 	}
+	if err := sameAsModel(doc, r); err != nil {
+		return err
+	}
 	return oops.Wrapf(r.Validate(), "validate SARIF")
+}
+
+// sameAsModel reports an error when doc differs from r as the model writes it.
+func sameAsModel(doc []byte, r *sarif.Report) error {
+	written, err := json.Marshal(r)
+	if err != nil {
+		return oops.Wrapf(err, "write SARIF model")
+	}
+	var want, got any
+	if err := json.Unmarshal(doc, &want); err != nil {
+		return oops.Wrapf(err, "read SARIF")
+	}
+	if err := json.Unmarshal(written, &got); err != nil {
+		return oops.Wrapf(err, "read SARIF model")
+	}
+	if !reflect.DeepEqual(want, got) {
+		return oops.Errorf("SARIF document has a missing required property or one the SARIF model does not define")
+	}
+	return nil
 }
 
 // Ptr returns a pointer to v.

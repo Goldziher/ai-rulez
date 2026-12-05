@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	proc "github.com/Goldziher/ai-rulez/v5/internal/runner"
 	"github.com/Goldziher/ai-rulez/v5/internal/safefs"
 	"github.com/Goldziher/ai-rulez/v5/internal/sandbox"
 )
@@ -87,4 +88,16 @@ func TestProbeScannerVersionIsConfinedByTheRealSandbox(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "escape-scan 9.9.9", version)
 	assert.NoFileExists(t, outside, "the version probe must run inside the sandbox")
+}
+
+func TestProbeScannerVersionGoesThroughTheHostRunner(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "probed")
+	bin := fakeBin(t, "runner-scan", `echo ran > `+marker+`; echo "runner-scan 1.0.0"`)
+	noSandbox(t)
+
+	version, err := ProbeScannerVersion(context.Background(), ScannerInfo{Path: bin, Isolation: "none", Runner: proc.Deny{}})
+
+	require.NoError(t, err)
+	assert.Empty(t, version)
+	assert.NoFileExists(t, marker, "a runner that denies the scanner must stop its version probe too")
 }

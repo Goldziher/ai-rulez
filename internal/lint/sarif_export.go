@@ -196,6 +196,7 @@ func BuildSARIF(c Combined, o SARIFOptions) *sarif.Report {
 	b.addAbsent(c)
 	notes := b.addProblems(c.Problems)
 	b.run.Invocations = []*sarif.Invocation{invocationFor(o, notes)}
+	b.run.WithColumnKind(sarifColumnKind)
 	b.run.OriginalUriBaseIds = baseIDs(o)
 	b.run.Taxonomies = b.taxonomies()
 	if props := runProperties(c); len(props) > 0 {
@@ -203,6 +204,10 @@ func BuildSARIF(c Combined, o SARIFOptions) *sarif.Report {
 	}
 	return sarifout.NewReport(b.run)
 }
+
+// sarifColumnKind says columns count Unicode code points, as lineSpan and the fix
+// replacements count them.
+const sarifColumnKind = "unicodeCodePoints"
 
 // baseIDs says what %SRCROOT% stands for: the repository root, by URI when the
 // caller disclosed one.
@@ -212,7 +217,7 @@ func baseIDs(o SARIFOptions) map[string]sarif.ArtifactLocation {
 	if o.RootURI != "" {
 		root.URI = sarifout.Ptr(strings.TrimSuffix(o.RootURI, "/") + "/")
 	}
-	return map[string]sarif.ArtifactLocation{strings.Trim(sarifout.SrcRoot, "%"): *root}
+	return map[string]sarif.ArtifactLocation{sarifout.SrcRoot: *root}
 }
 
 // invocationFor records the run as successful (a failing finding is a result, not

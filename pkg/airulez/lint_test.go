@@ -204,6 +204,8 @@ func TestLintRejectsBadOptions(t *testing.T) {
 		{"unknown rule in the overrides", airulez.LintOptions{Severity: map[string]string{"no-such-rule": "error"}}},
 		{"unknown analyzer", airulez.LintOptions{Analyzers: []string{"astrology"}}},
 		{"unknown profile", airulez.LintOptions{Profile: "lenient"}},
+		{"unknown block-on severity", airulez.LintOptions{BlockOn: "warnng"}},
+		{"block-on off", airulez.LintOptions{BlockOn: "off"}},
 		{"malformed baseline", airulez.LintOptions{Baseline: []byte("{not json")}},
 		{"baseline of another version", airulez.LintOptions{Baseline: []byte(`{"version":7,"entries":[]}`)}},
 	}
@@ -547,6 +549,14 @@ func TestCheckDocumentOptionsAndErrors(t *testing.T) {
 		assert.False(t, report.Security.Blocked)
 		assert.Equal(t, airulez.SeverityWarning, findingsOf(report, "AR001")[0].Severity)
 	})
+	t.Run("an unknown block-on severity", func(t *testing.T) {
+		report, err := airulez.CheckDocument(doc, airulez.DocumentOptions{BlockOn: "warnng"})
+
+		var apiErr *airulez.Error
+		require.ErrorAs(t, err, &apiErr)
+		assert.Equal(t, airulez.CodeLintOptions, apiErr.Code)
+		assert.Nil(t, report)
+	})
 	t.Run("only", func(t *testing.T) {
 		report, err := airulez.CheckDocument(doc, airulez.DocumentOptions{Only: []string{"AR999999"}})
 
@@ -569,4 +579,31 @@ func TestCheckDocumentOptionsAndErrors(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, sarifout.Validate(data))
 	})
+}
+
+func TestLintSecurityOnlyReplacesTheConfiguredAnalyzers(t *testing.T) {
+	files := lintFiles()
+	files[".ai-rulez/config.toml"] = lintConfig + "\n[lint]\nanalyzers = [\"references\"]\n"
+	project, _ := lintProject(t, files, nil)
+
+	report, err := project.Lint(t.Context(), airulez.LintOptions{SecurityOnly: true})
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, findingsOf(report, "AR001"))
+	assert.Empty(t, findingsOf(report, "AR201"))
+}
+
+func TestLintOptionSeverityByNameOverridesTheProjectsByCode(t *testing.T) {
+	files := lintFiles()
+	files[".ai-rulez/config.toml"] = lintConfig + "\n[lint.severity]\nAR001 = \"error\"\n"
+	for range 20 { // map order is random: a conflict would show within a few runs
+		project, _ := lintProject(t, files, nil)
+
+		report, err := project.Lint(t.Context(), airulez.LintOptions{Severity: map[string]string{"secret-detected": "warning"}})
+
+		require.NoError(t, err)
+		for _, f := range findingsOf(report, "AR001") {
+			assert.Equal(t, airulez.SeverityWarning, f.Severity)
+		}
+	}
 }

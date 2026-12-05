@@ -159,3 +159,21 @@ func TestEncodeReportsAWriterFailure(t *testing.T) {
 type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("disk full") }
+
+func TestValidateRejectsWhatTheModelWouldHide(t *testing.T) {
+	var buf bytes.Buffer
+	require.NoError(t, Encode(&buf, NewReport(NewRun("x", "1"))))
+	require.NoError(t, Validate(buf.Bytes()))
+	tests := []struct {
+		name string
+		doc  string
+	}{
+		{"no runs", `{"version":"2.1.0"}`},
+		{"an unknown property", `{"version":"2.1.0","bogus":1,"runs":[{"tool":{"driver":{"name":"x"}},"results":[]}]}`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Error(t, Validate([]byte(tt.doc)))
+		})
+	}
+}
