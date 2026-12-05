@@ -4,6 +4,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/frontmatter"
@@ -22,6 +23,7 @@ const (
 	keyDescription = "description"
 	keyName        = "name"
 	keyPaths       = "paths"
+	keyGlobs       = "globs"
 	keyDisableAuto = "disable-model-invocation"
 	keyAlways      = "alwaysApply"
 	keyApplyTo     = "applyTo"
@@ -30,51 +32,63 @@ const (
 )
 
 // scopeKeys are the native keys that bound where an item applies.
-var scopeKeys = []string{keyPaths, "globs", keyApplyTo, keyFileMatch}
+func scopeKeys() []string {
+	return []string{keyPaths, keyGlobs, keyApplyTo, keyFileMatch}
+}
 
 // ruleKeys are the native keys the importer's rule translation reads; priority
 // is read but has no field in the load model.
-var ruleKeys = map[string]bool{
-	keyDescription: true, "globs": true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
-	"trigger": true, "inclusion": true, "activation": true, "priority": true, keyName: true,
-}
+var ruleKeys = sync.OnceValue(func() map[string]bool {
+	return map[string]bool{
+		keyDescription: true, keyGlobs: true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
+		"trigger": true, "inclusion": true, "activation": true, "priority": true, keyName: true,
+	}
+})
 
 // consumed are the keys each kind maps onto a field of the model.
-var consumed = map[Kind]map[string]bool{
-	KindRule: {
-		keyDescription: true, "globs": true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
-		"trigger": true, "inclusion": true, "activation": true, keyExclude: true,
-	},
-	KindSkill:       {keyName: true, keyDescription: true, keyPaths: true, keyDisableAuto: true, keyExclude: true},
-	KindAgent:       {keyName: true, keyDescription: true, keyExclude: true},
-	KindCommand:     {keyName: true, keyDescription: true, keyExclude: true},
-	KindCheck:       {keyName: true, keyDescription: true, keyExclude: true},
-	KindInstruction: {keyDescription: true, keyExclude: true},
-}
+var consumed = sync.OnceValue(func() map[Kind]map[string]bool {
+	return map[Kind]map[string]bool{
+		KindRule: {
+			keyDescription: true, keyGlobs: true, keyPaths: true, keyFileMatch: true, keyApplyTo: true, keyAlways: true,
+			"trigger": true, "inclusion": true, "activation": true, keyExclude: true,
+		},
+		KindSkill:       {keyName: true, keyDescription: true, keyPaths: true, keyDisableAuto: true, keyExclude: true},
+		KindAgent:       {keyName: true, keyDescription: true, keyExclude: true},
+		KindCommand:     {keyName: true, keyDescription: true, keyExclude: true},
+		KindCheck:       {keyName: true, keyDescription: true, keyExclude: true},
+		KindInstruction: {keyDescription: true, keyExclude: true},
+	}
+})
 
 // importerActivations maps the activation the importer's rule translation
 // writes onto the model.
-var importerActivations = map[string]Activation{
-	"": ActivationAlways, "glob": ActivationGlob, "auto": ActivationSelected, "manual": ActivationManual,
-}
+var importerActivations = sync.OnceValue(func() map[string]Activation {
+	return map[string]Activation{
+		"": ActivationAlways, "glob": ActivationGlob, "auto": ActivationSelected, "manual": ActivationManual,
+	}
+})
 
 // defaultActivations are the activations of the kinds whose frontmatter does not
 // decide it.
-var defaultActivations = map[Kind]Activation{
-	KindInstruction: ActivationAlways, KindCheck: ActivationAlways,
-	KindSkill: ActivationSelected, KindAgent: ActivationSelected, KindCommand: ActivationManual,
-}
+var defaultActivations = sync.OnceValue(func() map[Kind]Activation {
+	return map[Kind]Activation{
+		KindInstruction: ActivationAlways, KindCheck: ActivationAlways,
+		KindSkill: ActivationSelected, KindAgent: ActivationSelected, KindCommand: ActivationManual,
+	}
+})
 
 // nameSuffixes are the compound suffixes a format adds to a file name before its
 // extension; they are not part of the item's name.
-var nameSuffixes = []string{".instructions", ".agent", ".prompt"}
+func nameSuffixes() []string {
+	return []string{".instructions", ".agent", ".prompt"}
+}
 
 // buildLoad normalizes an item into the generic load model. raw is the text of
 // its frontmatter block, used only to see that a scope key was named in a block
 // that did not decode.
 func buildLoad(it *Item, u unit, raw string) Load {
 	fm := it.Frontmatter.Fields
-	l := Load{Description: stringOf(fm[keyDescription]), Activation: defaultActivations[it.Kind]}
+	l := Load{Description: stringOf(fm[keyDescription]), Activation: defaultActivations()[it.Kind]}
 	var globs []string
 	switch it.Kind {
 	case KindRule:
@@ -92,7 +106,7 @@ func buildLoad(it *Item, u unit, raw string) Load {
 	}
 	l.Scope = NewScope(it.Dir, globs)
 	l.Exclusions = exclusions(fm)
-	l.Unmapped = unmapped(fm, consumed[it.Kind])
+	l.Unmapped = unmapped(fm, consumed()[it.Kind])
 	sortNotes(l.Notes)
 	return l
 }
@@ -103,13 +117,13 @@ func mapRule(it *Item, l *Load) []string {
 	if m.Description != "" {
 		l.Description = m.Description
 	}
-	l.Activation = importerActivations[m.Activation]
+	l.Activation = importerActivations()[m.Activation]
 	for _, f := range m.Findings {
 		switch f.Status {
 		case importer.StatusApproximated:
 			l.Notes = append(l.Notes, Note{Code: noteApproximated, Field: f.Field, Message: f.Reason})
 		case importer.StatusDropped:
-			if ruleKeys[f.Field] && consumed[KindRule][f.Field] {
+			if ruleKeys()[f.Field] && consumed()[KindRule][f.Field] {
 				l.Notes = append(l.Notes, Note{Code: noteInvalidValue, Field: f.Field, Message: f.Reason})
 			}
 		}
@@ -138,14 +152,14 @@ func scopeLost(fm map[string]any, status ParseStatus, raw string, globs []string
 	if len(globs) > 0 || exempt {
 		return false
 	}
-	for _, k := range scopeKeys {
+	for _, k := range scopeKeys() {
 		if _, ok := fm[k]; ok {
 			return true
 		}
 	}
 	switch status {
 	case ParseInvalid, ParseUnclosed, ParsePartial:
-		return frontmatter.NamesKey(raw, scopeKeys...)
+		return frontmatter.NamesKey(raw, scopeKeys()...)
 	}
 	return false
 }
@@ -208,7 +222,7 @@ func nameOf(it *Item, u unit) string {
 	if name == "" {
 		name = strings.TrimSuffix(path.Base(it.Path), path.Ext(it.Path))
 	}
-	for _, suffix := range nameSuffixes {
+	for _, suffix := range nameSuffixes() {
 		name = strings.TrimSuffix(name, suffix)
 	}
 	return name

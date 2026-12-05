@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/frontmatter"
 	"github.com/Goldziher/ai-rulez/v5/internal/repoindex"
@@ -17,10 +18,12 @@ var (
 )
 
 // importExtensions are the text files an import may name without a ./ prefix.
-var importExtensions = map[string]bool{
-	".md": true, ".mdc": true, ".mdx": true, ".markdown": true, ".txt": true,
-	".json": true, ".yaml": true, ".yml": true, ".toml": true, ".rst": true,
-}
+var importExtensions = sync.OnceValue(func() map[string]bool {
+	return map[string]bool{
+		".md": true, ".mdc": true, ".mdx": true, ".markdown": true, ".txt": true,
+		".json": true, ".yaml": true, ".yml": true, ".toml": true, ".rst": true,
+	}
+})
 
 // importRef is one `@path` reference found in a text.
 type importRef struct {
@@ -74,7 +77,7 @@ func isImportPath(ref string) bool {
 	if ref == "" || strings.Contains(ref, "@") || strings.Contains(ref, "://") || strings.Contains(ref, "{{") || strings.Contains(ref, "${") {
 		return false
 	}
-	return strings.HasPrefix(ref, "./") || strings.HasPrefix(ref, "../") || importExtensions[strings.ToLower(path.Ext(ref))]
+	return strings.HasPrefix(ref, "./") || strings.HasPrefix(ref, "../") || importExtensions()[strings.ToLower(path.Ext(ref))]
 }
 
 // importRun resolves the imports of one item.

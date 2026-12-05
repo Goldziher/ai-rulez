@@ -167,7 +167,7 @@ func TestEveryDocumentCheckIsRegistered(t *testing.T) {
 	for _, c := range ruleTables().itemChecks {
 		registered[c.unit.name] = true
 	}
-	for name := range documentChecks {
+	for name := range documentChecks() {
 		assert.True(t, registered[name], "documentChecks names %s, which no longer exists", name)
 	}
 }
