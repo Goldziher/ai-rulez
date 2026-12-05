@@ -10,15 +10,17 @@ import (
 	"github.com/Goldziher/ai-rulez/v5/internal/safetext"
 )
 
-// mermaidEntities are the characters a quoted Mermaid label must not hold as
-// they are. `#` goes first in the table and the replacer reads the input once, so
-// an entity it writes is never escaped again.
-var mermaidEntities = strings.NewReplacer(
-	"#", "#35;", `"`, "#quot;", "<", "#lt;", ">", "#gt;", "&", "#amp;", "`", "#96;", "%", "#37;",
-	"[", "#91;", "]", "#93;", "(", "#40;", ")", "#41;", "{", "#123;", "}", "#125;", "|", "#124;",
-)
+// mermaidEntities replaces the characters a quoted Mermaid label must not hold
+// as they are. `#` goes first in the table and the replacer reads the input once,
+// so an entity it writes is never escaped again.
+func mermaidEntities() *strings.Replacer {
+	return strings.NewReplacer(
+		"#", "#35;", `"`, "#quot;", "<", "#lt;", ">", "#gt;", "&", "#amp;", "`", "#96;", "%", "#37;",
+		"[", "#91;", "]", "#93;", "(", "#40;", ")", "#41;", "{", "#123;", "}", "#125;", "|", "#124;",
+	)
+}
 
-func mermaidText(s string) string { return mermaidEntities.Replace(safetext.Visible(s)) }
+func mermaidText(s string) string { return mermaidEntities().Replace(safetext.Visible(s)) }
 
 // mermaidID is a node name Mermaid accepts, derived from the node ID so it does
 // not move when other nodes come or go.
