@@ -127,7 +127,7 @@ func (r *runner) runInRoot(sc resolvedScanner, root string, files []string) (all
 	progress := r.startProgress(sc, len(batches))
 	for _, argv := range batches {
 		spec.Argv = argv
-		res := cmdrun.Run(scanContext(), spec)
+		res := r.execSpec(spec)
 		progress.finished()
 		found, good := r.parseRun(sc, res)
 		if !good {
@@ -204,6 +204,15 @@ func (r *runner) runStaged(sc resolvedScanner, root string) (all []scannerFindin
 	return r.convertFindings(sc, stagedScope(files), norm, outOfScope, firstOut), true
 }
 
+// execSpec starts a scanner through the host's Runner, so an embedding service
+// can deny, record or sandbox it; without one the command is started directly.
+func (r *runner) execSpec(spec cmdrun.Spec) cmdrun.Result {
+	if r.host.Runner != nil {
+		return r.host.Runner.Run(scanContext(), spec)
+	}
+	return cmdrun.Run(scanContext(), spec)
+}
+
 // execStaged starts a staged scanner (confined when isolation allows) and
 // returns its findings with stage-relative paths.
 func (r *runner) execStaged(sc resolvedScanner, st *scannerStage, spec cmdrun.Spec, argv []string, binary string) (norm []externalFinding, outOfScope int, firstOut string, ok bool) {
@@ -213,7 +222,7 @@ func (r *runner) execStaged(sc resolvedScanner, st *scannerStage, spec cmdrun.Sp
 	}
 	r.banner(sc)
 	r.startProgress(sc, 1)
-	return r.finishBatch(sc, st, st.skillDirs, false, usesOut, 0, cmdrun.Run(scanContext(), spec))
+	return r.finishBatch(sc, st, st.skillDirs, false, usesOut, 0, r.execSpec(spec))
 }
 
 // prepareBatch readies run idx of a stage: it creates the {out} file the

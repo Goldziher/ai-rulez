@@ -86,6 +86,9 @@ type Report struct {
 	// Notices are the lines about picked files that were not linted (--path,
 	// --glob, [lint] paths): "<file>: not linted (<reason>)".
 	Notices []string `json:"-"`
+	// Problems are the files the run could not lint, besides those a --path or
+	// --glob pick left out (Notices).
+	Problems []ScanProblem `json:"-"`
 	// External records that the run executed the [[lint.external]] scanners; a
 	// baseline entry for a scanner finding says nothing about a run without them.
 	External bool `json:"-"`
@@ -177,6 +180,7 @@ type runner struct {
 	ctx          context.Context // bounds the git probes, see WithContext
 	missingMu    sync.Mutex      // guards missing
 	missing      []missingPath   // AR401 findings, see dropIgnoredMissing
+	problems     []ScanProblem   // files the run could not lint, see noteUnreadable
 	skillFiles   sync.Map        // skill directory -> every file below it, see stageSkillFiles
 	skillTrees   sync.Map        // skill directory -> []*dirFile, see skillTree
 	copyIdx      copyIndex       // the plugin renderings of WithGeneratedCopies, see aliasSource
@@ -463,8 +467,9 @@ func RunWith(cfg *config.Config, tree *Tree, so Options, opts ...Option) (*Repor
 		return a.Code < b.Code
 	})
 	assignIdentity(r.findings, tree, r.cwd)
+	r.assignItems()
 	rep := &Report{Root: r.display(baseAbs), Notices: r.targets.Notices(), Findings: r.findings, Protected: r.protected, ConfigFile: r.display(r.configFilePath()), PolicyWarn: r.policyWarn(), Deps: r.exportDeps(), Analyzers: SelectedAnalyzers(keys(r.sel)),
-		Units: map[string]int{}, unitRuns: r.units, External: so.External, leakage: r.leakageView()}
+		Units: map[string]int{}, unitRuns: r.units, External: so.External, leakage: r.leakageView(), Problems: r.problems}
 	for name, u := range r.units {
 		rep.Units[name] = u.count
 	}

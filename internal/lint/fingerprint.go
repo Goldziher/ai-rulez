@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Fingerprints identify a finding across edits that move it: they are derived
@@ -49,6 +51,27 @@ func metricBucket(n int) int {
 // assignIdentity fills Path and Fingerprint on findings sorted by file, line
 // and code. abs resolves a display path to a file on disk.
 func assignIdentity(findings []Finding, tree *Tree, cwd string) {
+	assignIdentityReading(findings, tree, cwd, readLines)
+}
+
+// readLines is the text of the file abs split into lines, nil when it cannot be read.
+func readLines(abs string) []string {
+	data, err := os.ReadFile(abs)
+	if err != nil {
+		return nil
+	}
+	return splitLines(string(data))
+}
+
+// splitLines splits text at line feeds, with a carriage return dropped.
+func splitLines(text string) []string {
+	return strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+}
+
+// assignIdentityReading is assignIdentity with the lines of each file supplied
+// by read, so a document that exists only in memory gets the same identity as
+// one on disk.
+func assignIdentityReading(findings []Finding, tree *Tree, cwd string, read func(abs string) []string) {
 	lines := map[string][]string{}
 	seen := map[string]int{}
 	for i := range findings {
@@ -76,15 +99,16 @@ func assignIdentity(findings []Finding, tree *Tree, cwd string) {
 		annotateAnalyzer(f)
 		ls, ok := lines[abs]
 		if !ok {
-			if data, err := os.ReadFile(abs); err == nil {
-				ls = strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
-			}
+			ls = read(abs)
 			lines[abs] = ls
 		}
 		text := f.Message // unreadable file (a synthetic location): the message is the identity
 		if f.Line >= 1 && f.Line <= len(ls) {
 			text = ls[f.Line-1]
+			m := f.meta()
+			m.Col, m.EndCol = lineSpan(text)
 		}
+		assignEditPaths(f, tree)
 		if f.Meta.Metric > 0 {
 			// The flagged line is a generic anchor (the frontmatter opener);
 			// the size bucket is what distinguishes one measurement from another.
@@ -112,4 +136,28 @@ func assignFilelessIdentity(f *Finding, seen map[string]int) {
 		f.Meta.Fingerprint = fingerprintOf(f.Code, "", text, seen[key])
 	}
 	seen[key]++
+}
+
+// lineSpan returns the 1-based columns, in Unicode code points, of the part of
+// text between its indentation and its trailing blanks: the start and the end
+// (exclusive) of the span a finding about the line covers. A blank line has none.
+func lineSpan(text string) (col, endCol int) {
+	body := strings.TrimRightFunc(text, unicode.IsSpace)
+	trimmed := strings.TrimLeftFunc(body, unicode.IsSpace)
+	if trimmed == "" {
+		return 0, 0
+	}
+	col = utf8.RuneCountInString(body[:len(body)-len(trimmed)]) + 1
+	return col, utf8.RuneCountInString(body) + 1
+}
+
+// assignEditPaths records the repository-relative path of each edit of the fix.
+func assignEditPaths(f *Finding, tree *Tree) {
+	if f.Meta.Fix == nil || tree == nil {
+		return
+	}
+	for i := range f.Meta.Fix.Edits {
+		e := &f.Meta.Fix.Edits[i]
+		e.Path = tree.Rel(e.File)
+	}
 }

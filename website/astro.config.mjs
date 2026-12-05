@@ -69,6 +69,7 @@ const sidebar = [
       { label: "Strict validation", slug: "strict-validation" },
       { label: "Harness traps", slug: "harness-traps" },
       { label: "Verifiers", slug: "verifiers" },
+      { label: "SARIF export", slug: "sarif" },
       { label: "Session exposure and areas", slug: "exposure" },
       { label: "GitHub Actions", slug: "github-actions" },
       { label: "Poly hooks", slug: "poly-hooks" },
@@ -114,6 +115,7 @@ const sidebar = [
       { label: "Content scan and load model", slug: "content-model" },
       { label: "Resolving the context of a path", slug: "content-resolve" },
       { label: "Content graph", slug: "graph" },
+      { label: "Lint and security API (Go)", slug: "lint-api" },
       { label: "Architecture decision records", slug: "adr-index" },
       {
         label: "Changelog",

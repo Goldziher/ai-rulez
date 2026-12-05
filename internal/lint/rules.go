@@ -267,6 +267,24 @@ type FindingMeta struct {
 	// bucket joins the fingerprint, so a baselined finding fires again once the
 	// measurement has grown well past what was accepted.
 	Metric int
+	// Col and EndCol are the 1-based columns, counted in Unicode code points, of
+	// the span the finding covers on Line: the flagged line without its
+	// indentation and trailing blanks. Zero when the text of the line is unknown.
+	Col, EndCol int
+	// Item is the item the finding's file belongs to; nil for a finding about
+	// the project as a whole or about a file that is no item.
+	Item *ItemRef
+}
+
+// ItemRef names the item (rule, context, skill, agent or command) a finding is
+// about.
+type ItemRef struct {
+	// Kind is rule, context, skill, agent or command.
+	Kind string `json:"kind"`
+	// Name is the item's name.
+	Name string `json:"name"`
+	// Scope is the domain the item belongs to; empty for the root.
+	Scope string `json:"scope,omitempty"`
 }
 
 // Source says where the finding's file comes from: "output" for a generated

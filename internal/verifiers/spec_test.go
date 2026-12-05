@@ -13,12 +13,12 @@ import (
 
 	"github.com/Goldziher/ai-rulez/v5/internal/testutil"
 
-	"github.com/kaptinlin/jsonschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 	"github.com/Goldziher/ai-rulez/v5/internal/gitutil"
+	"github.com/Goldziher/ai-rulez/v5/internal/sarifout"
 	"github.com/Goldziher/ai-rulez/v5/internal/verifiers/vspec"
 )
 
@@ -521,6 +521,7 @@ func TestWriteSARIF_MapsFailuresToTheDeclaringRule(t *testing.T) {
 
 	require.NoError(t, WriteSARIF(&buf, failingReport(t), "1.2.3"))
 
+	validateSARIFSchema(t, buf.Bytes())
 	var doc map[string]any
 	require.NoError(t, json.Unmarshal(buf.Bytes(), &doc))
 	assert.Equal(t, "2.1.0", doc["version"])
@@ -736,18 +737,8 @@ func TestWriteSARIF_FlatVerifiersAreLocatedAndNamed(t *testing.T) {
 
 func validateSARIFSchema(t *testing.T, doc []byte) {
 	t.Helper()
-	schemaBytes, err := os.ReadFile(filepath.Join("..", "lint", "testdata", "sarif-schema-2.1.0.json"))
-	require.NoError(t, err)
-	compiled, err := jsonschema.NewCompiler().Compile(schemaBytes)
-	require.NoError(t, err)
-	var v any
-	require.NoError(t, json.Unmarshal(doc, &v))
-	res := compiled.Validate(v)
-	if !res.IsValid() {
-		for field, e := range res.Errors {
-			t.Errorf("SARIF schema violation at %s: %v", field, e)
-		}
-		t.Fatalf("not valid SARIF 2.1.0:\n%s", doc)
+	if err := sarifout.Validate(doc); err != nil {
+		t.Fatalf("not valid SARIF 2.1.0: %v\n%s", err, doc)
 	}
 }
 
