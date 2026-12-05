@@ -205,6 +205,7 @@ before a command has a report prints the error document instead; see [JSON contr
 | File | Version | Describes |
 | ---- | ------- | --------- |
 | `schema/search.v1.schema.json` | 1 | `search <query> --format json`; see [Skill search](/ai-rulez/search/) |
+| `schema/serve.v1.schema.json` | 1 | The JSON-RPC requests and responses of `serve`; see [Service mode](/ai-rulez/serve/) |
 | `schema/search-eval.v1.schema.json` | 1 | `search --eval <cases.yaml> --format json`, also the file `--output` writes |
 | `schema/eval-report.schema.json` | 1 | `eval run --format json` |
 | `schema/eval-activation.v1.schema.json` | 1 | `eval run --mode activation --format json`; see [Activation mode](/ai-rulez/evals/#activation-mode) |

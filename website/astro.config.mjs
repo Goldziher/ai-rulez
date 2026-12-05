@@ -91,6 +91,7 @@ const sidebar = [
     label: "Operate",
     items: [
       { label: "MCP server", slug: "mcp-server" },
+      { label: "Service mode", slug: "serve" },
       { label: "Skill search", slug: "search" },
       { label: "Usage telemetry", slug: "usage-telemetry" },
       { label: "Item-load telemetry (OTLP)", slug: "telemetry" },
