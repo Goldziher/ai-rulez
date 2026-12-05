@@ -113,6 +113,7 @@ const sidebar = [
       { label: "Embedding (Go API)", slug: "embedding" },
       { label: "Content scan and load model", slug: "content-model" },
       { label: "Resolving the context of a path", slug: "content-resolve" },
+      { label: "Content graph", slug: "graph" },
       { label: "Architecture decision records", slug: "adr-index" },
       {
         label: "Changelog",

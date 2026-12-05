@@ -1,0 +1,1057 @@
+{
+  "schema_version": 1,
+  "nodes": [
+    {
+      "id": "file:docs/missing.md",
+      "type": "file",
+      "path": "docs/missing.md"
+    },
+    {
+      "id": "file:docs/style.md",
+      "type": "file",
+      "path": "docs/style.md"
+    },
+    {
+      "id": "file:main.go",
+      "type": "file",
+      "path": "main.go"
+    },
+    {
+      "id": "file:packages/web/app.tsx",
+      "type": "file",
+      "path": "packages/web/app.tsx"
+    },
+    {
+      "id": "file:services/api/handlers/user.go",
+      "type": "file",
+      "path": "services/api/handlers/user.go"
+    },
+    {
+      "id": "file:services/api/internal/store/store.go",
+      "type": "file",
+      "path": "services/api/internal/store/store.go"
+    },
+    {
+      "id": "item:.agents/checks/security.md",
+      "type": "item",
+      "path": ".agents/checks/security.md",
+      "name": "security",
+      "kind": "check",
+      "format": "agents",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.agents/skills/dup/SKILL.md",
+      "type": "item",
+      "path": ".agents/skills/dup/SKILL.md",
+      "name": "dup",
+      "kind": "skill",
+      "format": "agents",
+      "activation": "selected",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.agents/skills/lint/SKILL.md",
+      "type": "item",
+      "path": ".agents/skills/lint/SKILL.md",
+      "name": "lint",
+      "kind": "skill",
+      "format": "agents",
+      "activation": "selected",
+      "scope_kind": "globs",
+      "globs": [
+        "**/*.go"
+      ]
+    },
+    {
+      "id": "item:.claude/agents/planner.md",
+      "type": "item",
+      "path": ".claude/agents/planner.md",
+      "name": "planner",
+      "kind": "agent",
+      "format": "claude",
+      "activation": "selected",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/commands/ship.md",
+      "type": "item",
+      "path": ".claude/commands/ship.md",
+      "name": "ship",
+      "kind": "command",
+      "format": "claude",
+      "activation": "manual",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/rules/always.md",
+      "type": "item",
+      "path": ".claude/rules/always.md",
+      "name": "always",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/rules/go-style.md",
+      "type": "item",
+      "path": ".claude/rules/go-style.md",
+      "name": "go-style",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "**/*.go"
+      ]
+    },
+    {
+      "id": "item:.claude/rules/tone-a.md",
+      "type": "item",
+      "path": ".claude/rules/tone-a.md",
+      "name": "tone-a",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/rules/tone-b.md",
+      "type": "item",
+      "path": ".claude/rules/tone-b.md",
+      "name": "tone-b",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/skills/dup/SKILL.md",
+      "type": "item",
+      "path": ".claude/skills/dup/SKILL.md",
+      "name": "dup",
+      "kind": "skill",
+      "format": "claude",
+      "activation": "selected",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.claude/skills/review/SKILL.md",
+      "type": "item",
+      "path": ".claude/skills/review/SKILL.md",
+      "name": "review",
+      "kind": "skill",
+      "format": "claude",
+      "activation": "manual",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.cursor/rules/bare.mdc",
+      "type": "item",
+      "path": ".cursor/rules/bare.mdc",
+      "name": "bare",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "manual",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.cursor/rules/everywhere.mdc",
+      "type": "item",
+      "path": ".cursor/rules/everywhere.mdc",
+      "name": "everywhere",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.cursor/rules/go-style.mdc",
+      "type": "item",
+      "path": ".cursor/rules/go-style.mdc",
+      "name": "go-style",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "**/*.go"
+      ]
+    },
+    {
+      "id": "item:.cursor/rules/model-picks.mdc",
+      "type": "item",
+      "path": ".cursor/rules/model-picks.mdc",
+      "name": "model-picks",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "selected",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.github/agents/triage.agent.md",
+      "type": "item",
+      "path": ".github/agents/triage.agent.md",
+      "name": "triage",
+      "kind": "agent",
+      "format": "copilot",
+      "activation": "selected",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.github/copilot-instructions.md",
+      "type": "item",
+      "path": ".github/copilot-instructions.md",
+      "name": "copilot-instructions.md",
+      "kind": "instruction",
+      "format": "copilot",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:.github/instructions/go-style.instructions.md",
+      "type": "item",
+      "path": ".github/instructions/go-style.instructions.md",
+      "name": "go-style",
+      "kind": "rule",
+      "format": "copilot",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "**/*.go"
+      ]
+    },
+    {
+      "id": "item:AGENTS.md",
+      "type": "item",
+      "path": "AGENTS.md",
+      "name": "AGENTS.md",
+      "kind": "instruction",
+      "format": "agents",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:CLAUDE.md",
+      "type": "item",
+      "path": "CLAUDE.md",
+      "name": "CLAUDE.md",
+      "kind": "instruction",
+      "format": "claude",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:GEMINI.md",
+      "type": "item",
+      "path": "GEMINI.md",
+      "name": "GEMINI.md",
+      "kind": "instruction",
+      "format": "gemini",
+      "activation": "always",
+      "scope_kind": "root"
+    },
+    {
+      "id": "item:broken/.claude/rules/bad.md",
+      "type": "item",
+      "path": "broken/.claude/rules/bad.md",
+      "name": "bad",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "manual",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:broken/.claude/rules/mistyped.md",
+      "type": "item",
+      "path": "broken/.claude/rules/mistyped.md",
+      "name": "mistyped",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "manual",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:broken/.claude/rules/unclosed.md",
+      "type": "item",
+      "path": "broken/.claude/rules/unclosed.md",
+      "name": "unclosed",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "manual",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:broken/.cursor/rules/lenient.mdc",
+      "type": "item",
+      "path": "broken/.cursor/rules/lenient.mdc",
+      "name": "lenient",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "**/*.ts"
+      ]
+    },
+    {
+      "id": "item:packages/web/.agents/skills/ui/SKILL.md",
+      "type": "item",
+      "path": "packages/web/.agents/skills/ui/SKILL.md",
+      "name": "ui",
+      "kind": "skill",
+      "format": "agents",
+      "activation": "selected",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:packages/web/.cursor/BUGBOT.md",
+      "type": "item",
+      "path": "packages/web/.cursor/BUGBOT.md",
+      "name": "BUGBOT",
+      "kind": "check",
+      "format": "cursor",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:packages/web/.cursorrules",
+      "type": "item",
+      "path": "packages/web/.cursorrules",
+      "name": ".cursorrules",
+      "kind": "instruction",
+      "format": "cursor",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:packages/web/.github/copilot-instructions.md",
+      "type": "item",
+      "path": "packages/web/.github/copilot-instructions.md",
+      "name": "copilot-instructions.md",
+      "kind": "instruction",
+      "format": "copilot",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:packages/web/.kiro/steering/design.md",
+      "type": "item",
+      "path": "packages/web/.kiro/steering/design.md",
+      "name": "design",
+      "kind": "rule",
+      "format": "kiro",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "*.tsx"
+      ]
+    },
+    {
+      "id": "item:services/api/.claude/agents/helper.md",
+      "type": "item",
+      "path": "services/api/.claude/agents/helper.md",
+      "name": "helper",
+      "kind": "agent",
+      "format": "claude",
+      "activation": "selected",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:services/api/.claude/rules/http.md",
+      "type": "item",
+      "path": "services/api/.claude/rules/http.md",
+      "name": "http",
+      "kind": "rule",
+      "format": "claude",
+      "activation": "glob",
+      "scope_kind": "globs",
+      "globs": [
+        "handlers/**"
+      ]
+    },
+    {
+      "id": "item:services/api/.cursor/rules/db.mdc",
+      "type": "item",
+      "path": "services/api/.cursor/rules/db.mdc",
+      "name": "db",
+      "kind": "rule",
+      "format": "cursor",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:services/api/.junie/guidelines.md",
+      "type": "item",
+      "path": "services/api/.junie/guidelines.md",
+      "name": "guidelines.md",
+      "kind": "instruction",
+      "format": "junie",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:services/api/AGENTS.md",
+      "type": "item",
+      "path": "services/api/AGENTS.md",
+      "name": "AGENTS.md",
+      "kind": "instruction",
+      "format": "agents",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:services/api/AGENTS.override.md",
+      "type": "item",
+      "path": "services/api/AGENTS.override.md",
+      "name": "AGENTS.override.md",
+      "kind": "instruction",
+      "format": "agents",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "item:services/api/internal/store/CLAUDE.md",
+      "type": "item",
+      "path": "services/api/internal/store/CLAUDE.md",
+      "name": "CLAUDE.md",
+      "kind": "instruction",
+      "format": "claude",
+      "activation": "always",
+      "scope_kind": "subtree"
+    },
+    {
+      "id": "scope:.",
+      "type": "scope",
+      "path": "."
+    },
+    {
+      "id": "scope:broken",
+      "type": "scope",
+      "path": "broken"
+    },
+    {
+      "id": "scope:packages/web",
+      "type": "scope",
+      "path": "packages/web"
+    },
+    {
+      "id": "scope:services/api",
+      "type": "scope",
+      "path": "services/api"
+    },
+    {
+      "id": "scope:services/api/internal/store",
+      "type": "scope",
+      "path": "services/api/internal/store"
+    },
+    {
+      "id": "tool:code-review",
+      "type": "tool",
+      "path": "code-review"
+    }
+  ],
+  "edges": [
+    {
+      "id": "applies-to:item:.agents/skills/lint/SKILL.md-\u003efile:main.go",
+      "kind": "applies-to",
+      "from": "item:.agents/skills/lint/SKILL.md",
+      "to": "file:main.go"
+    },
+    {
+      "id": "applies-to:item:.agents/skills/lint/SKILL.md-\u003efile:services/api/handlers/user.go",
+      "kind": "applies-to",
+      "from": "item:.agents/skills/lint/SKILL.md",
+      "to": "file:services/api/handlers/user.go"
+    },
+    {
+      "id": "applies-to:item:.agents/skills/lint/SKILL.md-\u003efile:services/api/internal/store/store.go",
+      "kind": "applies-to",
+      "from": "item:.agents/skills/lint/SKILL.md",
+      "to": "file:services/api/internal/store/store.go"
+    },
+    {
+      "id": "applies-to:item:.claude/rules/go-style.md-\u003efile:main.go",
+      "kind": "applies-to",
+      "from": "item:.claude/rules/go-style.md",
+      "to": "file:main.go"
+    },
+    {
+      "id": "applies-to:item:.claude/rules/go-style.md-\u003efile:services/api/handlers/user.go",
+      "kind": "applies-to",
+      "from": "item:.claude/rules/go-style.md",
+      "to": "file:services/api/handlers/user.go"
+    },
+    {
+      "id": "applies-to:item:.claude/rules/go-style.md-\u003efile:services/api/internal/store/store.go",
+      "kind": "applies-to",
+      "from": "item:.claude/rules/go-style.md",
+      "to": "file:services/api/internal/store/store.go"
+    },
+    {
+      "id": "applies-to:item:.cursor/rules/go-style.mdc-\u003efile:main.go",
+      "kind": "applies-to",
+      "from": "item:.cursor/rules/go-style.mdc",
+      "to": "file:main.go"
+    },
+    {
+      "id": "applies-to:item:.cursor/rules/go-style.mdc-\u003efile:services/api/handlers/user.go",
+      "kind": "applies-to",
+      "from": "item:.cursor/rules/go-style.mdc",
+      "to": "file:services/api/handlers/user.go"
+    },
+    {
+      "id": "applies-to:item:.cursor/rules/go-style.mdc-\u003efile:services/api/internal/store/store.go",
+      "kind": "applies-to",
+      "from": "item:.cursor/rules/go-style.mdc",
+      "to": "file:services/api/internal/store/store.go"
+    },
+    {
+      "id": "applies-to:item:.github/instructions/go-style.instructions.md-\u003efile:main.go",
+      "kind": "applies-to",
+      "from": "item:.github/instructions/go-style.instructions.md",
+      "to": "file:main.go"
+    },
+    {
+      "id": "applies-to:item:.github/instructions/go-style.instructions.md-\u003efile:services/api/handlers/user.go",
+      "kind": "applies-to",
+      "from": "item:.github/instructions/go-style.instructions.md",
+      "to": "file:services/api/handlers/user.go"
+    },
+    {
+      "id": "applies-to:item:.github/instructions/go-style.instructions.md-\u003efile:services/api/internal/store/store.go",
+      "kind": "applies-to",
+      "from": "item:.github/instructions/go-style.instructions.md",
+      "to": "file:services/api/internal/store/store.go"
+    },
+    {
+      "id": "applies-to:item:packages/web/.kiro/steering/design.md-\u003efile:packages/web/app.tsx",
+      "kind": "applies-to",
+      "from": "item:packages/web/.kiro/steering/design.md",
+      "to": "file:packages/web/app.tsx"
+    },
+    {
+      "id": "applies-to:item:services/api/.claude/rules/http.md-\u003efile:services/api/handlers/user.go",
+      "kind": "applies-to",
+      "from": "item:services/api/.claude/rules/http.md",
+      "to": "file:services/api/handlers/user.go"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.agents/checks/security.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.agents/checks/security.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.agents/skills/dup/SKILL.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.agents/skills/dup/SKILL.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.agents/skills/lint/SKILL.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.agents/skills/lint/SKILL.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/agents/planner.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/agents/planner.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/commands/ship.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/commands/ship.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/rules/always.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/rules/always.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/rules/go-style.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/rules/go-style.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/rules/tone-a.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/rules/tone-a.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/rules/tone-b.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/rules/tone-b.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/skills/dup/SKILL.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/skills/dup/SKILL.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.claude/skills/review/SKILL.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.claude/skills/review/SKILL.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.cursor/rules/bare.mdc",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.cursor/rules/bare.mdc"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.cursor/rules/everywhere.mdc",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.cursor/rules/everywhere.mdc"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.cursor/rules/go-style.mdc",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.cursor/rules/go-style.mdc"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.cursor/rules/model-picks.mdc",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.cursor/rules/model-picks.mdc"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.github/agents/triage.agent.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.github/agents/triage.agent.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.github/copilot-instructions.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.github/copilot-instructions.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:.github/instructions/go-style.instructions.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:.github/instructions/go-style.instructions.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:AGENTS.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:AGENTS.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:CLAUDE.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:CLAUDE.md"
+    },
+    {
+      "id": "contains:scope:.-\u003eitem:GEMINI.md",
+      "kind": "contains",
+      "from": "scope:.",
+      "to": "item:GEMINI.md"
+    },
+    {
+      "id": "contains:scope:broken-\u003eitem:broken/.claude/rules/bad.md",
+      "kind": "contains",
+      "from": "scope:broken",
+      "to": "item:broken/.claude/rules/bad.md"
+    },
+    {
+      "id": "contains:scope:broken-\u003eitem:broken/.claude/rules/mistyped.md",
+      "kind": "contains",
+      "from": "scope:broken",
+      "to": "item:broken/.claude/rules/mistyped.md"
+    },
+    {
+      "id": "contains:scope:broken-\u003eitem:broken/.claude/rules/unclosed.md",
+      "kind": "contains",
+      "from": "scope:broken",
+      "to": "item:broken/.claude/rules/unclosed.md"
+    },
+    {
+      "id": "contains:scope:broken-\u003eitem:broken/.cursor/rules/lenient.mdc",
+      "kind": "contains",
+      "from": "scope:broken",
+      "to": "item:broken/.cursor/rules/lenient.mdc"
+    },
+    {
+      "id": "contains:scope:packages/web-\u003eitem:packages/web/.agents/skills/ui/SKILL.md",
+      "kind": "contains",
+      "from": "scope:packages/web",
+      "to": "item:packages/web/.agents/skills/ui/SKILL.md"
+    },
+    {
+      "id": "contains:scope:packages/web-\u003eitem:packages/web/.cursor/BUGBOT.md",
+      "kind": "contains",
+      "from": "scope:packages/web",
+      "to": "item:packages/web/.cursor/BUGBOT.md"
+    },
+    {
+      "id": "contains:scope:packages/web-\u003eitem:packages/web/.cursorrules",
+      "kind": "contains",
+      "from": "scope:packages/web",
+      "to": "item:packages/web/.cursorrules"
+    },
+    {
+      "id": "contains:scope:packages/web-\u003eitem:packages/web/.github/copilot-instructions.md",
+      "kind": "contains",
+      "from": "scope:packages/web",
+      "to": "item:packages/web/.github/copilot-instructions.md"
+    },
+    {
+      "id": "contains:scope:packages/web-\u003eitem:packages/web/.kiro/steering/design.md",
+      "kind": "contains",
+      "from": "scope:packages/web",
+      "to": "item:packages/web/.kiro/steering/design.md"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/.claude/agents/helper.md",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/.claude/agents/helper.md"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/.claude/rules/http.md",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/.claude/rules/http.md"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/.cursor/rules/db.mdc",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/.cursor/rules/db.mdc"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/.junie/guidelines.md",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/.junie/guidelines.md"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/AGENTS.md",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/AGENTS.md"
+    },
+    {
+      "id": "contains:scope:services/api-\u003eitem:services/api/AGENTS.override.md",
+      "kind": "contains",
+      "from": "scope:services/api",
+      "to": "item:services/api/AGENTS.override.md"
+    },
+    {
+      "id": "contains:scope:services/api/internal/store-\u003eitem:services/api/internal/store/CLAUDE.md",
+      "kind": "contains",
+      "from": "scope:services/api/internal/store",
+      "to": "item:services/api/internal/store/CLAUDE.md"
+    },
+    {
+      "id": "excluded-for:item:.github/instructions/go-style.instructions.md-\u003etool:code-review",
+      "kind": "excluded-for",
+      "from": "item:.github/instructions/go-style.instructions.md",
+      "to": "tool:code-review"
+    },
+    {
+      "id": "imports:file:docs/style.md-\u003eitem:AGENTS.md",
+      "kind": "imports",
+      "from": "file:docs/style.md",
+      "to": "item:AGENTS.md",
+      "status": "cycle",
+      "ref": "../AGENTS.md",
+      "line": 3
+    },
+    {
+      "id": "imports:item:AGENTS.md-\u003efile:docs/missing.md",
+      "kind": "imports",
+      "from": "item:AGENTS.md",
+      "to": "file:docs/missing.md",
+      "status": "missing",
+      "ref": "./docs/missing.md",
+      "line": 3
+    },
+    {
+      "id": "imports:item:AGENTS.md-\u003efile:docs/style.md",
+      "kind": "imports",
+      "from": "item:AGENTS.md",
+      "to": "file:docs/style.md",
+      "status": "resolved",
+      "ref": "docs/style.md",
+      "line": 3
+    },
+    {
+      "id": "imports:item:CLAUDE.md-\u003eitem:AGENTS.md",
+      "kind": "imports",
+      "from": "item:CLAUDE.md",
+      "to": "item:AGENTS.md",
+      "status": "resolved",
+      "ref": "AGENTS.md",
+      "line": 1
+    },
+    {
+      "id": "overrides:item:packages/web/.github/copilot-instructions.md-\u003eitem:.github/copilot-instructions.md",
+      "kind": "overrides",
+      "from": "item:packages/web/.github/copilot-instructions.md",
+      "to": "item:.github/copilot-instructions.md"
+    },
+    {
+      "id": "overrides:item:services/api/AGENTS.md-\u003eitem:AGENTS.md",
+      "kind": "overrides",
+      "from": "item:services/api/AGENTS.md",
+      "to": "item:AGENTS.md"
+    },
+    {
+      "id": "overrides:item:services/api/AGENTS.override.md-\u003eitem:AGENTS.md",
+      "kind": "overrides",
+      "from": "item:services/api/AGENTS.override.md",
+      "to": "item:AGENTS.md"
+    },
+    {
+      "id": "overrides:item:services/api/AGENTS.override.md-\u003eitem:services/api/AGENTS.md",
+      "kind": "overrides",
+      "from": "item:services/api/AGENTS.override.md",
+      "to": "item:services/api/AGENTS.md"
+    },
+    {
+      "id": "overrides:item:services/api/internal/store/CLAUDE.md-\u003eitem:CLAUDE.md",
+      "kind": "overrides",
+      "from": "item:services/api/internal/store/CLAUDE.md",
+      "to": "item:CLAUDE.md"
+    },
+    {
+      "id": "parent-scope:scope:broken-\u003escope:.",
+      "kind": "parent-scope",
+      "from": "scope:broken",
+      "to": "scope:."
+    },
+    {
+      "id": "parent-scope:scope:packages/web-\u003escope:.",
+      "kind": "parent-scope",
+      "from": "scope:packages/web",
+      "to": "scope:."
+    },
+    {
+      "id": "parent-scope:scope:services/api-\u003escope:.",
+      "kind": "parent-scope",
+      "from": "scope:services/api",
+      "to": "scope:."
+    },
+    {
+      "id": "parent-scope:scope:services/api/internal/store-\u003escope:services/api",
+      "kind": "parent-scope",
+      "from": "scope:services/api/internal/store",
+      "to": "scope:services/api"
+    },
+    {
+      "id": "uses-skill:item:.claude/agents/planner.md-\u003eitem:.claude/skills/review/SKILL.md",
+      "kind": "uses-skill",
+      "from": "item:.claude/agents/planner.md",
+      "to": "item:.claude/skills/review/SKILL.md",
+      "ref": "review"
+    },
+    {
+      "id": "uses-skill:item:.claude/agents/planner.md-\u003eitem:packages/web/.agents/skills/ui/SKILL.md",
+      "kind": "uses-skill",
+      "from": "item:.claude/agents/planner.md",
+      "to": "item:packages/web/.agents/skills/ui/SKILL.md",
+      "ref": "ui"
+    },
+    {
+      "id": "uses-skill:item:services/api/.claude/agents/helper.md-\u003eitem:.claude/skills/review/SKILL.md",
+      "kind": "uses-skill",
+      "from": "item:services/api/.claude/agents/helper.md",
+      "to": "item:.claude/skills/review/SKILL.md",
+      "ref": "review"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "same_name_items",
+      "severity": "info",
+      "message": "2 skill items named \"dup\" share the scope .: .agents/skills/dup/SKILL.md, .claude/skills/dup/SKILL.md",
+      "node": "item:.agents/skills/dup/SKILL.md",
+      "related": [
+        "item:.claude/skills/dup/SKILL.md"
+      ]
+    },
+    {
+      "code": "ambiguous_skill",
+      "severity": "warning",
+      "message": "the skill \"dup\" is ambiguous: .agents/skills/dup/SKILL.md, .claude/skills/dup/SKILL.md",
+      "node": "item:.claude/agents/planner.md",
+      "related": [
+        "item:.agents/skills/dup/SKILL.md",
+        "item:.claude/skills/dup/SKILL.md"
+      ]
+    },
+    {
+      "code": "missing_skill",
+      "severity": "warning",
+      "message": "no skill is named \"ghost\"",
+      "node": "item:.claude/agents/planner.md"
+    },
+    {
+      "code": "unreachable_item",
+      "severity": "info",
+      "message": ".claude/commands/ship.md is manual and no item imports or names it: no rule applies it",
+      "node": "item:.claude/commands/ship.md"
+    },
+    {
+      "code": "same_name_items",
+      "severity": "info",
+      "message": "3 rule items named \"go-style\" share the scope .: .claude/rules/go-style.md, .cursor/rules/go-style.mdc, .github/instructions/go-style.instructions.md",
+      "node": "item:.claude/rules/go-style.md",
+      "related": [
+        "item:.cursor/rules/go-style.mdc",
+        "item:.github/instructions/go-style.instructions.md"
+      ]
+    },
+    {
+      "code": "conflicting_frontmatter",
+      "severity": "warning",
+      "message": ".claude/rules/tone-a.md and .claude/rules/tone-b.md share a scope and set model differently",
+      "node": "item:.claude/rules/tone-a.md",
+      "related": [
+        "item:.claude/rules/tone-b.md"
+      ]
+    },
+    {
+      "code": "unreachable_item",
+      "severity": "info",
+      "message": ".cursor/rules/bare.mdc is manual and no item imports or names it: no rule applies it",
+      "node": "item:.cursor/rules/bare.mdc"
+    },
+    {
+      "code": "shadowed_item",
+      "severity": "info",
+      "message": ".github/copilot-instructions.md is shadowed by packages/web/.github/copilot-instructions.md",
+      "node": "item:.github/copilot-instructions.md",
+      "edge": "overrides:item:packages/web/.github/copilot-instructions.md-\u003eitem:.github/copilot-instructions.md",
+      "related": [
+        "item:packages/web/.github/copilot-instructions.md"
+      ]
+    },
+    {
+      "code": "import_cycle",
+      "severity": "error",
+      "message": "import cycle: AGENTS.md -\u003e docs/style.md -\u003e AGENTS.md",
+      "node": "item:AGENTS.md",
+      "edge": "imports:file:docs/style.md-\u003eitem:AGENTS.md",
+      "chain": [
+        "AGENTS.md",
+        "docs/style.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "code": "shadowed_item",
+      "severity": "info",
+      "message": "AGENTS.md is shadowed by services/api/AGENTS.md",
+      "node": "item:AGENTS.md",
+      "edge": "overrides:item:services/api/AGENTS.md-\u003eitem:AGENTS.md",
+      "related": [
+        "item:services/api/AGENTS.md"
+      ]
+    },
+    {
+      "code": "shadowed_item",
+      "severity": "info",
+      "message": "AGENTS.md is shadowed by services/api/AGENTS.override.md",
+      "node": "item:AGENTS.md",
+      "edge": "overrides:item:services/api/AGENTS.override.md-\u003eitem:AGENTS.md",
+      "related": [
+        "item:services/api/AGENTS.override.md"
+      ]
+    },
+    {
+      "code": "unresolved_import",
+      "severity": "error",
+      "message": "AGENTS.md:3: @./docs/missing.md is missing: the file does not exist",
+      "node": "item:AGENTS.md",
+      "edge": "imports:item:AGENTS.md-\u003efile:docs/missing.md",
+      "chain": [
+        "AGENTS.md",
+        "docs/missing.md"
+      ]
+    },
+    {
+      "code": "shadowed_item",
+      "severity": "info",
+      "message": "CLAUDE.md is shadowed by services/api/internal/store/CLAUDE.md",
+      "node": "item:CLAUDE.md",
+      "edge": "overrides:item:services/api/internal/store/CLAUDE.md-\u003eitem:CLAUDE.md",
+      "related": [
+        "item:services/api/internal/store/CLAUDE.md"
+      ]
+    },
+    {
+      "code": "scan_problem",
+      "severity": "warning",
+      "message": "frontmatter: broken/.claude/rules/bad.md: invalid: yaml: line 1: did not find expected ',' or ']'",
+      "node": "item:broken/.claude/rules/bad.md"
+    },
+    {
+      "code": "unreachable_item",
+      "severity": "info",
+      "message": "broken/.claude/rules/bad.md is manual and no item imports or names it: no rule applies it",
+      "node": "item:broken/.claude/rules/bad.md"
+    },
+    {
+      "code": "unreachable_item",
+      "severity": "info",
+      "message": "broken/.claude/rules/mistyped.md is manual and no item imports or names it: no rule applies it",
+      "node": "item:broken/.claude/rules/mistyped.md"
+    },
+    {
+      "code": "scan_problem",
+      "severity": "warning",
+      "message": "frontmatter: broken/.claude/rules/unclosed.md: unclosed: the frontmatter block never closes with ---",
+      "node": "item:broken/.claude/rules/unclosed.md"
+    },
+    {
+      "code": "unreachable_item",
+      "severity": "info",
+      "message": "broken/.claude/rules/unclosed.md is manual and no item imports or names it: no rule applies it",
+      "node": "item:broken/.claude/rules/unclosed.md"
+    },
+    {
+      "code": "glob_matches_no_file",
+      "severity": "warning",
+      "message": "broken/.cursor/rules/lenient.mdc: no file matches [**/*.ts] below broken",
+      "node": "item:broken/.cursor/rules/lenient.mdc"
+    },
+    {
+      "code": "scan_problem",
+      "severity": "warning",
+      "message": "frontmatter: broken/.cursor/rules/lenient.mdc: lenient: yaml: line 2: did not find expected alphabetic or numeric character",
+      "node": "item:broken/.cursor/rules/lenient.mdc"
+    },
+    {
+      "code": "shadowed_item",
+      "severity": "info",
+      "message": "services/api/AGENTS.md is shadowed by services/api/AGENTS.override.md",
+      "node": "item:services/api/AGENTS.md",
+      "edge": "overrides:item:services/api/AGENTS.override.md-\u003eitem:services/api/AGENTS.md",
+      "related": [
+        "item:services/api/AGENTS.override.md"
+      ]
+    }
+  ],
+  "truncated": false,
+  "scan_truncated": false,
+  "files_given": true
+}
