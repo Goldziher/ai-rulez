@@ -1391,6 +1391,7 @@ Every command in the binary. Flags, defaults and examples of each are in the [Co
 | `ai-rulez exposure inventory` | List every artifact a session can see, with its phase, visibility and parse status |
 | `ai-rulez exposure leakage` | Report area terms in the text a session sees at its start (AR9W0, AR9W1) |
 | `ai-rulez generate` | Generate AI assistant rule files from configuration |
+| `ai-rulez graph` | Show the scopes, items and relationships of the repository's agent content |
 | `ai-rulez guard` | Block agent edits to generated files (PreToolUse hook) |
 | `ai-rulez import` | Import content from another format into .ai-rulez/ |
 | `ai-rulez import okf` | Import an OKF bundle into .ai-rulez/ |
@@ -1455,6 +1456,7 @@ Every command in the binary. Flags, defaults and examples of each are in the [Co
 | `ai-rulez remove context` | Remove context |
 | `ai-rulez remove rule` | Remove a rule |
 | `ai-rulez remove skill` | Remove a skill |
+| `ai-rulez resolve` | Show every file that loads for a path, in order, and every one that does not |
 | `ai-rulez review` | Score skills, agents, commands and rules against a rubric, offline or with an LLM judge |
 | `ai-rulez review calibrate` | Measure the judge against a rubric's golden set (needed before gating) |
 | `ai-rulez review explain` | Explain a review code (AR9G0-AR9G9): what it means and how to fix it |

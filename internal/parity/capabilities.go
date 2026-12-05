@@ -468,6 +468,8 @@ func cliOnlyCapabilities() []Capability {
 		only("local-overlay", "the machine-local overlay is per developer; tools reach it through the local argument of the item tools and update_config",
 			"local *"),
 		only("serve", "long-lived process that listens on a socket for scan, resolve, graph and lint requests; an agent talks to the MCP server instead", "serve"),
+		only("graph", "offline graph of the scopes and items a repository carries; the same data is the graph package of the Go API", "graph"),
+		only("resolve", "offline resolution of the context of a path; the same data is the content package of the Go API", "resolve"),
 		only("roles-show", "a presentation of one role; resolve_role returns what the role keeps", "roles show"),
 		only("catalog-diff", "compares two catalogs through git subprocesses", "catalog diff"),
 		only("list-placement", "prints where skills and commands land per harness; generate_outputs dry_run returns the same plan", "list"),

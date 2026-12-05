@@ -177,6 +177,7 @@ func init() {
 	RootCmd.AddCommand(ReviewCmd, RubricCmd)
 	RootCmd.AddCommand(newJudgeCmd(defaultJudgeDeps()))
 	RootCmd.AddCommand(NewShowCmd(), NewEditCmd())
+	RootCmd.AddCommand(newGraphCmd(), newResolveCmd())
 }
 
 // CommandTree returns the finished command tree, for the tools that document it.

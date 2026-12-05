@@ -1,0 +1,57 @@
+flowchart LR
+  nb7d688421672("docs/style.md")
+  nc0898d2eb4a4["rule: .claude/rules/always.md"]
+  nb77c61b8f239["rule: .claude/rules/go-style.md"]
+  nf475b89f8d90["rule: .claude/rules/tone-a.md"]
+  ndc2d2f7bf6dd["rule: .claude/rules/tone-b.md"]
+  n7060bc57db7f["rule: .cursor/rules/everywhere.mdc"]
+  n87a83dcbb694["rule: .cursor/rules/go-style.mdc"]
+  n057803e524df["rule: .cursor/rules/model-picks.mdc"]
+  n94a2b37cc711["instruction: .github/copilot-instructions.md"]
+  n58f1f02b618e["rule: .github/instructions/go-style.instructions.md"]
+  n0fca99089c13["instruction: AGENTS.md"]
+  n4e4c2dfbd9a2["instruction: CLAUDE.md"]
+  n1aa464965983["instruction: GEMINI.md"]
+  n20380ae700a6["rule: services/api/.claude/rules/http.md"]
+  ndd7d62bb5aff["rule: services/api/.cursor/rules/db.mdc"]
+  n14797734c789["instruction: services/api/.junie/guidelines.md"]
+  n3c2a497cccff["instruction: services/api/AGENTS.md"]
+  n20b87812bb81["instruction: services/api/AGENTS.override.md"]
+  n826c5babfa64(["scope: ."])
+  na3c3be8269e0(["scope: services/api"])
+  n826c5babfa64 -->|"contains"| nc0898d2eb4a4
+  n826c5babfa64 -->|"contains"| nb77c61b8f239
+  n826c5babfa64 -->|"contains"| nf475b89f8d90
+  n826c5babfa64 -->|"contains"| ndc2d2f7bf6dd
+  n826c5babfa64 -->|"contains"| n7060bc57db7f
+  n826c5babfa64 -->|"contains"| n87a83dcbb694
+  n826c5babfa64 -->|"contains"| n057803e524df
+  n826c5babfa64 -->|"contains"| n94a2b37cc711
+  n826c5babfa64 -->|"contains"| n58f1f02b618e
+  n826c5babfa64 -->|"contains"| n0fca99089c13
+  n826c5babfa64 -->|"contains"| n4e4c2dfbd9a2
+  n826c5babfa64 -->|"contains"| n1aa464965983
+  na3c3be8269e0 -->|"contains"| n20380ae700a6
+  na3c3be8269e0 -->|"contains"| ndd7d62bb5aff
+  na3c3be8269e0 -->|"contains"| n14797734c789
+  na3c3be8269e0 -->|"contains"| n3c2a497cccff
+  na3c3be8269e0 -->|"contains"| n20b87812bb81
+  nb7d688421672 -->|"imports #40;cycle#41;"| n0fca99089c13
+  n0fca99089c13 -->|"imports"| nb7d688421672
+  n4e4c2dfbd9a2 -->|"imports"| n0fca99089c13
+  n3c2a497cccff -.->|"overrides"| n0fca99089c13
+  n20b87812bb81 -.->|"overrides"| n0fca99089c13
+  n20b87812bb81 -.->|"overrides"| n3c2a497cccff
+  na3c3be8269e0 -->|"parent-scope"| n826c5babfa64
+  classDef scope fill:#eef,stroke:#446
+  class n826c5babfa64,na3c3be8269e0 scope
+  classDef item fill:#fff,stroke:#333
+  class nc0898d2eb4a4,nb77c61b8f239,nf475b89f8d90,ndc2d2f7bf6dd,n7060bc57db7f,n87a83dcbb694,n057803e524df,n94a2b37cc711,n58f1f02b618e,n0fca99089c13,n4e4c2dfbd9a2,n1aa464965983,n20380ae700a6,ndd7d62bb5aff,n14797734c789,n3c2a497cccff,n20b87812bb81 item
+  classDef file fill:#f6f6f6,stroke:#999
+  class nb7d688421672 file
+  classDef diag_error stroke:#d00,stroke-width:3px
+  class nb7d688421672,n0fca99089c13 diag_error
+  classDef diag_warning stroke:#d80,stroke-width:3px
+  class nf475b89f8d90 diag_warning
+  classDef diag_info stroke:#08c,stroke-width:3px
+  class nb77c61b8f239,n94a2b37cc711,n4e4c2dfbd9a2,n3c2a497cccff,n20b87812bb81 diag_info

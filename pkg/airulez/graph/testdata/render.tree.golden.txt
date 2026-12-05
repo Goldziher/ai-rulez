@@ -1,0 +1,91 @@
+scope .
+  check security .agents/checks/security.md [always]
+  skill dup .agents/skills/dup/SKILL.md [selected]
+    ! info same_name_items: 2 skill items named "dup" share the scope .: .agents/skills/dup/SKILL.md, .claude/skills/dup/SKILL.md
+  skill lint .agents/skills/lint/SKILL.md [selected] globs="**/*.go"
+    -> applies-to main.go
+    -> applies-to services/api/handlers/user.go
+    -> applies-to services/api/internal/store/store.go
+  agent planner .claude/agents/planner.md [selected]
+    -> uses-skill .claude/skills/review/SKILL.md
+    -> uses-skill packages/web/.agents/skills/ui/SKILL.md
+    ! warning ambiguous_skill: the skill "dup" is ambiguous: .agents/skills/dup/SKILL.md, .claude/skills/dup/SKILL.md
+    ! warning missing_skill: no skill is named "ghost"
+  command ship .claude/commands/ship.md [manual]
+    ! info unreachable_item: .claude/commands/ship.md is manual and no item imports or names it: no rule applies it
+  rule always .claude/rules/always.md [always]
+  rule go-style .claude/rules/go-style.md [glob] globs="**/*.go"
+    -> applies-to main.go
+    -> applies-to services/api/handlers/user.go
+    -> applies-to services/api/internal/store/store.go
+    ! info same_name_items: 3 rule items named "go-style" share the scope .: .claude/rules/go-style.md, .cursor/rules/go-style.mdc, .github/instructions/go-style.instructions.md
+  rule tone-a .claude/rules/tone-a.md [always]
+    ! warning conflicting_frontmatter: .claude/rules/tone-a.md and .claude/rules/tone-b.md share a scope and set model differently
+  rule tone-b .claude/rules/tone-b.md [always]
+  skill dup .claude/skills/dup/SKILL.md [selected]
+  skill review .claude/skills/review/SKILL.md [manual]
+  rule bare .cursor/rules/bare.mdc [manual]
+    ! info unreachable_item: .cursor/rules/bare.mdc is manual and no item imports or names it: no rule applies it
+  rule everywhere .cursor/rules/everywhere.mdc [always]
+  rule go-style .cursor/rules/go-style.mdc [glob] globs="**/*.go"
+    -> applies-to main.go
+    -> applies-to services/api/handlers/user.go
+    -> applies-to services/api/internal/store/store.go
+  rule model-picks .cursor/rules/model-picks.mdc [selected]
+  agent triage .github/agents/triage.agent.md [selected]
+  instruction .github/copilot-instructions.md [always]
+    ! info shadowed_item: .github/copilot-instructions.md is shadowed by packages/web/.github/copilot-instructions.md
+  rule go-style .github/instructions/go-style.instructions.md [glob] globs="**/*.go"
+    -> applies-to main.go
+    -> applies-to services/api/handlers/user.go
+    -> applies-to services/api/internal/store/store.go
+    -> excluded-for tool code-review
+  instruction AGENTS.md [always]
+    -> imports docs/missing.md (missing) line 3
+    -> imports docs/style.md (resolved) line 3
+    ! error import_cycle: import cycle: AGENTS.md -> docs/style.md -> AGENTS.md
+    ! info shadowed_item: AGENTS.md is shadowed by services/api/AGENTS.md
+    ! info shadowed_item: AGENTS.md is shadowed by services/api/AGENTS.override.md
+    ! error unresolved_import: AGENTS.md:3: @./docs/missing.md is missing: the file does not exist
+  instruction CLAUDE.md [always]
+    -> imports AGENTS.md (resolved) line 1
+    ! info shadowed_item: CLAUDE.md is shadowed by services/api/internal/store/CLAUDE.md
+  instruction GEMINI.md [always]
+  scope broken
+    rule bad broken/.claude/rules/bad.md [manual]
+      ! warning scan_problem: frontmatter: broken/.claude/rules/bad.md: invalid: yaml: line 1: did not find expected ',' or ']'
+      ! info unreachable_item: broken/.claude/rules/bad.md is manual and no item imports or names it: no rule applies it
+    rule mistyped broken/.claude/rules/mistyped.md [manual]
+      ! info unreachable_item: broken/.claude/rules/mistyped.md is manual and no item imports or names it: no rule applies it
+    rule unclosed broken/.claude/rules/unclosed.md [manual]
+      ! warning scan_problem: frontmatter: broken/.claude/rules/unclosed.md: unclosed: the frontmatter block never closes with ---
+      ! info unreachable_item: broken/.claude/rules/unclosed.md is manual and no item imports or names it: no rule applies it
+    rule lenient broken/.cursor/rules/lenient.mdc [glob] globs="**/*.ts"
+      ! warning glob_matches_no_file: broken/.cursor/rules/lenient.mdc: no file matches [**/*.ts] below broken
+      ! warning scan_problem: frontmatter: broken/.cursor/rules/lenient.mdc: lenient: yaml: line 2: did not find expected alphabetic or numeric character
+  scope packages/web
+    skill ui packages/web/.agents/skills/ui/SKILL.md [selected]
+    check BUGBOT packages/web/.cursor/BUGBOT.md [always]
+    instruction packages/web/.cursorrules [always]
+    instruction packages/web/.github/copilot-instructions.md [always]
+      -> overrides .github/copilot-instructions.md
+    rule design packages/web/.kiro/steering/design.md [glob] globs="*.tsx"
+      -> applies-to packages/web/app.tsx
+  scope services/api
+    agent helper services/api/.claude/agents/helper.md [selected]
+      -> uses-skill .claude/skills/review/SKILL.md
+    rule http services/api/.claude/rules/http.md [glob] globs="handlers/**"
+      -> applies-to services/api/handlers/user.go
+    rule db services/api/.cursor/rules/db.mdc [always]
+    instruction services/api/.junie/guidelines.md [always]
+    instruction services/api/AGENTS.md [always]
+      -> overrides AGENTS.md
+      ! info shadowed_item: services/api/AGENTS.md is shadowed by services/api/AGENTS.override.md
+    instruction services/api/AGENTS.override.md [always]
+      -> overrides AGENTS.md
+      -> overrides services/api/AGENTS.md
+    scope services/api/internal/store
+      instruction services/api/internal/store/CLAUDE.md [always]
+        -> overrides CLAUDE.md
+file docs/style.md
+  -> imports AGENTS.md (cycle) line 3

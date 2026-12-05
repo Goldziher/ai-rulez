@@ -1,0 +1,132 @@
+flowchart LR
+  na77d795216e7("docs/missing.md")
+  nb7d688421672("docs/style.md")
+  n0aceef28746c("main.go")
+  n9ffb18a9ed2d("packages/web/app.tsx")
+  n5483591bcf0f("services/api/handlers/user.go")
+  n0a8ca03137d1("services/api/internal/store/store.go")
+  nbc40566b043a["check: .agents/checks/security.md"]
+  n270e527d6c38["skill: .agents/skills/dup/SKILL.md"]
+  nf30a920bf815["skill: .agents/skills/lint/SKILL.md"]
+  n85a4c5fb6947["agent: .claude/agents/planner.md"]
+  nfb4382495b7c["command: .claude/commands/ship.md"]
+  nc0898d2eb4a4["rule: .claude/rules/always.md"]
+  nb77c61b8f239["rule: .claude/rules/go-style.md"]
+  nf475b89f8d90["rule: .claude/rules/tone-a.md"]
+  ndc2d2f7bf6dd["rule: .claude/rules/tone-b.md"]
+  n0cb2ad71710a["skill: .claude/skills/dup/SKILL.md"]
+  nfebcfa9992da["skill: .claude/skills/review/SKILL.md"]
+  n523e26054866["rule: .cursor/rules/bare.mdc"]
+  n7060bc57db7f["rule: .cursor/rules/everywhere.mdc"]
+  n87a83dcbb694["rule: .cursor/rules/go-style.mdc"]
+  n057803e524df["rule: .cursor/rules/model-picks.mdc"]
+  n2ad6b8ae439e["agent: .github/agents/triage.agent.md"]
+  n94a2b37cc711["instruction: .github/copilot-instructions.md"]
+  n58f1f02b618e["rule: .github/instructions/go-style.instructions.md"]
+  n0fca99089c13["instruction: AGENTS.md"]
+  n4e4c2dfbd9a2["instruction: CLAUDE.md"]
+  n1aa464965983["instruction: GEMINI.md"]
+  nec7aba923eff["rule: broken/.claude/rules/bad.md"]
+  n4c671034233c["rule: broken/.claude/rules/mistyped.md"]
+  n0e91c0be1ba7["rule: broken/.claude/rules/unclosed.md"]
+  na83d0869fc2d["rule: broken/.cursor/rules/lenient.mdc"]
+  nceaa4172c143["skill: packages/web/.agents/skills/ui/SKILL.md"]
+  ne848119f3d5b["check: packages/web/.cursor/BUGBOT.md"]
+  n0e8eb2400f0f["instruction: packages/web/.cursorrules"]
+  nd3a52aed431b["instruction: packages/web/.github/copilot-instructions.md"]
+  na79c9a27db60["rule: packages/web/.kiro/steering/design.md"]
+  n7a0f9f744764["agent: services/api/.claude/agents/helper.md"]
+  n20380ae700a6["rule: services/api/.claude/rules/http.md"]
+  ndd7d62bb5aff["rule: services/api/.cursor/rules/db.mdc"]
+  n14797734c789["instruction: services/api/.junie/guidelines.md"]
+  n3c2a497cccff["instruction: services/api/AGENTS.md"]
+  n20b87812bb81["instruction: services/api/AGENTS.override.md"]
+  n97dacb2a9bce["instruction: services/api/internal/store/CLAUDE.md"]
+  n826c5babfa64(["scope: ."])
+  n764f4d27e3ce(["scope: broken"])
+  nfcead2b8d074(["scope: packages/web"])
+  na3c3be8269e0(["scope: services/api"])
+  n3957f9437ecf(["scope: services/api/internal/store"])
+  nea29353b79aa{{"tool: code-review"}}
+  nf30a920bf815 -.->|"applies-to"| n0aceef28746c
+  nf30a920bf815 -.->|"applies-to"| n5483591bcf0f
+  nf30a920bf815 -.->|"applies-to"| n0a8ca03137d1
+  nb77c61b8f239 -.->|"applies-to"| n0aceef28746c
+  nb77c61b8f239 -.->|"applies-to"| n5483591bcf0f
+  nb77c61b8f239 -.->|"applies-to"| n0a8ca03137d1
+  n87a83dcbb694 -.->|"applies-to"| n0aceef28746c
+  n87a83dcbb694 -.->|"applies-to"| n5483591bcf0f
+  n87a83dcbb694 -.->|"applies-to"| n0a8ca03137d1
+  n58f1f02b618e -.->|"applies-to"| n0aceef28746c
+  n58f1f02b618e -.->|"applies-to"| n5483591bcf0f
+  n58f1f02b618e -.->|"applies-to"| n0a8ca03137d1
+  na79c9a27db60 -.->|"applies-to"| n9ffb18a9ed2d
+  n20380ae700a6 -.->|"applies-to"| n5483591bcf0f
+  n826c5babfa64 -->|"contains"| nbc40566b043a
+  n826c5babfa64 -->|"contains"| n270e527d6c38
+  n826c5babfa64 -->|"contains"| nf30a920bf815
+  n826c5babfa64 -->|"contains"| n85a4c5fb6947
+  n826c5babfa64 -->|"contains"| nfb4382495b7c
+  n826c5babfa64 -->|"contains"| nc0898d2eb4a4
+  n826c5babfa64 -->|"contains"| nb77c61b8f239
+  n826c5babfa64 -->|"contains"| nf475b89f8d90
+  n826c5babfa64 -->|"contains"| ndc2d2f7bf6dd
+  n826c5babfa64 -->|"contains"| n0cb2ad71710a
+  n826c5babfa64 -->|"contains"| nfebcfa9992da
+  n826c5babfa64 -->|"contains"| n523e26054866
+  n826c5babfa64 -->|"contains"| n7060bc57db7f
+  n826c5babfa64 -->|"contains"| n87a83dcbb694
+  n826c5babfa64 -->|"contains"| n057803e524df
+  n826c5babfa64 -->|"contains"| n2ad6b8ae439e
+  n826c5babfa64 -->|"contains"| n94a2b37cc711
+  n826c5babfa64 -->|"contains"| n58f1f02b618e
+  n826c5babfa64 -->|"contains"| n0fca99089c13
+  n826c5babfa64 -->|"contains"| n4e4c2dfbd9a2
+  n826c5babfa64 -->|"contains"| n1aa464965983
+  n764f4d27e3ce -->|"contains"| nec7aba923eff
+  n764f4d27e3ce -->|"contains"| n4c671034233c
+  n764f4d27e3ce -->|"contains"| n0e91c0be1ba7
+  n764f4d27e3ce -->|"contains"| na83d0869fc2d
+  nfcead2b8d074 -->|"contains"| nceaa4172c143
+  nfcead2b8d074 -->|"contains"| ne848119f3d5b
+  nfcead2b8d074 -->|"contains"| n0e8eb2400f0f
+  nfcead2b8d074 -->|"contains"| nd3a52aed431b
+  nfcead2b8d074 -->|"contains"| na79c9a27db60
+  na3c3be8269e0 -->|"contains"| n7a0f9f744764
+  na3c3be8269e0 -->|"contains"| n20380ae700a6
+  na3c3be8269e0 -->|"contains"| ndd7d62bb5aff
+  na3c3be8269e0 -->|"contains"| n14797734c789
+  na3c3be8269e0 -->|"contains"| n3c2a497cccff
+  na3c3be8269e0 -->|"contains"| n20b87812bb81
+  n3957f9437ecf -->|"contains"| n97dacb2a9bce
+  n58f1f02b618e -.->|"excluded-for"| nea29353b79aa
+  nb7d688421672 -->|"imports #40;cycle#41;"| n0fca99089c13
+  n0fca99089c13 -->|"imports #40;missing#41;"| na77d795216e7
+  n0fca99089c13 -->|"imports"| nb7d688421672
+  n4e4c2dfbd9a2 -->|"imports"| n0fca99089c13
+  nd3a52aed431b -.->|"overrides"| n94a2b37cc711
+  n3c2a497cccff -.->|"overrides"| n0fca99089c13
+  n20b87812bb81 -.->|"overrides"| n0fca99089c13
+  n20b87812bb81 -.->|"overrides"| n3c2a497cccff
+  n97dacb2a9bce -.->|"overrides"| n4e4c2dfbd9a2
+  n764f4d27e3ce -->|"parent-scope"| n826c5babfa64
+  nfcead2b8d074 -->|"parent-scope"| n826c5babfa64
+  na3c3be8269e0 -->|"parent-scope"| n826c5babfa64
+  n3957f9437ecf -->|"parent-scope"| na3c3be8269e0
+  n85a4c5fb6947 -->|"uses-skill"| nfebcfa9992da
+  n85a4c5fb6947 -->|"uses-skill"| nceaa4172c143
+  n7a0f9f744764 -->|"uses-skill"| nfebcfa9992da
+  classDef scope fill:#eef,stroke:#446
+  class n826c5babfa64,n764f4d27e3ce,nfcead2b8d074,na3c3be8269e0,n3957f9437ecf scope
+  classDef item fill:#fff,stroke:#333
+  class nbc40566b043a,n270e527d6c38,nf30a920bf815,n85a4c5fb6947,nfb4382495b7c,nc0898d2eb4a4,nb77c61b8f239,nf475b89f8d90,ndc2d2f7bf6dd,n0cb2ad71710a,nfebcfa9992da,n523e26054866,n7060bc57db7f,n87a83dcbb694,n057803e524df,n2ad6b8ae439e,n94a2b37cc711,n58f1f02b618e,n0fca99089c13,n4e4c2dfbd9a2,n1aa464965983,nec7aba923eff,n4c671034233c,n0e91c0be1ba7,na83d0869fc2d,nceaa4172c143,ne848119f3d5b,n0e8eb2400f0f,nd3a52aed431b,na79c9a27db60,n7a0f9f744764,n20380ae700a6,ndd7d62bb5aff,n14797734c789,n3c2a497cccff,n20b87812bb81,n97dacb2a9bce item
+  classDef file fill:#f6f6f6,stroke:#999
+  class na77d795216e7,nb7d688421672,n0aceef28746c,n9ffb18a9ed2d,n5483591bcf0f,n0a8ca03137d1 file
+  classDef tool fill:#fef,stroke:#848
+  class nea29353b79aa tool
+  classDef diag_error stroke:#d00,stroke-width:3px
+  class na77d795216e7,nb7d688421672,n0fca99089c13 diag_error
+  classDef diag_warning stroke:#d80,stroke-width:3px
+  class n85a4c5fb6947,nf475b89f8d90,nec7aba923eff,n0e91c0be1ba7,na83d0869fc2d diag_warning
+  classDef diag_info stroke:#08c,stroke-width:3px
+  class n270e527d6c38,nfb4382495b7c,nb77c61b8f239,n523e26054866,n94a2b37cc711,n4e4c2dfbd9a2,n4c671034233c,nd3a52aed431b,n3c2a497cccff,n20b87812bb81,n97dacb2a9bce diag_info
