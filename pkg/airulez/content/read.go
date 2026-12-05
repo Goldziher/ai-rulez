@@ -58,14 +58,14 @@ func (s *scanner) load(name string) *fileRead {
 		return &fileRead{final: final, err: errors.New("not a regular file")}
 	}
 	r := &fileRead{final: final, size: info.Size()}
-	f, err := s.ws.Open(final)
+	f, err := workspace.OpenConfined(s.ws, final)
 	if err != nil {
 		r.err = err
 		return r
 	}
 	defer f.Close() //nolint:errcheck // read-only
-	// A parent directory swapped for a symlink between Lstat and Open would make
-	// the open follow it out of the root; the handle must be the file Lstat saw.
+	// The open is confined to the root, so a parent swapped for a link cannot lead
+	// out of it; the handle must also be the file Lstat saw.
 	if opened, statErr := f.Stat(); statErr != nil || !sameFile(info, opened) {
 		r.err = errors.New("the file changed while it was read")
 		return r

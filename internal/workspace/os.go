@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -114,6 +115,28 @@ func tracksProject(ctx context.Context, git gitutil.Git, repo, project string) b
 func IsDisk(ws Workspace) bool {
 	w, ok := ws.(*fsWorkspace)
 	return ok && w.reach
+}
+
+// OpenConfined opens name as ws.Open does, but on a workspace over the real file
+// system through a handle on the root, so that no component of name, a symlink
+// that is followed included, can lead out of the root, even when a parent
+// directory is swapped for a link after the caller checked the path. Any other
+// workspace is immutable and opens as usual.
+func OpenConfined(ws Workspace, name string) (fs.File, error) {
+	w, ok := ws.(*fsWorkspace)
+	if !ok || !w.reach {
+		return ws.Open(name) //nolint:wrapcheck // the caller reports the file system's error
+	}
+	root, err := os.OpenRoot(w.root)
+	if err != nil {
+		return nil, oops.With("path", w.root).Wrapf(err, "open the workspace root")
+	}
+	defer root.Close() //nolint:errcheck // read-only; an opened file outlives its root handle
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, oops.With("path", name).Wrapf(err, "open within the workspace root")
+	}
+	return f, nil
 }
 
 // rooted is a Workspace that reports another root.
