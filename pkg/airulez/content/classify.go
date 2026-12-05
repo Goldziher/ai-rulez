@@ -39,19 +39,25 @@ type namedFile struct {
 // reviewFiles are the files that carry code-review checks: one file per check
 // below a checks directory, and the aggregate review files of the review tools.
 // The directory a check file belongs to is the directory above its tool directory.
-var reviewFiles = []namedFile{
-	{path: ".cursor/BUGBOT.md", kind: KindCheck, format: "cursor"},
-	{path: ".qwen/review-rules.md", kind: KindCheck, format: "qwen"},
-	{path: ".rovodev/.review-agent.md", kind: KindCheck, format: "rovodev"},
-	{path: "REVIEW.md", kind: KindCheck, format: "kilo"},
+func reviewFiles() []namedFile {
+	return []namedFile{
+		{path: ".cursor/BUGBOT.md", kind: KindCheck, format: "cursor"},
+		{path: ".qwen/review-rules.md", kind: KindCheck, format: "qwen"},
+		{path: ".rovodev/.review-agent.md", kind: KindCheck, format: "rovodev"},
+		{path: "REVIEW.md", kind: KindCheck, format: "kilo"},
+	}
 }
 
 // checkDirs hold one check per Markdown file.
-var checkDirs = []namedFile{{path: ".agents/checks", kind: KindCheck, format: formatAgents}}
+func checkDirs() []namedFile {
+	return []namedFile{{path: ".agents/checks", kind: KindCheck, format: formatAgents}}
+}
 
 // overrideFiles are instruction files that take precedence over the plain file
 // of their directory.
-var overrideFiles = []namedFile{{path: "AGENTS.override.md", kind: KindInstruction, format: formatAgents, override: true}}
+func overrideFiles() []namedFile {
+	return []namedFile{{path: "AGENTS.override.md", kind: KindInstruction, format: formatAgents, override: true}}
+}
 
 // discover recognizes the units of the listing: repoindex's conventions first,
 // then the instruction files the importer knows and the review files above.
@@ -115,9 +121,9 @@ func extraMatchers() extras {
 		}
 		e.files = append(e.files, namedFile{path: f.Path, kind: KindInstruction, format: format})
 	}
-	e.files = append(e.files, overrideFiles...)
-	e.files = append(e.files, reviewFiles...)
-	e.dirs = checkDirs
+	e.files = append(e.files, overrideFiles()...)
+	e.files = append(e.files, reviewFiles()...)
+	e.dirs = checkDirs()
 	return e
 }
 
