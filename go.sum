@@ -387,8 +387,8 @@ github.com/transparency-dev/formats v0.1.1 h1:4bVHJc+KdBgpA1OJD1yjI+g0i5Z1graCpp
 github.com/transparency-dev/formats v0.1.1/go.mod h1:qtZ8goRuJ8FTBG9c9+Bj0rn2rUG7eG/AUTkr+Aw3jFw=
 github.com/transparency-dev/merkle v0.0.2 h1:Q9nBoQcZcgPamMkGn7ghV8XiTZ/kRxn1yCG81+twTK4=
 github.com/transparency-dev/merkle v0.0.2/go.mod h1:pqSy+OXefQ1EDUVmAJ8MUhHB9TXGuzVAT58PqBoHz1A=
-github.com/xberg-io/liter-llm/packages/go/v2 v2.8.1 h1:Iuzif2iSZUa4f/KMbt5WBERxNjlsDclVqX0qEBZMsPU=
-github.com/xberg-io/liter-llm/packages/go/v2 v2.8.1/go.mod h1:BgNtxilxCkgbMoX0HvBqsYKbtf3Uc2oSxWeDU2ofYaQ=
+github.com/xberg-io/liter-llm/packages/go/v2 v2.9.0 h1:WYRvuuDVa3bsZ9X6/7whJ28VeCCPnOcmwiKefiPs0WE=
+github.com/xberg-io/liter-llm/packages/go/v2 v2.9.0/go.mod h1:BgNtxilxCkgbMoX0HvBqsYKbtf3Uc2oSxWeDU2ofYaQ=
 github.com/xeipuuv/gojsonpointer v0.0.0-20180127040702-4e3ac2762d5f h1:J9EGpcZtP0E/raorCMxlFGSTBrsSlaDGf3jU/qvAE2c=
 github.com/xeipuuv/gojsonpointer v0.0.0-20180127040702-4e3ac2762d5f/go.mod h1:N2zxlSyiKSe5eX1tZViRH5QA0qijqEDrYZiPEAiq3wU=
 github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 h1:EzJWgHovont7NscjpAxXsDA8S8BMYve8Y5+7cuRE7R0=
