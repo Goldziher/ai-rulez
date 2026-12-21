@@ -1,9 +1,13 @@
 package serve
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"net"
 	"os"
 	"path/filepath"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/samber/oops"
@@ -12,12 +16,18 @@ import (
 // socketMode is the permission of the Unix socket: its owner only.
 const socketMode = 0o600
 
-// privateDirPattern names the owner-only directory a socket is created in before it is moved into place, and
-// privateSocketName the socket inside it; both are short because a Unix socket path is limited to about 104 bytes.
+// The socket is bound inside an owner-only staging directory before it is published; the names are short because a
+// Unix socket path is limited to about 104 bytes and the staged path counts toward that limit.
 const (
-	privateDirPattern = ".ars-"
-	privateSocketName = "s"
+	stagingDirPrefix  = ".s"
+	stagingSocketName = "s"
+	stagingDirMode    = 0o700
+	stagingSuffixLen  = 2
+	stagingAttempts   = 8
 )
+
+// maxSocketPath is the longest Unix socket path the platform accepts.
+func maxSocketPath() int { return len(syscall.RawSockaddrUnix{}.Path) - 1 }
 
 // probeTimeout bounds the check that a socket path is held by a live service.
 const probeTimeout = 500 * time.Millisecond
@@ -25,8 +35,9 @@ const probeTimeout = 500 * time.Millisecond
 // ListenUnix binds the Unix socket path with owner-only permissions. A stale socket left by a service that died is
 // replaced; a live one, or any other kind of file, is refused. Closing the listener removes the socket.
 //
-// The socket is created inside a private directory, restricted with a chmod and only then renamed to path, so it is
-// never reachable by another user and the path appears only once the socket is listening.
+// The socket is created inside a private directory, restricted with a chmod and only then linked to path, so it is
+// never reachable by another user, the path appears only once the socket is listening, and a competing start cannot
+// replace an endpoint another service published first.
 func ListenUnix(path string) (net.Listener, error) {
 	return listenUnix(path, net.Listen)
 }
@@ -37,24 +48,50 @@ func listenUnix(path string, listen func(network, address string) (net.Listener,
 	if err != nil {
 		return nil, oops.With("path", path).Wrapf(err, "resolve the socket path")
 	}
+	if len(abs) > maxSocketPath() {
+		return nil, oops.With("path", abs).Errorf("the socket path is %d bytes; the limit is %d", len(abs), maxSocketPath())
+	}
 	if err := clearStaleSocket(abs); err != nil {
 		return nil, err
 	}
-	dir, err := os.MkdirTemp(filepath.Dir(abs), privateDirPattern)
+	dir, err := makeStagingDir(filepath.Dir(abs))
 	if err != nil {
 		return nil, oops.With("path", abs).Wrapf(err, "create a private directory for the socket")
 	}
 	l, err := bindPrivately(dir, abs, listen)
 	if err != nil {
-		_ = os.Remove(dir) //nolint:errcheck // the bind error is what matters
+		_ = os.RemoveAll(dir) //nolint:errcheck // the bind error is what matters
 		return nil, err
 	}
 	return &socketListener{Listener: l, path: abs, dir: dir}, nil
 }
 
-// bindPrivately listens inside dir (owner-only by MkdirTemp), restricts the socket and moves it to abs.
+// makeStagingDir creates a new owner-only directory with a short random name inside parent.
+func makeStagingDir(parent string) (string, error) {
+	var lastErr error
+	for range stagingAttempts {
+		suffix := make([]byte, stagingSuffixLen)
+		if _, err := rand.Read(suffix); err != nil {
+			return "", err
+		}
+		dir := filepath.Join(parent, stagingDirPrefix+hex.EncodeToString(suffix))
+		lastErr = os.Mkdir(dir, stagingDirMode)
+		if lastErr == nil {
+			return dir, nil
+		}
+		if !os.IsExist(lastErr) {
+			break
+		}
+	}
+	return "", lastErr
+}
+
+// bindPrivately listens inside dir, restricts the socket and links it to abs without replacing an existing entry.
 func bindPrivately(dir, abs string, listen func(network, address string) (net.Listener, error)) (net.Listener, error) {
-	private := filepath.Join(dir, privateSocketName)
+	private := filepath.Join(dir, stagingSocketName)
+	if len(private) > maxSocketPath() {
+		return nil, oops.With("path", abs).Errorf("the socket path is too long to stage a private socket beside it (%d bytes; the limit is %d)", len(private), maxSocketPath())
+	}
 	l, err := listen("unix", private)
 	if err != nil {
 		return nil, oops.With("path", abs).Wrapf(err, "listen on the socket")
@@ -66,10 +103,11 @@ func bindPrivately(dir, abs string, listen func(network, address string) (net.Li
 		_ = l.Close() //nolint:errcheck // the chmod error is what matters
 		return nil, oops.With("path", abs).Wrapf(err, "restrict the socket to its owner")
 	}
-	if err := os.Rename(private, abs); err != nil {
-		_ = l.Close() //nolint:errcheck // the rename error is what matters
-		return nil, oops.With("path", abs).Wrapf(err, "move the socket into place")
+	if err := os.Link(private, abs); err != nil {
+		_ = l.Close() //nolint:errcheck // the link error is what matters
+		return nil, oops.With("path", abs).Wrapf(err, "publish the socket")
 	}
+	_ = os.Remove(private) //nolint:errcheck // the published link keeps the socket reachable
 	return l, nil
 }
 
@@ -93,18 +131,27 @@ func clearStaleSocket(abs string) error {
 	return nil
 }
 
-// socketListener removes the socket and its private directory when the listener closes.
+// socketListener removes the socket and its staging directory when the listener closes.
 type socketListener struct {
 	net.Listener
 	path string
 	dir  string
+	once sync.Once
 }
 
-// Close stops listening and removes the socket file and the private directory it was created in.
+// Addr returns the published socket address, not the staging path the socket was bound at.
+func (s *socketListener) Addr() net.Addr {
+	return &net.UnixAddr{Name: s.path, Net: "unix"}
+}
+
+// Close stops listening and removes the socket file and the staging directory. Only the first call touches the
+// filesystem, so a late second call cannot remove a socket a replacement service published at the same path.
 func (s *socketListener) Close() error {
 	err := s.Listener.Close()
-	_ = os.Remove(s.path) //nolint:errcheck // already gone when another process replaced it
-	_ = os.Remove(s.dir)  //nolint:errcheck // already gone when closed twice
+	s.once.Do(func() {
+		_ = os.Remove(s.path)   //nolint:errcheck // already gone when another process replaced it
+		_ = os.RemoveAll(s.dir) //nolint:errcheck // best-effort removal of the directory this listener created
+	})
 	return err
 }
 
