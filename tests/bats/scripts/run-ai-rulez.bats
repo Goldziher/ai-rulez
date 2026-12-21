@@ -359,7 +359,7 @@ cached_binary() {
   write_checksums
   mkdir -p "$BATS_TEST_TMPDIR/pwsh"
   printf '%s\n' '#!/bin/sh' 'echo "powershell $*" >>"$PWSH_LOG"' \
-    'cp -R "$STAGE/." "$6"' >"$BATS_TEST_TMPDIR/pwsh/powershell.exe"
+    'cp -R "$STAGE/." "$AI_RULEZ_DEST"' >"$BATS_TEST_TMPDIR/pwsh/powershell.exe"
   printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$2"' >"$BATS_TEST_TMPDIR/pwsh/cygpath"
   chmod +x "$BATS_TEST_TMPDIR/pwsh/powershell.exe" "$BATS_TEST_TMPDIR/pwsh/cygpath"
   export PWSH_LOG="$BATS_TEST_TMPDIR/pwsh.log" STAGE="$BATS_TEST_TMPDIR/stage"
@@ -369,7 +369,7 @@ cached_binary() {
 
   xberg_assert_status 0
   xberg_assert_output_contains "fake ai-rulez: [generate]"
-  grep -q "Expand-Archive" "$PWSH_LOG"
+  grep -q "Expand-Archive -LiteralPath \$env:AI_RULEZ_ZIP" "$PWSH_LOG"
   [ -x "$(cached_binary windows-amd64 .exe)" ]
 }
 
