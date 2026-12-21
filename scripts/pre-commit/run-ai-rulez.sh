@@ -109,11 +109,14 @@ else
     fi
 
     if [[ "$ext" == "zip" ]]; then
-      command -v unzip >/dev/null 2>&1 || {
+      if command -v unzip >/dev/null 2>&1; then
+        unzip -q "$archive_path" -d "$tmp_dir"
+      elif tar --version 2>/dev/null | grep -q bsdtar; then
+        tar -xf "$archive_path" -C "$tmp_dir"
+      else
         echo "unzip is required to extract ai-rulez" >&2
         exit 1
-      }
-      unzip -q "$archive_path" -d "$tmp_dir"
+      fi
     else
       tar -xzf "$archive_path" -C "$tmp_dir"
     fi
