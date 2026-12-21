@@ -113,6 +113,10 @@ else
         unzip -q "$archive_path" -d "$tmp_dir"
       elif tar --version 2>/dev/null | grep -q bsdtar; then
         tar -xf "$archive_path" -C "$tmp_dir"
+      elif command -v powershell.exe >/dev/null 2>&1 && command -v cygpath >/dev/null 2>&1; then
+        powershell.exe -NoProfile -NonInteractive -Command \
+          'Expand-Archive -LiteralPath $args[0] -DestinationPath $args[1] -Force' \
+          "$(cygpath -w "$archive_path")" "$(cygpath -w "$tmp_dir")"
       else
         echo "unzip is required to extract ai-rulez" >&2
         exit 1

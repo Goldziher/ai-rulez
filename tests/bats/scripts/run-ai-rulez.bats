@@ -352,6 +352,27 @@ cached_binary() {
   [ -x "$(cached_binary windows-amd64 .exe)" ]
 }
 
+@test "windows without unzip or a bsdtar extracts the zip with PowerShell" {
+  BATS_FILE_TMPDIR="$BATS_TEST_TMPDIR" xberg_shadow_system_path_without ai-rulez unzip tar
+  export FAKE_UNAME_S="MSYS_NT-10.0" FAKE_UNAME_M="x86_64"
+  make_release windows amd64 zip
+  write_checksums
+  mkdir -p "$BATS_TEST_TMPDIR/pwsh"
+  printf '%s\n' '#!/bin/sh' 'echo "powershell $*" >>"$PWSH_LOG"' \
+    'cp -R "$STAGE/." "$6"' >"$BATS_TEST_TMPDIR/pwsh/powershell.exe"
+  printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$2"' >"$BATS_TEST_TMPDIR/pwsh/cygpath"
+  chmod +x "$BATS_TEST_TMPDIR/pwsh/powershell.exe" "$BATS_TEST_TMPDIR/pwsh/cygpath"
+  export PWSH_LOG="$BATS_TEST_TMPDIR/pwsh.log" STAGE="$BATS_TEST_TMPDIR/stage"
+  PATH="$BATS_TEST_TMPDIR/pwsh:$(xberg_isolated_path)"
+
+  run "$SCRIPT" generate
+
+  xberg_assert_status 0
+  xberg_assert_output_contains "fake ai-rulez: [generate]"
+  grep -q "Expand-Archive" "$PWSH_LOG"
+  [ -x "$(cached_binary windows-amd64 .exe)" ]
+}
+
 @test "windows without unzip or a bsdtar fails with a clear message" {
   BATS_FILE_TMPDIR="$BATS_TEST_TMPDIR" xberg_shadow_system_path_without ai-rulez unzip tar
   export FAKE_UNAME_S="MSYS_NT-10.0" FAKE_UNAME_M="x86_64"
