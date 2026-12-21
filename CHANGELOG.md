@@ -6,6 +6,12 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **`serve` creates its Unix socket owner-only from the start (#656).** The socket was bound with the process umask and
+  restricted by a `chmod` afterwards, so under a permissive umask it was briefly connectable by other users. It is now
+  created under a `0177` umask, which is restored once the listener exists.
+
 ## [5.18.0] - 2026-12-05
 
 ### Added

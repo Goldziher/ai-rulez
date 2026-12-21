@@ -15,10 +15,16 @@ const socketMode = 0o600
 // probeTimeout bounds the check that a socket path is held by a live service.
 const probeTimeout = 500 * time.Millisecond
 
-// ListenUnix binds the Unix socket path with owner-only permissions. A stale
+// ListenUnix binds the Unix socket path with owner-only permissions, which hold from the moment the socket exists: it is
+// created under a restrictive umask and only then confirmed with a chmod. A stale
 // socket left by a service that died is replaced; a live one, or any other kind
 // of file, is refused. Closing the listener removes the socket.
 func ListenUnix(path string) (net.Listener, error) {
+	return listenUnix(path, net.Listen)
+}
+
+// listenUnix is ListenUnix with the listen call injected, so a test can observe the umask it runs under.
+func listenUnix(path string, listen func(network, address string) (net.Listener, error)) (net.Listener, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, oops.With("path", path).Wrapf(err, "resolve the socket path")
@@ -38,7 +44,8 @@ func ListenUnix(path string) (net.Listener, error) {
 	case !os.IsNotExist(err):
 		return nil, oops.With("path", abs).Wrapf(err, "inspect the socket path")
 	}
-	l, err := net.Listen("unix", abs)
+	var l net.Listener
+	withRestrictiveUmask(func() { l, err = listen("unix", abs) })
 	if err != nil {
 		return nil, oops.With("path", abs).Wrapf(err, "listen on the socket")
 	}
