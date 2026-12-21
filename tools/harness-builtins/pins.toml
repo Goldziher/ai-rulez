@@ -255,17 +255,8 @@ kind = "agent"
 url_contains = "config/config.go"
 
 [cursor]
-extractor = "cursor"
-
-[[cursor.target]]
-key = "command"
-kind = "command"
-url_contains = "cli/reference/slash-commands"
-
-[[cursor.target]]
-key = "skill"
-kind = "skill"
-url_contains = "docs/skills.md"
+extractor = "none"
+reason = "cursor.com/docs/cli/reference/slash-commands.md now redirects to docs.grok.com/build/modes-and-commands.md, a different product's page, so the Cursor command names have no Cursor-owned page to be regenerated from; the data file keeps the names last verified from the original page."
 
 [deepagents]
 extractor = "deepagents"

@@ -1,7 +1,7 @@
 schema = 1
 preset = "junie"
 harness_version = "Junie CLI release 3844.1 (docs built 2026-10-15)"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 completeness = "partial"
 severity = "warning"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = false
 [[source]]
 id = "s1"
 url = "https://junie.jetbrains.com/docs/slash-commands.html"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 
 [[group]]
 kind = "command"
@@ -19,7 +19,6 @@ user_collision = "unknown"
 match = "exact"
 names = [
   "account",
-  "agent-mode",
   "branch",
   "brave",
   "commands",
@@ -42,18 +41,18 @@ names = [
   "logs",
   "mcp",
   "model",
-  "models",
   "new",
   "plan",
   "project-onboarding",
   "promo",
-  "pull-request",
   "quit",
   "remote",
   "restart",
+  "revert",
   "review",
   "sandbox",
   "settings",
+  "ship",
   "skills",
   "stats",
   "teleport",
@@ -63,12 +62,31 @@ names = [
   "voice",
   "worktree",
 ]
-aliases = { "compress" = [
+aliases = { "brave" = [
+  "bypass",
+], "compress" = [
   "compact",
+], "demo" = [
+  "test",
+], "extensions" = [
+  "plugin",
+  "plugins",
+], "feedback" = [
+  "bug",
+  "report",
+], "history" = [
+  "resume",
+], "local" = [
+  "cage",
 ], "logs" = [
   "export-logs",
-], "pull-request" = [
-  "pr",
+], "new" = [
+  "clear",
+], "quit" = [
+  "exit",
+], "settings" = [
+  "config",
+  "notifications",
 ], "stats" = [
   "balance",
   "cost",

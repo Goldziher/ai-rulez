@@ -12,6 +12,7 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
   restricted by a `chmod` afterwards, so under a permissive umask it was briefly connectable by other users. It is now
   created under a `0177` umask, which is restored once the listener exists.
 - `validate --strict` no longer reports AR701 for the generated plugin bundle of a nested root when run from a parent root that does not own the `[plugin]` (#617): the parent renders each nested root's bundle, so only copies that match it are recognized, and an edited copy is still reported.
+- **Harness built-in names are back in step with their documentation (#616).** The names of Antigravity, Claude Code, CodeBuddy, Command Code, Copilot, Cortex, Devin, Grok, Junie, Kimi and Kiro were regenerated from their pinned sources, and the Claude Code quote was updated to the page's current wording. Cursor's slash-command page now redirects to another product's documentation, so Cursor has no extractor and keeps the names last verified.
 
 ## [5.18.0] - 2026-12-05
 

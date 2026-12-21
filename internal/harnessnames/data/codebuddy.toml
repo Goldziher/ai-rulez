@@ -1,7 +1,7 @@
 schema = 1
 preset = "codebuddy"
 harness_version = "docs-only"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 completeness = "partial"
 severity = "warning"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = false
 [[source]]
 id = "s1"
 url = "https://www.codebuddy.ai/docs/cli/slash-commands"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s2"
@@ -34,6 +34,7 @@ names = [
   "compact",
   "config",
   "context",
+  "context-window",
   "copy",
   "cost",
   "debug",
@@ -51,10 +52,10 @@ names = [
   "mcp",
   "memory",
   "model",
-  "model:image-to-image",
+  "model:image-gen",
   "model:lite",
   "model:reasoning",
-  "model:text-to-image",
+  "model:video-gen",
   "multitask",
   "new",
   "permissions",
@@ -74,6 +75,7 @@ names = [
   "terminal-setup",
   "theme",
   "todos",
+  "tool-mode",
   "upgrade",
   "verify",
 ]
