@@ -144,14 +144,15 @@ func (s *socketListener) Addr() net.Addr {
 	return &net.UnixAddr{Name: s.path, Net: "unix"}
 }
 
-// Close stops listening and removes the socket file and the staging directory. Only the first call touches the
-// filesystem, so a late second call cannot remove a socket a replacement service published at the same path.
+// Close removes the socket file, stops listening and removes the staging directory. The path is unlinked before the
+// listener closes so a service started in between cannot have its new socket removed, and only the first call touches
+// the filesystem so a late second call cannot remove a socket a replacement service published at the same path.
 func (s *socketListener) Close() error {
-	err := s.Listener.Close()
 	s.once.Do(func() {
-		_ = os.Remove(s.path)   //nolint:errcheck // already gone when another process replaced it
-		_ = os.RemoveAll(s.dir) //nolint:errcheck // best-effort removal of the directory this listener created
+		_ = os.Remove(s.path) //nolint:errcheck // already gone when another process replaced it
 	})
+	err := s.Listener.Close()
+	_ = os.RemoveAll(s.dir) //nolint:errcheck // best-effort removal of the directory this listener created
 	return err
 }
 
