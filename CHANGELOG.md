@@ -6,13 +6,22 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.18.1] - 2026-12-21
+
 ### Fixed
 
-- **`serve` creates its Unix socket owner-only from the start (#656).** The socket was bound with the process umask and
-  restricted by a `chmod` afterwards, so under a permissive umask it was briefly connectable by other users. It is now
-  created under a `0177` umask, which is restored once the listener exists.
+- **`serve` creates its Unix socket owner-only and exposes it only once it listens (#656).** The socket was bound with
+  the process umask and restricted by a `chmod` afterwards, so under a permissive umask it was briefly connectable by
+  other users, and its path existed before it accepted connections. It is now created in a private directory next to
+  the requested path and moved into place once it is restricted and listening.
 - `validate --strict` no longer reports AR701 for the generated plugin bundle of a nested root when run from a parent root that does not own the `[plugin]` (#617): the parent renders each nested root's bundle, so only copies that match it are recognized, and an edited copy is still reported.
 - **Harness built-in names are back in step with their documentation (#616).** The names of Antigravity, Claude Code, CodeBuddy, Command Code, Copilot, Cortex, Devin, Grok, Junie, Kimi and Kiro were regenerated from their pinned sources, and the Claude Code quote was updated to the page's current wording. Cursor's slash-command page now redirects to another product's documentation, so Cursor has no extractor and keeps the names last verified.
+
+### Changed
+
+- **Dependencies.** The Go modules (including liter-llm 2.9.0, the MCP Go SDK 1.9.1, gRPC 1.86.0 and the AWS SDK), the
+  npm packages of the website and the release wrapper, the benchmark's Python scanner lock and the pinned tools follow
+  the v1.27.13 toolchain baseline (Go 1.27.5, Node 26.15.0, pnpm 12.29.0, golangci-lint 2.16.0, govulncheck 1.11.0).
 
 ## [5.18.0] - 2026-12-05
 
