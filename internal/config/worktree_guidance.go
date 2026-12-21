@@ -5,6 +5,19 @@ import (
 	"strings"
 )
 
+// WorktreeConfig is the [worktree] block.
+type WorktreeConfig struct {
+	// Guidance turns the generated worktree instruction in the root files and the
+	// session-start briefing on or off. Absent keeps it on: a repository with its
+	// own worktree workflow sets it to false so agents get a single instruction.
+	Guidance *bool `yaml:"guidance,omitempty" json:"guidance,omitempty" toml:"guidance,omitempty"`
+}
+
+// ShowGuidance reports whether the worktree guidance is generated.
+func (w *WorktreeConfig) ShowGuidance() bool {
+	return w == nil || w.Guidance == nil || *w.Guidance
+}
+
 // WorktreeGuidance is the one short instruction the generated root guidance
 // and the default session-start briefing carry: run the worktree setup
 // command from the source checkout after git or the agent's host creates a
@@ -26,7 +39,7 @@ func (c *Config) WorktreeGuidanceFor(preset string) (text string, show bool) {
 }
 
 func (c *Config) worktreeGuidance(supportsMCP bool) (text string, show bool) {
-	if c == nil {
+	if c == nil || !c.Worktree.ShowGuidance() {
 		return "", false
 	}
 	base := "## Worktrees\n\n" +

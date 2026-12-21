@@ -5125,6 +5125,17 @@
       "description": "Configuration version (5.0). Older configs are converted by `ai-rulez migrate v5`",
       "enum": ["5.0"],
       "type": "string"
+    },
+    "worktree": {
+      "additionalProperties": false,
+      "description": "Options for the worktree instruction generated into the root files and the session-start briefing.",
+      "properties": {
+        "guidance": {
+          "description": "Generate the \"Worktrees\" instruction that tells agents to run `ai-rulez worktree setup` or `worktree create`. Default true; set false when the repository has its own worktree workflow.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
     }
   },
   "title": "AI Rules Local Overlay Configuration",
