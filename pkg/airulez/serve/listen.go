@@ -103,12 +103,28 @@ func bindPrivately(dir, abs string, listen func(network, address string) (net.Li
 		_ = l.Close() //nolint:errcheck // the chmod error is what matters
 		return nil, oops.With("path", abs).Wrapf(err, "restrict the socket to its owner")
 	}
-	if err := os.Link(private, abs); err != nil {
-		_ = l.Close() //nolint:errcheck // the link error is what matters
+	if err := publish(private, abs); err != nil {
+		_ = l.Close() //nolint:errcheck // the publish error is what matters
 		return nil, oops.With("path", abs).Wrapf(err, "publish the socket")
 	}
-	_ = os.Remove(private) //nolint:errcheck // the published link keeps the socket reachable
 	return l, nil
+}
+
+// publish makes the socket at private reachable at abs without replacing an existing entry. A hard link does this
+// atomically; a filesystem that cannot link a socket (Windows) gets a rename after an existence check instead.
+func publish(private, abs string) error {
+	err := os.Link(private, abs)
+	if err == nil {
+		_ = os.Remove(private) //nolint:errcheck // the published link keeps the socket reachable
+		return nil
+	}
+	if os.IsExist(err) {
+		return err
+	}
+	if _, statErr := os.Lstat(abs); statErr == nil {
+		return os.ErrExist
+	}
+	return os.Rename(private, abs)
 }
 
 // clearStaleSocket refuses a path held by a live service or by a file that is not a socket, and removes a stale socket.
