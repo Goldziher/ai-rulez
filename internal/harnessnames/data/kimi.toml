@@ -1,7 +1,7 @@
 schema = 1
 preset = "kimi"
 harness_version = "docs-only (changelog 2.1.1, 2026-09-24)"
-verified_on = "2026-10-27"
+verified_on = "2026-12-21"
 completeness = "complete"
 severity = "warning"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,17 +10,17 @@ namespaced = false
 [[source]]
 id = "s1"
 url = "https://moonshotai.github.io/kimi-code/en/reference/slash-commands.md"
-verified_on = "2026-10-27"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s2"
 url = "https://moonshotai.github.io/kimi-code/en/reference/slash-commands.md#built-in-skill-commands"
-verified_on = "2026-10-27"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s3"
 url = "https://moonshotai.github.io/kimi-code/en/customization/agents.md#built-in-sub-agents"
-verified_on = "2026-10-27"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s5"
@@ -55,15 +55,16 @@ names = [
   "desktop",
   "editor",
   "exit",
-  "experiments",
   "export-debug-zip",
   "export-md",
   "feedback",
+  "find",
   "fork",
   "goal",
   "help",
   "import-sessions",
   "init",
+  "lab",
   "login",
   "logout",
   "mcp",
@@ -88,6 +89,8 @@ names = [
   "usage",
   "version",
   "web",
+  "workspace",
+  "worktree",
   "yolo",
 ]
 aliases = { "desktop" = [
@@ -95,8 +98,6 @@ aliases = { "desktop" = [
 ], "exit" = [
   "q",
   "quit",
-], "experiments" = [
-  "experimental",
 ], "export-md" = [
   "export",
 ], "feedback" = [
@@ -104,6 +105,9 @@ aliases = { "desktop" = [
 ], "help" = [
   "?",
   "h",
+], "lab" = [
+  "experimental",
+  "experiments",
 ], "new" = [
   "clear",
 ], "secondary-model" = [

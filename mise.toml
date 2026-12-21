@@ -10,20 +10,20 @@ UV_PYTHON = "python"
 UV_PYTHON_DOWNLOADS = "never"
 
 [tools]
-go = "1.27.4"
-python = "3.15.2"
-uv = "0.13.10"
+go = "1.27.5"
+python = "3.15.3"
+uv = "0.13.15"
 actionlint = "1.7.12"
 "pipx:build" = "1.6.1"
-node = "26.14.0"
-pnpm = "12.25.1"
+node = "26.15.0"
+pnpm = "12.29.0"
 "github:Goldziher/poly" = "0.38.0"
 "github:Goldziher/adrlint" = "0.5.4"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 shfmt = "3.14.1"
 shellcheck = "0.11.0"
 "go:golang.org/x/exp/cmd/gorelease" = "v0.0.0-20261106192419-47ce03d25ef0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
 "go:golang.org/x/perf/cmd/benchstat" = "v0.0.0-20261009192801-be2c69fb417e"
 
 [tools.bats]
@@ -81,6 +81,16 @@ run = "python3 scripts/mise/set_version.py \"$usage_version\""
 shell = "bash -euo pipefail -c"
 description = "Verify portable release-version synchronization with offline fixtures"
 run = "python3 -I scripts/mise/test_set_version.py"
+
+[tasks."test:release-packaging"]
+shell = "bash -euo pipefail -c"
+description = "Verify the npm and wheel packagers with offline fixture archives"
+run = "python3 -I -m unittest discover -s scripts/release -p 'test_*.py'"
+
+[tasks."test:pypi-wrapper"]
+shell = "bash -euo pipefail -c"
+description = "Verify the PyPI launcher and downloader with offline unit tests"
+run = "cd release/pypi && python3 -I -m unittest discover -s tests"
 
 [tasks."setup:llm"]
 shell = "bash -euo pipefail -c"

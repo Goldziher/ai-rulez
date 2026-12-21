@@ -274,7 +274,7 @@ steps:
   - uses: actions/checkout@v7
   - uses: Goldziher/ai-rulez@v5
     with:
-      version: 5.18.0
+      version: 5.18.1
   - run: ai-rulez generate --check
   - run: ai-rulez validate
 ```
@@ -286,7 +286,7 @@ pre-commit or prek:
 ```yaml
 repos:
   - repo: https://github.com/Goldziher/ai-rulez
-    rev: v5.18.0
+    rev: v5.18.1
     hooks:
       - id: ai-rulez-recursive
       - id: ai-rulez-validate

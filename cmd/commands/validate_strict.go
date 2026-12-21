@@ -399,8 +399,8 @@ func contentLintOptions(ctx context.Context, cfg *config.Config, sel []string) [
 		planned := generator.NewPlannedFiles(cfg)
 		opts = append(opts, lint.WithPlanned(planned), lint.WithHarnessReach(generator.NewHarnessReach(cfg, planned)))
 	}
-	if lint.AnalyzerSelected(sel, lint.AnalyzerDuplicates) && (cfg.Plugin != nil || cfg.Marketplace != nil) {
-		opts = append(opts, lint.WithGeneratedCopies(func() []lint.GeneratedCopy { return generatedCopies(ctx, cfg) }))
+	if lint.AnalyzerSelected(sel, lint.AnalyzerDuplicates) {
+		opts = append(opts, lint.WithGeneratedCopies(func() []lint.GeneratedCopy { return allGeneratedCopies(ctx, cfg) }))
 	}
 	if lint.AnalyzerSelected(sel, lint.AnalyzerOKF) {
 		opts = append(opts, okfLintOptions(ctx, cfg)...)

@@ -1,7 +1,7 @@
 schema = 1
 preset = "antigravity"
 harness_version = "docs-only; CLI v1.4.0, App v2.24.0 per https://antigravity.google/docs/changelog (2026-10-15)"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 completeness = "partial"
 severity = "warning"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = false
 [[source]]
 id = "s1"
 url = "https://antigravity.google/docs/cli/reference"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s4"
@@ -48,6 +48,7 @@ names = [
   "config",
   "context",
   "copy",
+  "credentials",
   "credits",
   "diff",
   "effort",
@@ -62,11 +63,13 @@ names = [
   "learn",
   "logout",
   "mcp",
+  "migrate-agent-settings",
   "model",
   "open",
   "permissions",
   "plan",
   "plugin",
+  "projects",
   "remote-control",
   "rename",
   "resume",
@@ -77,6 +80,8 @@ names = [
   "swarm",
   "tasks",
   "teamwork",
+  "theme",
+  "thinking",
   "title",
   "usage",
   "voice",
@@ -88,6 +93,8 @@ aliases = { "clear" = [
   "search",
 ], "config" = [
   "settings",
+], "credentials" = [
+  "creds",
 ], "exit" = [
   "quit",
 ], "fork" = [

@@ -504,42 +504,56 @@ func (d *LocalDoc) dropNamed(list, name string) {
 }
 
 func setIn(m map[string]any, path []string, v any) error {
-	if len(path) == 0 {
-		return nil
-	}
-	if len(path) == 1 {
-		m[path[0]] = v
-		return nil
-	}
-	child, ok := m[path[0]].(map[string]any)
-	if !ok {
-		if existing, present := m[path[0]]; present && existing != nil {
-			return oops.
-				Hint("Unset "+path[0]+" first").
-				Errorf("%s is not a table, cannot set a key under it", path[0])
+	table := m
+	for i, key := range path {
+		if i == len(path)-1 {
+			table[key] = v
+			return nil
 		}
-		child = map[string]any{}
-		m[path[0]] = child
+		child, ok := table[key].(map[string]any)
+		if !ok {
+			if existing, present := table[key]; present && existing != nil {
+				return oops.
+					Hint("Unset "+key+" first").
+					Errorf("%s is not a table, cannot set a key under it", key)
+			}
+			child = map[string]any{}
+			table[key] = child
+		}
+		table = child
 	}
-	return setIn(child, path[1:], v)
+	return nil
+}
+
+// tableStep is one table on the way to a key and the key that leads out of it.
+type tableStep struct {
+	table map[string]any
+	key   string
 }
 
 // unsetIn deletes the key and prunes tables left empty.
 func unsetIn(m map[string]any, path []string) {
-	if len(path) == 0 {
-		return
+	var trail []tableStep
+	table := m
+	for i, key := range path {
+		trail = append(trail, tableStep{table: table, key: key})
+		if i == len(path)-1 {
+			break
+		}
+		child, ok := table[key].(map[string]any)
+		if !ok {
+			return
+		}
+		table = child
 	}
-	if len(path) == 1 {
-		delete(m, path[0])
-		return
-	}
-	child, ok := m[path[0]].(map[string]any)
-	if !ok {
-		return
-	}
-	unsetIn(child, path[1:])
-	if len(child) == 0 {
-		delete(m, path[0])
+	for i := len(trail) - 1; i >= 0; i-- {
+		step := trail[i]
+		if i < len(trail)-1 {
+			if child, ok := step.table[step.key].(map[string]any); ok && len(child) != 0 {
+				return
+			}
+		}
+		delete(step.table, step.key)
 	}
 }
 

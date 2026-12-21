@@ -1,7 +1,7 @@
 schema = 1
 preset = "claude"
 harness_version = "2.1.302 (local binary); docs fetched 2026-10-18"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 completeness = "partial"
 severity = "error"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = true
 [[source]]
 id = "s1"
 url = "https://code.claude.com/docs/en/commands.md"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s2"
@@ -20,7 +20,7 @@ verified_on = "2026-10-17"
 [[source]]
 id = "s3"
 url = "https://code.claude.com/docs/en/sub-agents.md"
-verified_on = "2026-11-24"
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s4"
@@ -37,8 +37,8 @@ verified_on = "2026-10-17"
 [[source]]
 id = "s6"
 url = "https://code.claude.com/docs/en/skills.md"
-quote = "In a local terminal session, your skill replaces the built-in command, but not its aliases."
-verified_on = "2026-10-17"
+quote = "In a local terminal session, your skill can replace the built-in command, but not its aliases."
+verified_on = "2026-12-21"
 
 [[source]]
 id = "s7"
@@ -53,6 +53,7 @@ evidence = "s6"
 user_collision = "user_wins"
 match = "exact"
 names = [
+  "access",
   "add-dir",
   "advisor",
   "agents",
@@ -63,8 +64,10 @@ names = [
   "background",
   "branch",
   "btw",
+  "buddy",
   "bug",
   "cd",
+  "changelog",
   "chrome",
   "clear",
   "color",
@@ -72,7 +75,6 @@ names = [
   "config",
   "context",
   "copy",
-  "design-login",
   "desktop",
   "diff",
   "effort",
@@ -100,6 +102,7 @@ names = [
   "memory",
   "mobile",
   "model",
+  "notifications",
   "output-style",
   "passes",
   "permissions",
@@ -109,10 +112,10 @@ names = [
   "powerup",
   "pr-comments",
   "privacy-settings",
+  "project",
   "radio",
   "rate-limit-options",
   "recap",
-  "release-notes",
   "reload-plugins",
   "reload-skills",
   "remote-control",
@@ -134,6 +137,7 @@ names = [
   "stickers",
   "stop",
   "subtask",
+  "tags",
   "tasks",
   "team-onboarding",
   "teleport",
@@ -154,6 +158,8 @@ aliases = { "background" = [
   "bg",
 ], "bug" = [
   "share",
+], "changelog" = [
+  "release-notes",
 ], "clear" = [
   "new",
   "reset",
@@ -195,6 +201,7 @@ names = [
   "artifact-diagramming",
   "batch",
   "claude-api",
+  "claude-approvals",
   "claude-in-chrome",
   "code-review",
   "dataviz",
@@ -203,8 +210,10 @@ names = [
   "design",
   "design-sync",
   "doctor",
+  "eval-builder",
   "fewer-permission-prompts",
   "loop",
+  "motion",
   "run",
   "run-skill-generator",
   "ship",
@@ -213,6 +222,7 @@ names = [
   "steward",
   "update-config",
   "verify",
+  "whiteboard",
   "workflow-authoring",
 ]
 aliases = { "code-review" = [

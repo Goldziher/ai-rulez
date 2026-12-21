@@ -36,6 +36,8 @@ ai-rulez serve --socket /run/user/1000/ai-rulez.sock --root ~/code
 | `--request-timeout`     | Deadline of a request that names none (default 30s).                                                        |
 | `--max-request-timeout` | Longest deadline a request may ask for (default 5m).                                                        |
 
+The socket path appears only once the service accepts connections, so a client can wait for the file and connect.
+
 At least one of `--socket` and `--listen` is required. `SIGINT` and `SIGTERM` stop the service gracefully: it closes
 the listeners, cancels the requests in flight and removes the socket file.
 

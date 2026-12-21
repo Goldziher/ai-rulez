@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-AI_RULEZ_VERSION="${AI_RULEZ_VERSION:-v5.18.0}"
+AI_RULEZ_VERSION="${AI_RULEZ_VERSION:-v5.18.1}"
 AI_RULEZ_BINARY="${AI_RULEZ_BINARY:-}"
 AI_RULEZ_CACHE_DIR="${AI_RULEZ_CACHE_DIR:-$HOME/.cache/ai-rulez/pre-commit}"
 AI_RULEZ_RESOLVE_ONLY="${AI_RULEZ_RESOLVE_ONLY:-0}"
@@ -109,11 +109,18 @@ else
     fi
 
     if [[ "$ext" == "zip" ]]; then
-      command -v unzip >/dev/null 2>&1 || {
+      if command -v unzip >/dev/null 2>&1; then
+        unzip -q "$archive_path" -d "$tmp_dir"
+      elif tar --version 2>/dev/null | grep -q bsdtar; then
+        tar -xf "$archive_path" -C "$tmp_dir"
+      elif command -v powershell.exe >/dev/null 2>&1 && command -v cygpath >/dev/null 2>&1; then
+        AI_RULEZ_ZIP="$(cygpath -w "$archive_path")" AI_RULEZ_DEST="$(cygpath -w "$tmp_dir")" \
+          powershell.exe -NoProfile -NonInteractive -Command \
+          'Expand-Archive -LiteralPath $env:AI_RULEZ_ZIP -DestinationPath $env:AI_RULEZ_DEST -Force'
+      else
         echo "unzip is required to extract ai-rulez" >&2
         exit 1
-      }
-      unzip -q "$archive_path" -d "$tmp_dir"
+      fi
     else
       tar -xzf "$archive_path" -C "$tmp_dir"
     fi
