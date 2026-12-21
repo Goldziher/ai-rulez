@@ -11,6 +11,7 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 - **`serve` creates its Unix socket owner-only from the start (#656).** The socket was bound with the process umask and
   restricted by a `chmod` afterwards, so under a permissive umask it was briefly connectable by other users. It is now
   created under a `0177` umask, which is restored once the listener exists.
+- `validate --strict` no longer reports AR701 for the generated plugin bundle of a nested root when run from a parent root that does not own the `[plugin]` (#617): the parent renders each nested root's bundle, so only copies that match it are recognized, and an edited copy is still reported.
 
 ## [5.18.0] - 2026-12-05
 

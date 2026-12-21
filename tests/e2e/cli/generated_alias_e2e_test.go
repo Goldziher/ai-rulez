@@ -195,3 +195,65 @@ func TestMintedProvenanceIsNoAliasE2E(t *testing.T) {
 	assert.Contains(t, out, "AR701")
 	assert.Contains(t, out, "AR703")
 }
+
+// nestedPluginProject is a root that owns no [plugin] and a nested root,
+// plugin/, that owns it (config.plugins.toml), with the bundle `generate --plugin` wrote there. It
+// returns the root.
+func nestedPluginProject(t *testing.T, env *isoEnv) string {
+	t.Helper()
+	root := t.TempDir()
+	writeTree(t, root, map[string]string{
+		".ai-rulez/config.toml":                   pluginRootRepo,
+		"plugin/.ai-rulez/config.toml":            pluginRootConfig,
+		"plugin/.ai-rulez/config.plugins.toml":    pluginRootLayer,
+		"plugin/.ai-rulez/skills/deploy/SKILL.md": pluginRootSkill,
+	})
+	env.commitAll(root, "init")
+	res := env.run(filepath.Join(root, "plugin"), "generate", "--plugin")
+	require.Equal(t, 0, res.ExitCode, "generate --plugin: %s%s", res.Stdout, res.Stderr)
+	env.commitAll(root, "generate")
+	return root
+}
+
+// TestNestedRootPluginCopiesAreNotDuplicatesE2E: a root that does not own the
+// [plugin] still recognizes the generated bundle of a nested root that does
+// (#617). A copy that is not what the nested root renders is still reported.
+func TestNestedRootPluginCopiesAreNotDuplicatesE2E(t *testing.T) {
+	const bundleSkill = "plugin/skills/deploy/SKILL.md"
+	tests := []struct {
+		name string
+		edit func(t *testing.T, root string, generated string)
+		want bool
+	}{
+		{name: "generated bundle of the nested root"},
+		{
+			name: "edited copy under the generated header",
+			edit: func(t *testing.T, root, generated string) {
+				writeTree(t, root, map[string]string{bundleSkill: strings.Replace(generated, "Run the pipeline.", "Run the pipeline by hand.", 1)})
+			},
+			want: true,
+		},
+		{
+			name: "copy with only a header",
+			edit: func(t *testing.T, root, generated string) {
+				header := generated[:strings.Index(generated, "# Deploy")]
+				writeTree(t, root, map[string]string{bundleSkill: header + "# Deploy\n\nSomething else.\n"})
+			},
+			want: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			env := newIsoEnv(t)
+			root := nestedPluginProject(t, env)
+			if tt.edit != nil {
+				generated, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(bundleSkill)))
+				require.NoError(t, err)
+				tt.edit(t, root, string(generated))
+				env.commitAll(root, "edit")
+			}
+			out := validateOutput(t, env, root)
+			assert.Equal(t, tt.want, strings.Contains(out, "AR701"), "validate in %s:\n%s", root, out)
+		})
+	}
+}
