@@ -43,7 +43,7 @@ WARN  3 rules/context items use an activation the target tool cannot express; th
 .agents/skills/ship/agents/openai.yaml file 0644 43 a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 .ai-rulez/ dir 0755
 .ai-rulez/.generated-manifest.json file 0644 3484 b77285a1750b3cdcdd6c7f9e0ea2fec98192523e2f32dfcd97d7466e7d2fd67e
-.ai-rulez/.generated-manifest.local.json file 0644 10984 e7639ad042500ea8f4dde2ee8c1637438e9c65eca2793874e1cf22486cdf6804
+.ai-rulez/.generated-manifest.local.json file 0644 10984 95f0b3442cd861b34be9435675dd389542f4afaaa7ec92216d241b7e948d0db5
 .ai-rulez/agents/ dir 0755
 .ai-rulez/agents/architect.md file 0644 97 fc714ad19a3a1c9348f1a954f3a7d43dfa07a8640a114d2f7c14777f23871d72
 .ai-rulez/agents/tester.md file 0644 82 72927a1eaca26accd861c5afde228c7c585007302e27d927af597b36733b831a
@@ -419,7 +419,7 @@ policy:
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 11225 a5f7d75734bbc3df7d0d5b0f2f0f47af41daf8a0753f31615cfebcb809e04c74
+.ai-rulez/.generated-manifest.local.json file 0644 11225 ff68d305e45e7c4c56ffbfd30544e84545e9147c6e5dc94ebb7a40dcea7aa9d0
 >>>>
 {
   "version": "1",
@@ -433,7 +433,7 @@ policy:
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "73c573ed36a1f4572ed2d3732550c4f22e945659f3c8f30260df4d2b9ec73b29"
+          "55e50ed1d53ea228b92d37d4debb35d9dc74abbbc7d51d75cd21519781554cbd"
         ]
       },
       {
@@ -510,7 +510,7 @@ policy:
           "PreToolUse"
         ],
         "elementSums": [
-          "6002d806d5a7ae18ffbd461a2d2f7a78486be4cc2159667c6a3ff60c348e6ad0",
+          "275dbf3137b886c59c99ebb9d0540bbef59488cfd90c61c632ca8a4165282563",
           "6142df9f8b8fd4aa9ef31c70b56860147ed9c4f9b7a42b2024fed63fbcc7f4aa"
         ]
       },
@@ -568,8 +568,8 @@ policy:
           "preToolUse"
         ],
         "elementSums": [
-          "42ed6167282680a11799589ef5b7c76601b6a927dd91c1ec36d98d23a1c65723",
-          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274"
+          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
+          "edf81e12f17a8faf2dcd6066f7d1ce2ab3ee3549d29e2da7fcdaf407e60a87b0"
         ]
       },
       {
@@ -641,7 +641,7 @@ policy:
         ],
         "elementSums": [
           "2b4b8b962341e55fae7263e8eb0cfe85ffdeb0131443f89b5a540b1d9231a136",
-          "db2560f08307f4db78556c95b03458eff766e49d5ed9ce2a60a27348c9c49aba"
+          "a7b8152a59d73a8bd4662b861dd58df8cebf6915da66ae3eb74173232dfeca44"
         ]
       },
       {
@@ -786,20 +786,20 @@ policy:
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".agents/skills/ship/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    ".claude/settings.json": "a996731905136aaba43ea4b87e69cfb4b27da445dc9b7e328bbd6b0a62092d33",
+    ".claude/settings.json": "b7690e232c26c01edf1963edf4f4d9be2091ae09e47868f193d686e8e1dd62b8",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".codex/agents/architect.toml": "100b7bc0d204d3f398585809f0f84c3b04581ea502d899f62797bafc05c53d13",
     ".codex/agents/tester.toml": "220954cc19dffd1eab6ef984b40645ae7a2380649877b4e4ed8a5b0ca54ea46c",
     ".codex/config.toml": "5622eb2adeeff9df6ab88f56f285db9f390f923958051105b68a4e90a142d15c",
-    ".codex/hooks.json": "7382551d3a50d6107c80786fc5aca4a2a068bd69b9a7e275007dd04eecbee33a",
+    ".codex/hooks.json": "5da6d24ffdb0c96aac635a68e45eeb3fbedd17dff983d8a95675d7b1360e0151",
     ".cursor/BUGBOT.md": "e27f8811597fc9462d5515790ad275947a409d8e535601f01498686437bbf180",
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "bf26628e1b4543c82933554f5a9c92603f3aff5b71392fba1dc4b063a52a5dcc",
+    ".cursor/hooks.json": "9bae28315f1c21ced9769d0833f7d361f5ef3f771b2e1fbdaa9d2995b6e91c11",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
-    ".gemini/settings.json": "3f5e8088c07ac1c980ad06faaad4ac8b9d72644951a66fe82f4a857bf2936bc5",
+    ".gemini/settings.json": "b2cf9c42dba12a416c717149c7ae836e744f741e2784a704c5bfe50c28e493ba",
     ".mcp.json": "3c58836c57158e851600f9a8d15fa7cf1f154da682c93432926b5b5392208c4c",
     ".opencode/plugins/ai-rulez-hooks.js": "97109c8510be424bdb6dfbe235783ea512ad61d6e02a85c6c7dc6135aa5cf8b2",
     ".opencode/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
