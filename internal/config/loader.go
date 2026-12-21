@@ -730,6 +730,7 @@ type tomlConfig struct {
 	Plugin                *PluginAuthoring             `toml:"plugin"`
 	Marketplace           *MarketplaceAuthoring        `toml:"marketplace"`
 	Placement             *PlacementConfig             `toml:"placement"`
+	Worktree              *WorktreeConfig              `toml:"worktree"`
 	Claude                *ClaudeConfig                `toml:"claude"`
 	Codex                 *CodexConfig                 `toml:"codex"`
 	Hooks                 []HookGroup                  `toml:"hooks"`
@@ -849,6 +850,7 @@ func decodeConfigTOML(data []byte, path string) (*Config, error) {
 		PluginsAuthoring:      raw.PluginsAuthoring,
 		MarketplacesAuthoring: raw.MarketplacesAuthoring,
 		Placement:             raw.Placement,
+		Worktree:              raw.Worktree,
 		Claude:                raw.Claude,
 		Codex:                 raw.Codex,
 		Hooks:                 raw.Hooks,

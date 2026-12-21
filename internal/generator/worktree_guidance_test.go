@@ -104,6 +104,32 @@ func TestWorktreeGuidanceRendering(t *testing.T) {
 	})
 }
 
+func TestWorktreeGuidanceCanBeTurnedOff(t *testing.T) {
+	tests := []struct {
+		name   string
+		extra  string
+		expect bool
+	}{
+		{"default", "", true},
+		{"guidance = true", "[worktree]\nguidance = true\n", true},
+		{"guidance = false", "[worktree]\nguidance = false\n", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			worktreeGuidanceProject(t, root, `"codex", "claude"`, tt.extra)
+			cfg, err := config.LoadConfig(context.Background(), root)
+			require.NoError(t, err)
+			require.NoError(t, NewGenerator(cfg).Generate(""))
+
+			agentsMD, ok := readGuidanceFile(t, root, "AGENTS.md")
+			require.True(t, ok)
+			assert.Equal(t, tt.expect, strings.Contains(agentsMD, "## Worktrees"))
+			assert.Equal(t, tt.expect, strings.Contains(agentsMD, "ai-rulez worktree setup"))
+		})
+	}
+}
+
 func TestWorktreeGuidanceAgentsSource(t *testing.T) {
 	root := t.TempDir()
 	// An agents-source project: the authored AGENTS.md is the source, the

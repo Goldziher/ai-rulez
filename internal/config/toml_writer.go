@@ -91,6 +91,7 @@ type tomlOutput struct {
 	PluginsAuthoring      []MarketplacePlugin          `toml:"plugins_authoring,omitempty"`
 	MarketplacesAuthoring []MarketplaceDefinition      `toml:"marketplaces_authoring,omitempty"`
 	Placement             *PlacementConfig             `toml:"placement,omitempty"`
+	Worktree              *WorktreeConfig              `toml:"worktree,omitempty"`
 	Claude                *ClaudeConfig                `toml:"claude,omitempty"`
 	Codex                 *CodexConfig                 `toml:"codex,omitempty"`
 	Hooks                 []HookGroup                  `toml:"hooks,omitempty"`
@@ -209,6 +210,7 @@ func toTOMLOutput(cfg *Config) tomlOutput {
 		PluginsAuthoring:      cfg.PluginsAuthoring,
 		MarketplacesAuthoring: cfg.MarketplacesAuthoring,
 		Placement:             cfg.Placement,
+		Worktree:              cfg.Worktree,
 		Claude:                cfg.Claude,
 		Codex:                 cfg.Codex,
 		Hooks:                 cfg.UserHooks(),

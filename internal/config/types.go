@@ -148,6 +148,9 @@ type Config struct {
 	// Placement decides whether skills and commands are generated into
 	// .claude/skills (core) or shipped only through a plugin.
 	Placement *PlacementConfig `yaml:"placement,omitempty" json:"placement,omitempty" toml:"placement,omitempty"`
+	// Worktree configures the worktree guidance the generated root files and the
+	// session-start briefing carry (worktree_guidance.go).
+	Worktree *WorktreeConfig `yaml:"worktree,omitempty" json:"worktree,omitempty" toml:"worktree,omitempty"`
 	// Claude holds Claude Code specific output options.
 	Claude *ClaudeConfig `yaml:"claude,omitempty" json:"claude,omitempty" toml:"claude,omitempty"`
 	// Codex groups Codex specific options; see CodexConfig.

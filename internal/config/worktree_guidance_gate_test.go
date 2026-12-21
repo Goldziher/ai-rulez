@@ -35,3 +35,30 @@ func TestWorktreeGuidanceToolGate(t *testing.T) {
 		})
 	}
 }
+
+func TestWorktreeGuidanceSetting(t *testing.T) {
+	on, off := true, false
+	tests := []struct {
+		name     string
+		worktree *WorktreeConfig
+		show     bool
+	}{
+		{"no table keeps it", nil, true},
+		{"empty table keeps it", &WorktreeConfig{}, true},
+		{"guidance true keeps it", &WorktreeConfig{Guidance: &on}, true},
+		{"guidance false turns it off", &WorktreeConfig{Guidance: &off}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := &Config{Version: "5.0", Name: "t", Presets: []Preset{{BuiltIn: "claude"}}, Worktree: tt.worktree}
+			_, shown := cfg.WorktreeGuidance()
+			assert.Equal(t, tt.show, shown, "root guidance")
+			_, shown = cfg.WorktreeGuidanceFor("claude")
+			assert.Equal(t, tt.show, shown, "dedicated root file")
+			_, shown = cfg.WorktreeGuidanceFor("")
+			assert.Equal(t, tt.show, shown, "shared root file")
+			_, shown = cfg.WorktreeBriefing()
+			assert.Equal(t, tt.show, shown, "session-start briefing")
+		})
+	}
+}

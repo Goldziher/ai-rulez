@@ -210,6 +210,7 @@ Every top-level key and the section that documents it.
 | `plugins`, `marketplaces` | array of tables | [`[[plugins]]`](#plugins) |
 | `enabled_plugins` | array of tables | [`[[enabled_plugins]]`](#enabled_plugins) |
 | `placement` | table | [`[placement]`](#placement) |
+| `worktree` | table | [`[worktree]`](#worktree) |
 | `plugin`, `plugins_authoring`, `marketplace`, `marketplaces_authoring` | table, array, table, array | [`[plugin]`](#plugin) |
 | `lint` | table | [`[lint]`](#lint) |
 | `verifiers`, `verifiers_settings` | array, table | [`[[verifiers]]`](#verifiers) |
@@ -1116,6 +1117,19 @@ opencode = "acme-formatter-opencode"
 | `id` | string | Required. `<name>@<marketplace>`. |
 | `marketplace` | table | `name`, `source`, `type` (`github`, `git`, `url`, `directory`) and `ref`. Omit when the harness already knows the marketplace. |
 | `opencode` | string | npm package of the plugin for OpenCode. Without it OpenCode is left alone. |
+
+### `[worktree]`
+
+`generate` adds a "Worktrees" section to the root instruction files and a line to the session-start briefing. It tells agents to run `ai-rulez worktree setup <path>` after a worktree is created, or `ai-rulez worktree create <path> --branch <branch>` when they create one. A repository with its own worktree workflow turns it off so agents get a single instruction.
+
+```toml
+[worktree]
+guidance = false
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `guidance` | boolean | `true` | Generate the worktree instruction into the root files and the session-start briefing. |
 
 ### `[placement]`
 

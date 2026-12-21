@@ -6,6 +6,15 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.19.0] - 2026-12-21
+
+### Added
+
+- **`[worktree] guidance = false` turns off the generated Worktrees section (#658).** `generate` has added a "Worktrees"
+  instruction to the root files and the session-start briefing since 5.14.0, with no way to remove it. A repository with
+  its own worktree workflow can now set `guidance = false` so agents get a single instruction and the generated
+  `AGENTS.md` stays smaller. The default stays `true`.
+
 ## [5.18.1] - 2026-12-21
 
 ### Fixed

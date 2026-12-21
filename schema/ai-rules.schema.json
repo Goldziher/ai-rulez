@@ -3731,6 +3731,17 @@
       },
       "additionalProperties": false
     },
+    "worktree": {
+      "type": "object",
+      "description": "Options for the worktree instruction generated into the root files and the session-start briefing.",
+      "properties": {
+        "guidance": {
+          "type": "boolean",
+          "description": "Generate the \"Worktrees\" instruction that tells agents to run `ai-rulez worktree setup` or `worktree create`. Default true; set false when the repository has its own worktree workflow."
+        }
+      },
+      "additionalProperties": false
+    },
     "claude": {
       "type": "object",
       "description": "Claude Code specific output options.",
