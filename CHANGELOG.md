@@ -6,6 +6,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.20.0] - 2026-12-22
+
 ### Added
 
 - **Cursor and Claude Code plugin manifests carry the plugin image and display name (#660).** `.cursor-plugin/plugin.json`
