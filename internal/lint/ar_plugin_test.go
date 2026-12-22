@@ -17,6 +17,9 @@ func TestPluginManifestAR963(t *testing.T) {
 	}
 	runRuleCases(t, []ruleCase{
 		{name: "valid plugin", files: plugin(`{"name":"my-plugin","version":"1.2.3","description":"d","author":{"name":"me"},"keywords":["a"],"skills":"./skills","commands":["./commands/a.md"]}`), absent: []string{"AR963"}},
+		{name: "display name and icon are plugin fields", files: plugin(`{"name":"p","displayName":"P","icon":"./assets/logo.png"}`), absent: []string{"AR963"}},
+		{name: "icon is a listing field and unknown on a marketplace entry", files: merge(market(`{"name":"acme","owner":{"name":"A"},"plugins":[{"name":"a","source":"./plugins/a","icon":"./logo.png"}]}`), map[string]string{"plugins/a/.claude-plugin/plugin.json": `{"name":"a"}`}), want: []string{"AR963:marketplace.json:1"}, sev: map[string]Severity{"AR963": SeverityWarning}},
+		{name: "display name is fine on a marketplace entry", files: merge(market(`{"name":"acme","owner":{"name":"A"},"plugins":[{"name":"a","source":"./plugins/a","displayName":"A"}]}`), map[string]string{"plugins/a/.claude-plugin/plugin.json": `{"name":"a"}`}), absent: []string{"AR963"}},
 		{name: "missing name", files: plugin(`{"version":"1.0.0"}`), want: []string{"AR963:plugin.json:1"}},
 		{name: "name with spaces", files: plugin(`{"name":"My Plugin"}`), want: []string{"AR963:plugin.json:1"}},
 		{name: "version not semver", files: plugin(`{"name":"p","version":"1.0"}`), want: []string{"AR963:plugin.json:1"}},

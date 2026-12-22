@@ -17,6 +17,7 @@ type marketplaceDoc struct {
 // marketplacePlugin is one entry in a marketplace's plugins[] array.
 type marketplacePlugin struct {
 	Name        string         `json:"name"`
+	DisplayName string         `json:"displayName,omitempty"`
 	Description string         `json:"description,omitempty"`
 	Version     string         `json:"version,omitempty"`
 	Source      string         `json:"source"`
@@ -200,6 +201,7 @@ func RenderCodexMonorepoMarketplace(
 func pluginEntry(m *Manifest, source string) marketplacePlugin {
 	return marketplacePlugin{
 		Name:        m.Name,
+		DisplayName: m.DisplayName,
 		Description: m.Description,
 		Version:     m.Version,
 		Source:      source,

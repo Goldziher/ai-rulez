@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"path/filepath"
+	"strings"
 
 	"github.com/Goldziher/ai-rulez/v5/internal/config"
 )
@@ -18,6 +19,7 @@ type cursorManifest struct {
 	Repository  string              `json:"repository,omitempty"`
 	License     string              `json:"license,omitempty"`
 	Keywords    []string            `json:"keywords,omitempty"`
+	Logo        string              `json:"logo,omitempty"`
 	Skills      string              `json:"skills,omitempty"`
 	Hooks       string              `json:"hooks,omitempty"`
 	MCPServers  map[string]mcpEntry `json:"mcpServers,omitempty"`
@@ -36,6 +38,7 @@ func renderCursor(m *Manifest, baseDir string) ([]config.OutputFile, error) {
 		Repository:  m.Repository,
 		License:     m.License,
 		Keywords:    m.Keywords,
+		Logo:        strings.TrimPrefix(brandImage(m), "./"),
 		Skills:      skillsDirRef(m),
 		MCPServers:  mcpServersFor(m, config.PluginRuntimeCursor),
 	}
@@ -72,4 +75,22 @@ func skillsDirRef(m *Manifest) string {
 		return ""
 	}
 	return "./skills/"
+}
+
+// brandImage is the plugin's image for runtimes that take one file: the logo,
+// else the icon, else "".
+func brandImage(m *Manifest) string {
+	if m.Logo != "" {
+		return m.Logo
+	}
+	return m.Icon
+}
+
+// pluginRelativePath gives path the "./" prefix Claude Code requires of every
+// plugin-relative path; "" stays "".
+func pluginRelativePath(path string) string {
+	if path == "" || strings.HasPrefix(path, "./") {
+		return path
+	}
+	return "./" + path
 }

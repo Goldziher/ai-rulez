@@ -31,7 +31,7 @@ var (
 	})
 
 	pluginKeys = []string{
-		"$schema", keyName, "version", keyDescription, "author", "homepage", "repository", keyLicense, keyKeywords,
+		"$schema", keyName, "displayName", "icon", "version", keyDescription, "author", "homepage", "repository", keyLicense, keyKeywords,
 		keyCommands, keyAgents, keySkills, keyHooks, keyMCPServers, "outputStyles", "lspServers", "userConfig", "channels", "dependencies", "monitors", "themes",
 	}
 	pluginPathKeys = []string{keyCommands, keyAgents, keySkills, keyHooks, keyMCPServers, "outputStyles", "lspServers"}
@@ -41,7 +41,9 @@ var (
 		"anthropic-plugins", "agent-skills", "knowledge-work-plugins", "life-sciences",
 	}
 	marketplaceKeys = []string{"$schema", keyName, "owner", "plugins", keyMetadata, keyDescription, "version", "allowCrossMarketplaceDependenciesOn"}
-	entryKeys       = append([]string{"source", "strict", keyCategory, "tags", "defaultEnabled", "relevance"}, pluginKeys...)
+	// An entry takes every plugin key except the directory listing fields, which
+	// Claude Code reports as unknown there (plugins reference).
+	entryKeys = append([]string{"source", "strict", keyCategory, "tags", "defaultEnabled", "relevance"}, withoutKeys(pluginKeys, "icon")...)
 )
 
 func checkPluginManifests(r *runner) {
@@ -414,4 +416,15 @@ func anyString(v any) string {
 		return s
 	}
 	return ""
+}
+
+// withoutKeys returns keys minus drop, leaving keys untouched.
+func withoutKeys(keys []string, drop ...string) []string {
+	out := make([]string, 0, len(keys))
+	for _, k := range keys {
+		if !inSet(drop, k) {
+			out = append(out, k)
+		}
+	}
+	return out
 }
