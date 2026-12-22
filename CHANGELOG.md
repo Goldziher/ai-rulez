@@ -6,6 +6,14 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Cursor and Claude Code plugin manifests carry the plugin image and display name (#660).** `.cursor-plugin/plugin.json`
+  now gets `logo` and `.claude-plugin/plugin.json` gets `icon` and `displayName`, from the plugin's `logo` (else `icon`)
+  and `display_name`; the Claude marketplace entry gets `displayName` too. Both manifests dropped them before, although
+  Cursor's template and the Claude Code plugin reference document the fields. `validate` (AR963) now accepts `displayName`
+  and `icon` in `plugin.json` and still flags `icon` on a marketplace entry, where Claude Code reports it as unknown.
+
 ## [5.19.0] - 2026-12-21
 
 ### Added

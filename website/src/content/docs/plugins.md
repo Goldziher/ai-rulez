@@ -170,7 +170,7 @@ bundle: `type`, `title` and `x-ai-rulez` are removed and the entries of `x-ai-ru
 | `display_name` | string | none | Human-readable name |
 | `homepage`, `repository`, `license` | string | none | Copied into the manifests |
 | `category`, `keywords`, `tags` | string, string list | none | Marketplace metadata |
-| `brand_color`, `icon`, `logo` | string | none | UI metadata |
+| `brand_color`, `icon`, `logo` | string | none | UI metadata. `logo` (else `icon`) becomes Cursor's `logo` and Claude Code's `icon` (the Anthropic directory listing image, written with a `./` prefix); Codex reads `[plugin.interface]`; Factory reads all three |
 | `runtimes` | string list | the eight defaults | Bundles to generate |
 | `content_root` | string | the config directory | Project-relative directory holding plugin-only `skills/`, `commands/` and `agents/`, to keep the shipped payload apart from your repository's own content |
 | `include_domains` | string list | none | Domains (names or globs) whose content is bundled too, see [Domain content](#domain-content-and-per-domain-plugins) |

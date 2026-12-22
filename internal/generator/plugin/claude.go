@@ -8,10 +8,11 @@ import (
 
 // claudeManifest is the shape of .claude-plugin/plugin.json. Claude auto-discovers
 // bundled skills/commands/agents by convention, so no "skills" key is emitted.
-// The Claude Code schema has no displayName, so none is written: `validate`
-// (AR963) flags unknown fields.
+// displayName names the plugin in the UI; icon is the image Anthropic's
+// directory lists it with, and Claude Code ignores it at load time.
 type claudeManifest struct {
 	Name        string              `json:"name"`
+	DisplayName string              `json:"displayName,omitempty"`
 	Description string              `json:"description,omitempty"`
 	Version     string              `json:"version"`
 	Author      *config.Author      `json:"author,omitempty"`
@@ -19,12 +20,14 @@ type claudeManifest struct {
 	Repository  string              `json:"repository,omitempty"`
 	License     string              `json:"license,omitempty"`
 	Keywords    []string            `json:"keywords,omitempty"`
+	Icon        string              `json:"icon,omitempty"`
 	MCPServers  map[string]mcpEntry `json:"mcpServers,omitempty"`
 }
 
 func renderClaude(m *Manifest, baseDir string) ([]config.OutputFile, error) {
 	doc := claudeManifest{
 		Name:        m.Name,
+		DisplayName: m.DisplayName,
 		Description: m.Description,
 		Version:     m.Version,
 		Author:      m.Author,
@@ -32,6 +35,7 @@ func renderClaude(m *Manifest, baseDir string) ([]config.OutputFile, error) {
 		Repository:  m.Repository,
 		License:     m.License,
 		Keywords:    m.Keywords,
+		Icon:        pluginRelativePath(brandImage(m)),
 		MCPServers:  mcpServersFor(m, config.PluginRuntimeClaude),
 	}
 
