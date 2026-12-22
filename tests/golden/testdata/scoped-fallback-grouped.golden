@@ -231,7 +231,7 @@ policy:
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 4471 d9c11f487adb2c29b04c6242b0ad6ae187a261222692212a0c7a91c711af1157
+.ai-rulez/.generated-manifest.local.json file 0644 4471 ad4d01bbd1e93a68f9a88e3e6495f75fca999bbbfa02f2ca014debe6b6660e49
 >>>>
 {
   "version": "1",
@@ -245,7 +245,7 @@ policy:
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "55e50ed1d53ea228b92d37d4debb35d9dc74abbbc7d51d75cd21519781554cbd"
+          "9f06a1704f35c6ff10355f90fca9afa944578b7f85ce6e71f209f30105a32a39"
         ]
       },
       {
@@ -322,7 +322,7 @@ policy:
           "PreToolUse"
         ],
         "elementSums": [
-          "275dbf3137b886c59c99ebb9d0540bbef59488cfd90c61c632ca8a4165282563",
+          "49985117b3cbd78dd4986ba548795a46140a0623709bbe7b0a92ef2b6bcf0c5a",
           "6142df9f8b8fd4aa9ef31c70b56860147ed9c4f9b7a42b2024fed63fbcc7f4aa"
         ]
       },
@@ -365,13 +365,13 @@ policy:
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".agents/skills/ship/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    ".claude/settings.json": "b7690e232c26c01edf1963edf4f4d9be2091ae09e47868f193d686e8e1dd62b8",
+    ".claude/settings.json": "2a6aa06c25f16477fd301f04525639cf9e42a8ab6051d6ebd5d1b08d85db3643",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".codex/agents/architect.toml": "100b7bc0d204d3f398585809f0f84c3b04581ea502d899f62797bafc05c53d13",
     ".codex/agents/tester.toml": "220954cc19dffd1eab6ef984b40645ae7a2380649877b4e4ed8a5b0ca54ea46c",
     ".codex/config.toml": "5622eb2adeeff9df6ab88f56f285db9f390f923958051105b68a4e90a142d15c",
-    ".codex/hooks.json": "5da6d24ffdb0c96aac635a68e45eeb3fbedd17dff983d8a95675d7b1360e0151",
+    ".codex/hooks.json": "2555bcf3d1a2c082c7c48aa0abdd4fe92feeb0a3e499bd1e4a6ea85bece5649b",
     ".mcp.json": "3c58836c57158e851600f9a8d15fa7cf1f154da682c93432926b5b5392208c4c"
   }
 }

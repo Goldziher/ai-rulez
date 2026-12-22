@@ -38,7 +38,7 @@ WARN  2 rules/context items use an activation the target tool cannot express; th
 .ai-rulez/skills/reviewer/references/checklist.md file 0644 28 02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328
 .ai-rulez/skills/reviewer/scripts/ dir 0755
 .ai-rulez/skills/reviewer/scripts/run.sh file 0644 22 914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8
-plan-before.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65543e02eee7a30f9
+plan-before.json file 0644 7016 e34325647de52d053f0f2ba40fcf09e2e36e2b6f1d0360450717273b6d574574
 scripts/ dir 0755
 scripts/guard.sh file 0755 17 306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb
 --- home tree
@@ -227,7 +227,7 @@ exit: 0
       "action": "write",
       "mode": "0644",
       "size": 373,
-      "sha256": "9bae28315f1c21ced9769d0833f7d361f5ef3f771b2e1fbdaa9d2995b6e91c11"
+      "sha256": "c564e0251f82692811774677e66922f8b503ec206c98900ed0734be23ef2bca9"
     },
     {
       "path": ".cursor/mcp.json",
@@ -333,7 +333,7 @@ WARN  2 rules/context items use an activation the target tool cannot express; th
 + .agents/skills/reviewer/scripts/ dir 0755
 + .agents/skills/reviewer/scripts/run.sh file 0644 22 914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8
 + .ai-rulez/.generated-manifest.json file 0644 2358 f10037af510ebed2084239beecf98be84d174ead8808d83fa62294bd6df6d54e
-+ .ai-rulez/.generated-manifest.local.json file 0644 5289 74106517fa85fe645fbf794a66a33b0af18c933f73cf6433799b2eefd178410c
++ .ai-rulez/.generated-manifest.local.json file 0644 5289 f9ce89a964f46b59eef8b465e2b7256116c2c2e9ad8804a7f02e3583949476a5
 + .claude/ dir 0755
 + .claude/agents/ dir 0755
 + .claude/agents/architect.md file 0644 186 d1d083ab1e94dd3d11d3ddbf9462bb0188c40eee6e4415105eac27ab685d8218
@@ -392,7 +392,7 @@ WARN  [permissions] ask rules are not generated for cursor: it has no ask list a
 WARN  [permissions] allow rule "Bash(npm run test:*)" not generated for cursor: Cursor's Shell() rules take a command name; a multi-word, exact or wildcard allow cannot be expressed without widening it
 WARN  2 rules/context items use an activation the target tool cannot express; they are loaded always: items=rule auto, rule manual
 --- project tree
-+ plan-after.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65543e02eee7a30f9
++ plan-after.json file 0644 7016 e34325647de52d053f0f2ba40fcf09e2e36e2b6f1d0360450717273b6d574574
 --- home tree
 (no change)
 
@@ -552,7 +552,7 @@ echo review
   }
 }
 <<<<
-.ai-rulez/.generated-manifest.local.json file 0644 5289 74106517fa85fe645fbf794a66a33b0af18c933f73cf6433799b2eefd178410c
+.ai-rulez/.generated-manifest.local.json file 0644 5289 f9ce89a964f46b59eef8b465e2b7256116c2c2e9ad8804a7f02e3583949476a5
 >>>>
 {
   "version": "1",
@@ -566,7 +566,7 @@ echo review
         ],
         "elementSums": [
           "5528d0fa2a1b6c39128e8ff034de7d8c214d34fb447e0533afb1a8a3ee562e77",
-          "55e50ed1d53ea228b92d37d4debb35d9dc74abbbc7d51d75cd21519781554cbd"
+          "9f06a1704f35c6ff10355f90fca9afa944578b7f85ce6e71f209f30105a32a39"
         ]
       },
       {
@@ -654,8 +654,8 @@ echo review
           "preToolUse"
         ],
         "elementSums": [
-          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274",
-          "edf81e12f17a8faf2dcd6066f7d1ce2ab3ee3549d29e2da7fcdaf407e60a87b0"
+          "5265183ff55ef3039d28481f1dd4e57001bf83e8230639a74ef2af277940dc62",
+          "8d551c5ad9950b88f255f9386fcf16341c14b77393544ad1a25d5910e3c3b274"
         ]
       },
       {
@@ -718,14 +718,14 @@ echo review
   "digests": {
     ".agents/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".agents/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
-    ".claude/settings.json": "b7690e232c26c01edf1963edf4f4d9be2091ae09e47868f193d686e8e1dd62b8",
+    ".claude/settings.json": "2a6aa06c25f16477fd301f04525639cf9e42a8ab6051d6ebd5d1b08d85db3643",
     ".claude/skills/reviewer/references/checklist.md": "02393d1b57638cc3b06632e057556d199781a02f385c4299936253c78ecd5328",
     ".claude/skills/reviewer/scripts/run.sh": "914c2af00a91392459c499b94b955b3334a860831f85bbf3c4cc644460f877b8",
     ".cursor/BUGBOT.md": "e27f8811597fc9462d5515790ad275947a409d8e535601f01498686437bbf180",
     ".cursor/cli.json": "7157bdd50749666291ee2c9c9c30fd2955eff5b882f55c09e7d6bd65ed5f6e0c",
     ".cursor/commands/build.md": "b61db5af1a87139a283467cf1784940526ce0621c1c307a2fc715b5d2d18eeef",
     ".cursor/commands/ship.md": "7c7d95d103f41bca186984662895900f18dcca846f894b2bb7ac75132b7050ff",
-    ".cursor/hooks.json": "9bae28315f1c21ced9769d0833f7d361f5ef3f771b2e1fbdaa9d2995b6e91c11",
+    ".cursor/hooks.json": "c564e0251f82692811774677e66922f8b503ec206c98900ed0734be23ef2bca9",
     ".cursor/mcp.json": "d40e1abc4f521cf949ed1835903652f1cada2ae644ed20001237f583f2e4c5eb",
     ".mcp.json": "3c58836c57158e851600f9a8d15fa7cf1f154da682c93432926b5b5392208c4c"
   }
@@ -1519,7 +1519,7 @@ Layers and boundaries.
 
 After git or your host creates a linked worktree, run `ai-rulez worktree setup <path>` from this checkout to provision it, or `ai-rulez worktree create <path> --branch <branch>` when you create the worktree yourself. Carrying machine-local files into the worktree is opt-in with `--copy-local`; consent is explicit, never a default. At runtime prefer the `worktree_setup` tool on the `ai-rulez` MCP server when it is exposed; the CLI command is the fallback.
 <<<<
-plan-after.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65543e02eee7a30f9
+plan-after.json file 0644 7016 e34325647de52d053f0f2ba40fcf09e2e36e2b6f1d0360450717273b6d574574
 >>>>
 {
   "schema": 1,
@@ -1701,7 +1701,7 @@ plan-after.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65
       "action": "write",
       "mode": "0644",
       "size": 373,
-      "sha256": "9bae28315f1c21ced9769d0833f7d361f5ef3f771b2e1fbdaa9d2995b6e91c11"
+      "sha256": "c564e0251f82692811774677e66922f8b503ec206c98900ed0734be23ef2bca9"
     },
     {
       "path": ".cursor/mcp.json",
@@ -1775,7 +1775,7 @@ plan-after.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65
   "removals": []
 }
 <<<<
-plan-before.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b65543e02eee7a30f9
+plan-before.json file 0644 7016 e34325647de52d053f0f2ba40fcf09e2e36e2b6f1d0360450717273b6d574574
 >>>>
 {
   "schema": 1,
@@ -1957,7 +1957,7 @@ plan-before.json file 0644 7016 d210e44cb0c695fb7414ced0a07558fdaf9a01c77e7528b6
       "action": "write",
       "mode": "0644",
       "size": 373,
-      "sha256": "9bae28315f1c21ced9769d0833f7d361f5ef3f771b2e1fbdaa9d2995b6e91c11"
+      "sha256": "c564e0251f82692811774677e66922f8b503ec206c98900ed0734be23ef2bca9"
     },
     {
       "path": ".cursor/mcp.json",
