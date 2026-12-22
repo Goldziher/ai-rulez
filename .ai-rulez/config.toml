@@ -19,6 +19,7 @@ allow_overrides = ["claude:review", "opencode:review"]
 ignore_paths = [
   "bench/judge/corpus/**",
   "internal/**/testdata/**",
+  "pkg/airulez/content/testdata/**",
   "internal/builtins/**",
   "tests/review/golden/**/fixtures/**",
   "tests/fixtures/**",
