@@ -1,6 +1,6 @@
 module github.com/Goldziher/ai-rulez/v5
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/aws/aws-sdk-go-v2 v1.51.1
@@ -8,7 +8,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/go-containerregistry v0.22.1
 	github.com/google/jsonschema-go v0.4.4
-	github.com/kaptinlin/jsonschema v0.9.14
+	github.com/kaptinlin/jsonschema v0.9.15
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/opencontainers/go-digest v1.0.0
 	github.com/opencontainers/image-spec v1.1.1
