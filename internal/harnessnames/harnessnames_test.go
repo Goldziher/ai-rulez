@@ -14,8 +14,8 @@ func TestEmbeddedTablesAreValid(t *testing.T) {
 	today := time.Now().UTC().Format("2006-01-02")
 	// Act / Assert
 	presets := Presets()
-	if len(presets) != 52 {
-		t.Fatalf("%d tables, want one per harness preset (52)", len(presets))
+	if len(presets) != 53 {
+		t.Fatalf("%d tables, want one per harness preset (53)", len(presets))
 	}
 	for _, p := range presets {
 		tbl, _ := For(p)

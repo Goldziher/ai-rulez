@@ -23,14 +23,23 @@ func TestProjectLayout(t *testing.T) {
 	assert.Equal(t, ".claude/skills", layout.CommandsDir)
 }
 
-// TestUserOnlySkills: Hermes keeps skills in a user-level store and has no project
-// folder for them, so only a user-scope run renders them, at the store's path.
+// Presets with only a user-level skill store must leave project skills alone.
 func TestUserOnlySkills(t *testing.T) {
 	t.Parallel()
 
-	gen, err := providers.LoadBuiltin("hermes")
+	for _, name := range []string{"hermes", "rovo"} {
+		t.Run(name, func(t *testing.T) {
+			testUserOnlySkills(t, name)
+		})
+	}
+}
+
+func testUserOnlySkills(t *testing.T, name string) {
+	t.Helper()
+	dir := "." + name + "/skills"
+	gen, err := providers.LoadBuiltin(name)
 	require.NoError(t, err)
-	assert.Equal(t, ".hermes/skills", gen.ProjectLayout().SkillsDir)
+	assert.Equal(t, dir, gen.ProjectLayout().SkillsDir)
 
 	content := &config.ContentTree{Skills: []config.ContentFile{{
 		Name: "triage", Path: "/c/skills/triage/SKILL.md", Content: "Triage body.",
@@ -48,7 +57,7 @@ func TestUserOnlySkills(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			outputs, err := gen.Generate(content, "/base", &config.Config{Name: "me", BaseDir: "/base", UserScope: tt.userScope})
 			require.NoError(t, err)
-			assert.Equal(t, tt.want, hasOutputPathSuffix(outputs, ".hermes/skills/triage/SKILL.md"))
+			assert.Equal(t, tt.want, hasOutputPathSuffix(outputs, dir+"/triage/SKILL.md"))
 		})
 	}
 }
