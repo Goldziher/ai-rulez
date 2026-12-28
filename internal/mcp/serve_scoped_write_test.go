@@ -57,6 +57,20 @@ func scoped(root string, extra map[string]any) map[string]any {
 	return args
 }
 
+func TestScopedCreateSkill_SkipsUserOnlySkills(t *testing.T) {
+	cfg := strings.Replace(scopedConfig, `"claude", "codex"`, `"rovo", "claude"`, 1)
+	root := project(t, cfg, nil)
+	writeFile(t, root, "pkg/api/AGENTS.md", "# API conventions\n")
+	s := scopedSession(t, root)
+
+	out, text, isErr := writeCall(t, s, "create_skill", scoped(root, nil))
+
+	require.False(t, isErr, text)
+	assert.Equal(t, "pkg/api/.claude/skills/hello/SKILL.md", out["path"])
+	assert.FileExists(t, filepath.Join(root, "pkg/api/.claude/skills/hello/SKILL.md"))
+	assert.NoDirExists(t, filepath.Join(root, "pkg/api/.rovo"))
+}
+
 func TestScopedCreateSkill_WritesTheHarnessSkillsDirectoryOfTheScope(t *testing.T) {
 	root := scopedProject(t)
 	s := scopedSession(t, root)

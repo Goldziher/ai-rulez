@@ -39,7 +39,9 @@ func testUserOnlySkills(t *testing.T, name string) {
 	dir := "." + name + "/skills"
 	gen, err := providers.LoadBuiltin(name)
 	require.NoError(t, err)
-	assert.Equal(t, dir, gen.ProjectLayout().SkillsDir)
+	layout := gen.ProjectLayout()
+	assert.Empty(t, layout.SkillsDir)
+	assert.Equal(t, dir, layout.UserOnlySkillsDir)
 
 	content := &config.ContentTree{Skills: []config.ContentFile{{
 		Name: "triage", Path: "/c/skills/triage/SKILL.md", Content: "Triage body.",
