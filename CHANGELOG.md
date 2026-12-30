@@ -18,6 +18,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 - A preset whose only skill store is user-level (`hermes`, `rovo`) no longer counts as a project skill directory, so a
   scoped `create_skill` writes to the harness directory the project really uses (#670).
+- SARIF results and JSON reports name the item of a finding again when a project is on another Windows drive than the
+  working directory.
 - **Claude Code's built-in names are back in step with its documentation (#671):** `/big-bets` was added.
 
 ### Changed

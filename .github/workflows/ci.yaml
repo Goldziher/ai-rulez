@@ -20,6 +20,11 @@ jobs:
     with:
       # Keep equal to the mise.toml pin, which wrote poly.lock; `auto` installs 0.36.1 for pins below 0.40.
       poly-version: v0.38.0
+      # poly formats Go with golangci-lint; without it, its built-in formatter rewrites 350 files.
+      setup-go: true
+      go-version: "1.27.5"
+      golangci-lint-version: v2.16.0
+      go-working-directory: "."
 
   toolchain:
     name: Toolchain baseline
