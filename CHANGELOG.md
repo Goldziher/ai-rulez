@@ -6,6 +6,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.21.0] - 2026-12-30
+
 ### Added
 
 - **A `rovo` preset for personal Rovo CLI skills (#663, #670, by @sraizada42).** `ai-rulez generate --user` with
