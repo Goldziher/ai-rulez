@@ -6,6 +6,24 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+### Added
+
+- **A `rovo` preset for personal Rovo CLI skills (#663, #670, by @sraizada42).** `ai-rulez generate --user` with
+  `presets = ["rovo"]` writes skills to `~/.rovo/skills`, where the standalone Rovo CLI reads them. Project runs write
+  nothing for it, and the `rovodev` preset for the older CLI is unchanged.
+
+### Fixed
+
+- A preset whose only skill store is user-level (`hermes`, `rovo`) no longer counts as a project skill directory, so a
+  scoped `create_skill` writes to the harness directory the project really uses (#670).
+- **Claude Code's built-in names are back in step with its documentation (#671):** `/big-bets` was added.
+
+### Changed
+
+- **Dependencies.** The Go modules (including the AWS SDK, `jsonschema` 0.9.15, which needs Go 1.27.5, and the
+  go-openapi and Sigstore modules), Astro 7.5.4 and Starlight 0.43.4 on the website, and the benchmark's Go modules and
+  Python scanner lock. The minimum Go version of the module is now 1.27.5.
+
 ## [5.20.0] - 2026-12-22
 
 ### Added

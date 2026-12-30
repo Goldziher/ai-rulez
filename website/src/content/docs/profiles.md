@@ -4,7 +4,7 @@ description: "Define your own preset for a tool ai-rulez does not support, or ov
 ---
 
 `presets` in `.ai-rulez/config.toml` lists the tools ai-rulez generates for. Most projects use only built-in presets
-(`claude`, `cursor`, `copilot`, `codex`, `gemini`, ...; all 52 are listed in [Supported harnesses](/ai-rulez/harnesses/)). A
+(`claude`, `cursor`, `copilot`, `codex`, `gemini`, ...; all 53 are listed in [Supported harnesses](/ai-rulez/harnesses/)). A
 custom preset writes your rules to a file or folder of your choice, for a tool or a document ai-rulez does not ship.
 
 Looking for profiles (named sets of domains)? See [Domains and profiles](/ai-rulez/domains/).

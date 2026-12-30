@@ -21,7 +21,7 @@ ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 METADATA = {
     "Name": "ai-rulez",
     "Summary": (
-        "Author, generate, validate and govern rules, skills, plugins and MCP configuration for 52 AI coding "
+        "Author, generate, validate and govern rules, skills, plugins and MCP configuration for 53 AI coding "
         "assistants from one .ai-rulez/ source. Lock, sign and SBOM your agent configuration, review it with "
         "verified model evidence, and publish plugin bundles. CLI, MCP server and Go API."
     ),

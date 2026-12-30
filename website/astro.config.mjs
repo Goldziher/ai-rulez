@@ -193,7 +193,7 @@ export default defineConfig({
       title: "AI-Rulez",
       description:
         "One source for the rules, skills and settings of every AI coding assistant. Author once in " +
-        ".ai-rulez/, generate native files for 52 assistants, validate, lock, sign and publish.",
+        ".ai-rulez/, generate native files for 53 assistants, validate, lock, sign and publish.",
       logo: {
         src: "./src/assets/logo.png",
         alt: "AI-Rulez",

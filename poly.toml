@@ -28,6 +28,8 @@ exclude = [
   "bench/judge/corpus/**",
   # Benchmark results are written by tools/skillbench and compared byte for byte; never reformat them.
   "bench/skills/**",
+  # tools/harness-builtins writes these byte for byte (hb/tomlout.py) and --check compares the text.
+  "internal/harnessnames/data/**",
   "internal/lint/testdata/**",
   "internal/publish/emit/testdata/**",
   "internal/agentplugins/testdata/**",

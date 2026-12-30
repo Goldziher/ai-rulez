@@ -7,7 +7,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/ai-rulez?color=blue)](https://pypi.org/project/ai-rulez/)
 [![License](https://img.shields.io/github/license/Goldziher/ai-rulez?color=blue)](https://github.com/Goldziher/ai-rulez/blob/main/LICENSE)
 
-One source for the rules, skills and settings of every AI coding assistant. ai-rulez keeps them in a single `.ai-rulez/` directory and generates the native files of 52 tools (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, skills, MCP and settings files), then validates, locks, signs and publishes them.
+One source for the rules, skills and settings of every AI coding assistant. ai-rulez keeps them in a single `.ai-rulez/` directory and generates the native files of 53 tools (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, skills, MCP and settings files), then validates, locks, signs and publishes them.
 
 Documentation: [goldziher.github.io/ai-rulez](https://goldziher.github.io/ai-rulez/)
 

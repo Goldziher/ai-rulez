@@ -242,6 +242,42 @@ type packageResults struct {
 	out     io.Writer
 	log     io.Writer
 	pending bytes.Buffer
+	// output holds what each unfinished test printed, so a failure can be shown on the console.
+	output map[testKey]*bytes.Buffer
+}
+
+type testKey struct{ pkg, test string }
+
+// Final actions of a test or package event.
+const (
+	actionPass = "pass"
+	actionSkip = "skip"
+	actionFail = "fail"
+)
+
+// record keeps the output of a running test and prints it when the test fails; a package's own
+// output (a panic, a TestMain message) is kept under the empty test name.
+func (w *packageResults) record(key testKey, action, output string) error {
+	switch action {
+	case "output":
+		if w.output == nil {
+			w.output = map[testKey]*bytes.Buffer{}
+		}
+		buf := w.output[key]
+		if buf == nil {
+			buf = &bytes.Buffer{}
+			w.output[key] = buf
+		}
+		buf.WriteString(output)
+	case actionPass, actionSkip, actionFail:
+		buf := w.output[key]
+		delete(w.output, key)
+		if action == actionFail && buf != nil {
+			_, err := w.out.Write(buf.Bytes())
+			return err
+		}
+	}
+	return nil
 }
 
 func (w *packageResults) Write(data []byte) (int, error) {
@@ -252,14 +288,17 @@ func (w *packageResults) Write(data []byte) (int, error) {
 	for end := bytes.IndexByte(w.pending.Bytes(), '\n'); end >= 0; end = bytes.IndexByte(w.pending.Bytes(), '\n') {
 		line := w.pending.Next(end + 1)
 		var event struct {
-			Action, Package, Test, ImportPath string
-			Elapsed                           float64
+			Action, Package, Test, ImportPath, Output string
+			Elapsed                                   float64
 		}
 		if err := json.Unmarshal(line, &event); err != nil {
 			if _, err := w.out.Write(line); err != nil {
 				return n, err
 			}
 			continue
+		}
+		if err := w.record(testKey{event.Package, event.Test}, event.Action, event.Output); err != nil {
+			return n, err
 		}
 		if event.Test == "" && terminalPackageAction(event.Action) {
 			if _, err := fmt.Fprintf(w.out, "testshard: %s %s (%.2fs)\n", event.Action, cmp.Or(event.Package, event.ImportPath), event.Elapsed); err != nil {
@@ -271,7 +310,7 @@ func (w *packageResults) Write(data []byte) (int, error) {
 }
 
 func terminalPackageAction(action string) bool {
-	return action == "pass" || action == "fail" || action == "skip" || action == "build-fail"
+	return action == actionPass || action == actionFail || action == actionSkip || action == "build-fail"
 }
 
 func prepareTarget(ctx context.Context, o options, pkg goPackage, out io.Writer) (binary string, groups [][]string, cleanup func(), prepErr error) {

@@ -84,7 +84,6 @@ key = ["mcpServers"]
 global_path = ".omp/agent/mcp.json"
 emit_when = "has_mcp_servers"
 
-
 # Top-level [permissions], translated to this tool's native permission format.
 [[sidecars]]
 kind = "permissions"

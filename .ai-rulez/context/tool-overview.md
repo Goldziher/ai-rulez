@@ -25,7 +25,7 @@ author -> generate -> bundle -> lint/validate -> govern -> publish. The source c
 `source = "agents"` reads the root `AGENTS.md` (and nested ones) and `.agents/`.
 
 - Author: `.ai-rulez/` markdown and `config.toml` (an OKF bundle), or `AGENTS.md` plus `.agents/` with the configuration in `.agents/ai-rulez.toml` (`agents-source.md`); `agents_md_split = true` reads `AGENTS.md` as one item per `##` heading.
-- Generate: native files for 52 built-in harness presets, including Claude Code, Cursor, Codex, Copilot, Gemini CLI,
+- Generate: native files for 53 built-in harness presets, including Claude Code, Cursor, Codex, Copilot, Gemini CLI,
   OpenCode, Devin, and Kilo (`harnesses.md` has the per-preset feature matrix). With the agents source, `AGENTS.md` and `.agents/` are read and never written.
 - Bundle and publish: plugin bundles and marketplace indexes (`generate --plugin`, from `[plugin]` or several `[[plugins_authoring]]` / `[[marketplaces_authoring]]` definitions), Agent Plugins, ARD manifests, MCP Server Cards and OKF bundles (`export okf`, `publish --emit`).
 - Validate: `validate`, `scan` and `okf validate` with stable `AR` codes and each standard's own schema or rules. `validate` needs no config: without one it lints the files that follow a convention, and `--path`, `--glob` and `--outputs` widen what it checks. `judge` reviews agent configuration with models (verified quotes, an adjudicator, repo-aware governance), also without config. `exposure` checks what a Claude Code or Codex session loads at start (`exposure.md`).

@@ -17,7 +17,7 @@ except FileNotFoundError:
 setup(
     name="ai-rulez",
     version=VERSION,
-    description="Author, generate, validate and govern rules, skills, plugins and MCP configuration for 52 AI coding assistants from one .ai-rulez/ source. Lock, sign and SBOM your agent configuration, review it with verified model evidence, and publish plugin bundles. CLI, MCP server and Go API.",
+    description="Author, generate, validate and govern rules, skills, plugins and MCP configuration for 53 AI coding assistants from one .ai-rulez/ source. Lock, sign and SBOM your agent configuration, review it with verified model evidence, and publish plugin bundles. CLI, MCP server and Go API.",
     long_description=long_description,
     long_description_content_type="text/markdown",
     author="Na'aman Hirschfeld",

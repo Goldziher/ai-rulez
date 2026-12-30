@@ -46,7 +46,6 @@ path = ".roo/mcp.json"
 format = "json"
 dialect = "roo"
 
-
 # Top-level [permissions], translated to this tool's native permission format.
 [[sidecars]]
 kind = "permissions"

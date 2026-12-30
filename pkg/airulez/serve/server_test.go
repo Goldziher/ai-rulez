@@ -423,7 +423,7 @@ func TestDeadlineEndsARequest(t *testing.T) {
 func TestConcurrencyLimitRefusesTheExtraRequest(t *testing.T) {
 	root := shortTempDir(t)
 	runner := newBlockingRunner()
-	_, sock := startServer(t, Config{Roots: []string{root}, Runner: runner, MaxConcurrent: 1})
+	srv, sock := startServer(t, Config{Roots: []string{root}, Runner: runner, MaxConcurrent: 1})
 	repo := newGitRepo(t, root)
 	repo.commit(agentsFiles)
 	c := dial(t, sock)
@@ -438,6 +438,8 @@ func TestConcurrencyLimitRefusesTheExtraRequest(t *testing.T) {
 	c.send(MethodCancel, map[string]any{"id": blocked})
 	c.recv()
 	c.recv()
+	// The slot is freed after the response is written, so the client can read it first.
+	require.Eventually(t, func() bool { return len(srv.sem) == 0 }, testTimeout, time.Millisecond)
 	requireServing(t, c)
 }
 

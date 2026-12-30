@@ -18,9 +18,8 @@ jobs:
   validate:
     uses: xberg-io/actions/.github/workflows/reusable-validate.yml@v1
     with:
-      # Not the workflow's default and not the mise.toml pin: poly 0.36's Linux
-      # build reformats 350 Go files that its macOS build leaves unchanged.
-      poly-version: v0.33.1
+      # Keep equal to the mise.toml pin, which wrote poly.lock; `auto` installs 0.36.1 for pins below 0.40.
+      poly-version: v0.38.0
 
   toolchain:
     name: Toolchain baseline
