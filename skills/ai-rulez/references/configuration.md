@@ -100,10 +100,10 @@ env = { GRAFANA_URL = "http://localhost:3000", GRAFANA_SERVICE_ACCOUNT_TOKEN = "
 | baz          | AGENTS.md (root and nested), .agents/skills, .claude/agents |
 | okf          | docs/okf/ (Open Knowledge Format bundle; `[okf] dir`) |
 
-These are 15 of the 52 built-in presets. The rest: `aiassistant`, `augment`, `bob`, `codebuddy`, `codebuff`,
+These are 15 of the 53 built-in presets. The rest: `aiassistant`, `augment`, `bob`, `codebuddy`, `codebuff`,
 `codewhale`, `commandcode`, `copilot-cli`, `cortex`, `crush`, `deepagents`, `dsh`, `factory`, `gitlab-duo`, `goose`,
 `grok`, `kilo`, `kimi`, `kiro`, `letta`, `mimocode`, `muse`, `omp`, `openclaw`, `poolside`, `qoder`, `qwen`,
-`reasonix`, `replit`, `rovodev`, `takt`, `trae`, `vibe`, `warp`, `zcode`, `zed`, `zoocode`. See
+`reasonix`, `replit`, `rovo`, `rovodev`, `takt`, `trae`, `vibe`, `warp`, `zcode`, `zed`, `zoocode`. See
 `https://goldziher.github.io/ai-rulez/harnesses/` for the feature matrix. `windsurf` was renamed `devin`; `continue-dev` was removed.
 
 ## Hooks and Permissions

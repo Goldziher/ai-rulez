@@ -276,3 +276,24 @@ func TestPackageResultsCombinesPartialLinesAndOmitsIndividualResults(t *testing.
 		t.Fatalf("event log = %q, want %q", log.String(), want)
 	}
 }
+
+func TestPackageResultsPrintsTheOutputOfFailedTestsOnly(t *testing.T) {
+	var out, log bytes.Buffer
+	writer := packageResults{out: &out, log: &log}
+	events := strings.Join([]string{
+		`{"Action":"output","Package":"example/pkg","Test":"TestGood","Output":"quiet\n"}`,
+		`{"Action":"output","Package":"example/pkg","Test":"TestBad","Output":"--- FAIL: TestBad\n"}`,
+		`{"Action":"pass","Package":"example/pkg","Test":"TestGood"}`,
+		`{"Action":"output","Package":"example/pkg","Test":"TestBad","Output":"    want 1, got 2\n"}`,
+		`{"Action":"fail","Package":"example/pkg","Test":"TestBad"}`,
+		`{"Action":"output","Package":"example/pkg","Output":"FAIL\n"}`,
+		`{"Action":"fail","Package":"example/pkg","Elapsed":1}`,
+		"",
+	}, "\n")
+	if _, err := writer.Write([]byte(events)); err != nil {
+		t.Fatal(err)
+	}
+	if want := "--- FAIL: TestBad\n    want 1, got 2\nFAIL\ntestshard: fail example/pkg (1.00s)\n"; out.String() != want {
+		t.Fatalf("console output = %q, want %q", out.String(), want)
+	}
+}

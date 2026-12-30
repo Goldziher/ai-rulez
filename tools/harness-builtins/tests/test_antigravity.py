@@ -36,6 +36,20 @@ class AntigravityTest(unittest.TestCase):
         # Assert
         self.assertEqual(got["names"].count("exit"), 1)
 
+    def test_parse_commands_reads_the_tables_of_the_later_sections(self):
+        # Arrange
+        text = helpers.read("antigravity", "reference.md") + (
+            "\n### Account and utility slash commands\n\n"
+            "| Command | Category | Alias | Purpose |\n| --- | --- | --- | --- |\n"
+            "| **[`/usage`](/docs/cli/commands/usage)** | Utilities | `/quota` | Display usage. |\n"
+        )
+        # Act
+        got = self.ex.parse_commands(text)
+        # Assert
+        self.assertIn("clear", got["names"])
+        self.assertIn("usage", got["names"])
+        self.assertEqual(got["aliases"]["usage"], ["quota"])
+
     def test_parse_commands_rejects_a_page_without_the_table(self):
         # Arrange
         text = "# CLI commands\n\n## Core slash commands\n\nMoved.\n"

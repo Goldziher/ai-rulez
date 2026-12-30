@@ -1,9 +1,9 @@
 ---
 title: "Architecture"
-description: "How ai-rulez turns a source tree into the native files of 52 assistants: the pipeline stages, source layouts and what each mode does."
+description: "How ai-rulez turns a source tree into the native files of 53 assistants: the pipeline stages, source layouts and what each mode does."
 ---
 
-How ai-rulez turns a source tree into the native files of 52 assistants. For what each option does, see
+How ai-rulez turns a source tree into the native files of 53 assistants. For what each option does, see
 [Configuration](/ai-rulez/configuration/); to embed the engine, see [Embedding](/ai-rulez/embedding/).
 
 ## The pipeline

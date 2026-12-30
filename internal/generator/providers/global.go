@@ -92,7 +92,7 @@ func (g *Generator) ProjectLayout() presets.ProjectLayout {
 	if layout.SkillsDir == "" && g.Spec.Outputs[OutputTypeSkills] == nil && g.Spec.Global != nil {
 		// A user-level skills store with no project counterpart: a user-scope run
 		// renders the skills at the store's own path (see userOnlyOutput).
-		layout.SkillsDir = g.Spec.Global.SkillsDir
+		layout.UserOnlySkillsDir = g.Spec.Global.SkillsDir
 	}
 	return layout
 }

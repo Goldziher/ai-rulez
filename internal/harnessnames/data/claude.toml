@@ -1,7 +1,7 @@
 schema = 1
 preset = "claude"
 harness_version = "2.1.302 (local binary); docs fetched 2026-10-18"
-verified_on = "2026-12-21"
+verified_on = "2026-12-30"
 completeness = "partial"
 severity = "error"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = true
 [[source]]
 id = "s1"
 url = "https://code.claude.com/docs/en/commands.md"
-verified_on = "2026-12-21"
+verified_on = "2026-12-30"
 
 [[source]]
 id = "s2"
@@ -20,7 +20,7 @@ verified_on = "2026-10-17"
 [[source]]
 id = "s3"
 url = "https://code.claude.com/docs/en/sub-agents.md"
-verified_on = "2026-12-21"
+verified_on = "2026-12-30"
 
 [[source]]
 id = "s4"
@@ -62,6 +62,7 @@ names = [
   "autocompact",
   "autofix-pr",
   "background",
+  "big-bets",
   "branch",
   "btw",
   "buddy",

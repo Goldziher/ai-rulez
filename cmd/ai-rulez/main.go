@@ -10,7 +10,7 @@ import (
 	"github.com/Goldziher/ai-rulez/v5/schema"
 )
 
-var version = "5.20.0"
+var version = "5.21.0"
 
 func main() {
 	os.Exit(run())

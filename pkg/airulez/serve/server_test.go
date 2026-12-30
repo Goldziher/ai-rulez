@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -215,7 +216,7 @@ func TestDirectoryWorkspaceIsRestrictedToRoots(t *testing.T) {
 		"outside":        outside,
 		"dotdot":         filepath.Join(root, "ok", "..", "..", filepath.Base(outside)),
 		"symlink escape": filepath.Join(root, "link"),
-		"filesystem top": "/",
+		"filesystem top": filepath.VolumeName(root) + string(filepath.Separator),
 	} {
 		t.Run(name, func(t *testing.T) {
 			assert.Equal(t, KindWorkspaceDenied, c.fail(MethodScan, dirWS(dir)).Data.Kind)
@@ -423,7 +424,7 @@ func TestDeadlineEndsARequest(t *testing.T) {
 func TestConcurrencyLimitRefusesTheExtraRequest(t *testing.T) {
 	root := shortTempDir(t)
 	runner := newBlockingRunner()
-	_, sock := startServer(t, Config{Roots: []string{root}, Runner: runner, MaxConcurrent: 1})
+	srv, sock := startServer(t, Config{Roots: []string{root}, Runner: runner, MaxConcurrent: 1})
 	repo := newGitRepo(t, root)
 	repo.commit(agentsFiles)
 	c := dial(t, sock)
@@ -438,6 +439,8 @@ func TestConcurrencyLimitRefusesTheExtraRequest(t *testing.T) {
 	c.send(MethodCancel, map[string]any{"id": blocked})
 	c.recv()
 	c.recv()
+	// The slot is freed after the response is written, so the client can read it first.
+	require.Eventually(t, func() bool { return len(srv.sem) == 0 }, testTimeout, time.Millisecond)
 	requireServing(t, c)
 }
 
@@ -501,7 +504,9 @@ func TestShutdownRemovesTheSocket(t *testing.T) {
 	requireServing(t, c)
 	info, err := os.Stat(sock)
 	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	if runtime.GOOS != "windows" { // Windows reports no owner-only mode bits
+		assert.Equal(t, os.FileMode(0o600), info.Mode().Perm())
+	}
 
 	cancel()
 

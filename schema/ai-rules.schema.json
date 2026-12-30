@@ -94,7 +94,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ],
             "description": "Built-in preset name"
           },
@@ -250,7 +251,8 @@
                 "zed",
                 "zoocode",
                 "okf",
-                "llms-txt"
+                "llms-txt",
+                "rovo"
               ]
             }
           }
@@ -1135,7 +1137,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ]
           },
           "additionalProperties": {
@@ -1202,7 +1205,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ]
           },
           "additionalProperties": {

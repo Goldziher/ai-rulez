@@ -30,7 +30,7 @@
 ai-rulez keeps the instructions for your AI coding assistants in one directory, `.ai-rulez/`: rules, context, skills,
 agents, commands, hooks, permissions and MCP servers. From that source it generates the native files of each assistant
 your team uses (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.github/instructions/`, skill folders, MCP and settings
-files) for 52 tools, and keeps them in sync.
+files) for 53 tools, and keeps them in sync.
 
 - **One source, every tool.** Edit `.ai-rulez/`, run `generate`, and Claude Code, Cursor, Codex, Copilot, Gemini CLI
   and the rest get the same guidance in their own format.
@@ -101,12 +101,12 @@ Or run it without installing: `npx ai-rulez@latest <command>` or `uvx ai-rulez <
 
 ## Supported tools
 
-52 built-in presets, one per assistant, CLI agent or IDE integration. Combine any of them in `presets = [...]`;
+53 built-in presets, one per assistant, CLI agent or IDE integration. Combine any of them in `presets = [...]`;
 [Supported harnesses](https://goldziher.github.io/ai-rulez/harnesses/) shows which rules, skills, agents, commands, MCP servers, hooks and permissions
 each one receives. A tool that is not listed can be added as a [custom preset](https://goldziher.github.io/ai-rulez/profiles/).
 
 <details>
-<summary><strong>All 52 built-in presets</strong></summary>
+<summary><strong>All 53 built-in presets</strong></summary>
 
 | Preset | Tool |
 | ------ | ---- |
@@ -153,6 +153,7 @@ each one receives. A tool that is not listed can be added as a [custom preset](h
 | `qwen` | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/) |
 | `reasonix` | [Reasonix](https://github.com/esengine/DeepSeek-Reasonix) |
 | `replit` | [Replit Agent](https://docs.replit.com/features/agent/overview) |
+| `rovo` | [Atlassian Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta) (personal skills with `--user`) |
 | `rovodev` | [Atlassian Rovo Dev](https://www.atlassian.com/software/rovo-dev) |
 | `takt` | [Takt](https://github.com/nrslib/takt) |
 | `trae` | [Trae](https://docs.trae.ai/ide/rules) |
@@ -274,7 +275,7 @@ steps:
   - uses: actions/checkout@v7
   - uses: Goldziher/ai-rulez@v5
     with:
-      version: 5.20.0
+      version: 5.21.0
   - run: ai-rulez generate --check
   - run: ai-rulez validate
 ```
@@ -286,7 +287,7 @@ pre-commit or prek:
 ```yaml
 repos:
   - repo: https://github.com/Goldziher/ai-rulez
-    rev: v5.20.0
+    rev: v5.21.0
     hooks:
       - id: ai-rulez-recursive
       - id: ai-rulez-validate

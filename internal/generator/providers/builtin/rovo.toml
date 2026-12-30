@@ -1,0 +1,7 @@
+# Standalone Rovo CLI personal skills. Keep the older rovodev preset separate.
+# https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta
+name = "rovo"
+display_name = "Rovo CLI"
+
+[global]
+skills_dir = ".rovo/skills"

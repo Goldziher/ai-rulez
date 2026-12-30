@@ -41,16 +41,17 @@ func (r *runner) assignItems() {
 	byFile := map[string]ItemRef{}
 	for i := range r.items {
 		it := &r.items[i]
-		byFile[it.abs] = itemRefOf(it)
+		byFile[filepath.Clean(it.abs)] = itemRefOf(it)
 	}
 	for i := range r.findings {
 		f := &r.findings[i]
 		if f.File == "" {
 			continue
 		}
-		abs := f.File
+		// File has forward slashes, also when it is absolute (a project on another Windows drive).
+		abs := filepath.Clean(filepath.FromSlash(f.File))
 		if !filepath.IsAbs(abs) {
-			abs = filepath.Join(r.cwd, filepath.FromSlash(abs))
+			abs = filepath.Join(r.cwd, abs)
 		}
 		if ref, ok := byFile[abs]; ok {
 			f.meta().Item = &ref

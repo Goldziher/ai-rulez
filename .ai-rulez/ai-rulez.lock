@@ -2,9 +2,9 @@
 # Refresh it with `ai-rulez lock`; `ai-rulez generate --locked` fails when it is stale.
 
 version = 1
-ai_rulez_version = '5.19.0'
+ai_rulez_version = '5.21.0'
 scope = 'all'
-tree = 'sha256:5c7b20ad880eecf0fdcbdcf9066ad5ede0bb27169cd2b4483c450ca86070c86f'
+tree = 'sha256:de41c04a120b84c2efc02f35d18c4ace7ed48a1c592666bab84d4de9160c4f97'
 
 [[served]]
 name = 'build'
@@ -226,7 +226,7 @@ digest = 'sha256:175aa64f78af05f5493e96a72a265867e55043b2fdecc54a2f61b4a4c5e7cee
 kind = 'context'
 id = 'generation-pipeline'
 path = 'context/generation-pipeline.md'
-digest = 'sha256:bc09175875a9999912c96b691e99da0b1161c0b0854d2e5efdb87952cd74de6a'
+digest = 'sha256:8d54d9828b8c70416a7101257aae06b03dabbd04d41d173748e312ff4639994e'
 
 [[item]]
 kind = 'context'
@@ -274,7 +274,7 @@ digest = 'sha256:1f9fc7fa7959655094a65b7871bd4ae0c72d7e24cc0b9ceae86c13a926b39f8
 kind = 'context'
 id = 'tool-overview'
 path = 'context/tool-overview.md'
-digest = 'sha256:37eda5b28ebe3cecd607cd11944f8b4c36d1d1079f2c4759d7d1cd946bb31832'
+digest = 'sha256:75f30a67a5deea4850b03b6eda19547877867e0299b760981cca11ec4d4aa929'
 
 [[item]]
 kind = 'context'

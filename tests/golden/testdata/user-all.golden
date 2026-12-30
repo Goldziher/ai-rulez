@@ -113,6 +113,7 @@ user-level plan (profile default, home $HOME)
   write:   $HOME/.reasonix/skills/helper/SKILL.md
   write:   $HOME/.roo/rules/AGENTS.md
   write:   $HOME/.roo/skills/helper/SKILL.md
+  write:   $HOME/.rovo/skills/helper/SKILL.md
   write:   $HOME/.rovodev/AGENTS.md
   write:   $HOME/.rovodev/skills/helper/SKILL.md
   write:   $HOME/.rovodev/subagents/buddy.md
@@ -168,11 +169,11 @@ user-level plan (profile default, home $HOME)
   15 project-shaped output(s) have no documented user-level location and are not written
 --- stderr
 WARN  [profiles] defines no `default` profile, so a run without --profile generates no content from 1 domain(s) and removes their outputs domains=backend hint=add default = "<profile>" or a profile named default, for example default = ["*"] to keep every domain
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -199,7 +200,7 @@ INFO  Dry run: nothing was written
 .config/ai-rulez/ dir 0755
 .config/ai-rulez/agents/ dir 0755
 .config/ai-rulez/agents/buddy.md file 0644 47 fcb959e7b44ff6286d5fc44a17e26a7ed98b39296c89639944f63d582b2377e2
-.config/ai-rulez/config.toml file 0644 798 31724eff7521ab741bbec498d6a7d138010d763d5646111809c89685a888276f
+.config/ai-rulez/config.toml file 0644 806 8e91a4934e965d776392ed58639b57628afd1bd9ee143bb1c626b3fbaafc6b77
 .config/ai-rulez/context/ dir 0755
 .config/ai-rulez/context/me.md file 0644 24 95b9f14fdc22e6f7ba5c8056af68acce4bcf61bb5c556eb1c460c4acd9df3311
 .config/ai-rulez/domains/ dir 0755
@@ -328,6 +329,7 @@ user-level plan (profile default, home $HOME)
   write:   $HOME/.reasonix/skills/helper/SKILL.md
   write:   $HOME/.roo/rules/AGENTS.md
   write:   $HOME/.roo/skills/helper/SKILL.md
+  write:   $HOME/.rovo/skills/helper/SKILL.md
   write:   $HOME/.rovodev/AGENTS.md
   write:   $HOME/.rovodev/skills/helper/SKILL.md
   write:   $HOME/.rovodev/subagents/buddy.md
@@ -383,11 +385,11 @@ user-level plan (profile default, home $HOME)
   15 project-shaped output(s) have no documented user-level location and are not written
 --- stderr
 WARN  [profiles] defines no `default` profile, so a run without --profile generates no content from 1 domain(s) and removes their outputs domains=backend hint=add default = "<profile>" or a profile named default, for example default = ["*"] to keep every domain
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -403,11 +405,11 @@ WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent
 WARN  copilot reads ~/.copilot/skills, ~/.agents/skills, so these skills load twice: helper
 WARN  cursor reads ~/.agents/skills, ~/.claude/skills, so these skills load twice: helper
 WARN  opencode reads ~/.config/opencode/skills, ~/.claude/skills, ~/.agents/skills, so these skills load twice: helper
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -421,7 +423,7 @@ WARN  [[hooks]] for gitlab-duo: Duo CLI ignores project hooks until they are ena
 WARN  [[hooks]] for grok: Grok only runs project hooks in a trusted folder (/hooks-trust or --trust)
 WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  Generating user-level configuration profile=default home=$HOME
-INFO  User-level generation complete files=160
+INFO  User-level generation complete files=161
 --- project tree
 (no change)
 --- home tree
@@ -500,7 +502,7 @@ INFO  User-level generation complete files=160
 + .config/agents/skills/ dir 0755
 + .config/agents/skills/helper/ dir 0755
 + .config/agents/skills/helper/SKILL.md file 0644 140 77e6dfdbe09e0e9ccd8aa08b3cd82c64c857358e9c6ca9de5405c829f4b0e4b9
-+ .config/ai-rulez/.generated-manifest.json file 0644 11263 92fe915a2727caa2f1a6057db6b8a2a80383c8e6996493593125303ffe8b2958
++ .config/ai-rulez/.generated-manifest.json file 0644 11359 69af4078e65cec8445be0260919d853286709ea6f658c4937867d48b7636f5b0
 + .config/ai-rulez/.generated-manifest.local.json file 0644 19430 f092f41f78ca75e02ba7a52373d24bdd31072f6a73e7a9b9043eea70a24be479
 + .config/amp/ dir 0755
 + .config/amp/AGENTS.md file 0644 781 12e9cc8995190714e0a80c59054feffe023bf189bbc6c847e609b549420617df
@@ -730,6 +732,10 @@ INFO  User-level generation complete files=160
 + .roo/skills/ dir 0755
 + .roo/skills/helper/ dir 0755
 + .roo/skills/helper/SKILL.md file 0644 138 2862b9655f0f308a4d85ffffc1207ae3b60a050082d82effa590f6f113231ed8
++ .rovo/ dir 0755
++ .rovo/skills/ dir 0755
++ .rovo/skills/helper/ dir 0755
++ .rovo/skills/helper/SKILL.md file 0644 138 2862b9655f0f308a4d85ffffc1207ae3b60a050082d82effa590f6f113231ed8
 + .rovodev/ dir 0755
 + .rovodev/AGENTS.md file 0644 781 12e9cc8995190714e0a80c59054feffe023bf189bbc6c847e609b549420617df
 + .rovodev/skills/ dir 0755
@@ -898,6 +904,7 @@ user-level plan (profile default, home $HOME)
   write:   $HOME/.reasonix/skills/helper/SKILL.md
   write:   $HOME/.roo/rules/AGENTS.md
   write:   $HOME/.roo/skills/helper/SKILL.md
+  write:   $HOME/.rovo/skills/helper/SKILL.md
   write:   $HOME/.rovodev/AGENTS.md
   write:   $HOME/.rovodev/skills/helper/SKILL.md
   write:   $HOME/.rovodev/subagents/buddy.md
@@ -953,11 +960,11 @@ user-level plan (profile default, home $HOME)
   15 project-shaped output(s) have no documented user-level location and are not written
 --- stderr
 WARN  [profiles] defines no `default` profile, so a run without --profile generates no content from 1 domain(s) and removes their outputs domains=backend hint=add default = "<profile>" or a profile named default, for example default = ["*"] to keep every domain
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -973,11 +980,11 @@ WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent
 WARN  copilot reads ~/.copilot/skills, ~/.agents/skills, so these skills load twice: helper
 WARN  cursor reads ~/.agents/skills, ~/.claude/skills, so these skills load twice: helper
 WARN  opencode reads ~/.config/opencode/skills, ~/.claude/skills, ~/.agents/skills, so these skills load twice: helper
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -991,7 +998,7 @@ WARN  [[hooks]] for gitlab-duo: Duo CLI ignores project hooks until they are ena
 WARN  [[hooks]] for grok: Grok only runs project hooks in a trusted folder (/hooks-trust or --trust)
 WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  Generating user-level configuration profile=default home=$HOME
-INFO  User-level generation complete files=160
+INFO  User-level generation complete files=161
 --- project tree
 (no change)
 --- home tree
@@ -1154,6 +1161,8 @@ user-level plan (profile backend, home $HOME)
   write:   $HOME/.roo/rules/AGENTS.md
   write:   $HOME/.roo/skills/db/SKILL.md
   write:   $HOME/.roo/skills/helper/SKILL.md
+  write:   $HOME/.rovo/skills/db/SKILL.md
+  write:   $HOME/.rovo/skills/helper/SKILL.md
   write:   $HOME/.rovodev/AGENTS.md
   write:   $HOME/.rovodev/skills/db/SKILL.md
   write:   $HOME/.rovodev/skills/helper/SKILL.md
@@ -1218,11 +1227,11 @@ user-level plan (profile backend, home $HOME)
   20 project-shaped output(s) have no documented user-level location and are not written
 --- stderr
 WARN  [profiles] defines no `default` profile, so a run without --profile generates no content from 1 domain(s) and removes their outputs domains=backend hint=add default = "<profile>" or a profile named default, for example default = ["*"] to keep every domain
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -1238,11 +1247,11 @@ WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent
 WARN  copilot reads ~/.copilot/skills, ~/.agents/skills, so these skills load twice: db, helper
 WARN  cursor reads ~/.agents/skills, ~/.claude/skills, so these skills load twice: db, helper
 WARN  opencode reads ~/.config/opencode/skills, ~/.claude/skills, ~/.agents/skills, so these skills load twice: db, helper
-WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
-WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset aiassistant has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset baz has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset codebuff has no documented user-level location, so --user writes nothing for it (none of the instructions, rules, skills, agents or commands it renders has a user-level location (MCP servers are not generated at user level)) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset replit has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
+WARN  preset xum has no documented user-level location, so --user writes nothing for it (no vendor-documented user-level location is declared for it) hint=supported: amp, antigravity, augment, bob, claude, cline, codebuddy, codewhale, codex, commandcode, copilot, copilot-cli, cortex, crush, cursor, deepagents, devin, dsh, factory, gemini, gitlab-duo, goose, grok, hermes, junie, kilo, kimi, kiro, letta, mimocode, muse, omp, openclaw, opencode, pi, poolside, qoder, qwen, reasonix, rovo, rovodev, takt, trae, vibe, warp, zcode, zed, zoocode
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 WARN  SECURITY: [permissions] deny rule "Bash(rm -rf:*)" is NOT enforced by copilot: VS Code has no hard deny; the rule is written as 'always ask' (false), which a user can still approve severity=error hint=enforce it another way (sandbox, hook) or remove the harness from the project
@@ -1256,7 +1265,7 @@ WARN  [[hooks]] for gitlab-duo: Duo CLI ignores project hooks until they are ena
 WARN  [[hooks]] for grok: Grok only runs project hooks in a trusted folder (/hooks-trust or --trust)
 WARN  [[hooks]] not generated for vibe: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  Generating user-level configuration profile=backend home=$HOME
-INFO  User-level generation complete files=213
+INFO  User-level generation complete files=215
 --- project tree
 (no change)
 --- home tree
@@ -1285,7 +1294,7 @@ INFO  User-level generation complete files=213
 + .commandcode/skills/db/SKILL.md file 0644 127 79423e9f004dac1fa2246e789b7bfa8c9482e27c6ee280162cbeed577e1db430
 + .config/agents/skills/db/ dir 0755
 + .config/agents/skills/db/SKILL.md file 0644 129 1bf74ae55e5006557bc341eafa14490e3de4a9360deba3adc82c81d74f5725f7
-~ .config/ai-rulez/.generated-manifest.json file 0644 14136 b58674dc4a0e7fa3bdfbedb7f1da5008085b8a740c3be46a589d4a79dc14664b
+~ .config/ai-rulez/.generated-manifest.json file 0644 14287 416d8e4a4b64a829212711096c3dc5946cc9d748105b931c27a9e098ac985b6d
 ~ .config/ai-rulez/.generated-manifest.local.json file 0644 19534 b1f18daac1ea52ba72e825d4986ff9c37eb64bb55448a8f81b78fe514b7ce428
 ~ .config/amp/AGENTS.md file 0644 804 270e42342990af6f3bc9dc48252014c408f226a47991c12576747b529d563b7d
 ~ .config/crush/CRUSH.md file 0644 804 270e42342990af6f3bc9dc48252014c408f226a47991c12576747b529d563b7d
@@ -1359,6 +1368,8 @@ INFO  User-level generation complete files=213
 ~ .roo/rules/AGENTS.md file 0644 804 270e42342990af6f3bc9dc48252014c408f226a47991c12576747b529d563b7d
 + .roo/skills/db/ dir 0755
 + .roo/skills/db/SKILL.md file 0644 127 79423e9f004dac1fa2246e789b7bfa8c9482e27c6ee280162cbeed577e1db430
++ .rovo/skills/db/ dir 0755
++ .rovo/skills/db/SKILL.md file 0644 127 79423e9f004dac1fa2246e789b7bfa8c9482e27c6ee280162cbeed577e1db430
 ~ .rovodev/AGENTS.md file 0644 804 270e42342990af6f3bc9dc48252014c408f226a47991c12576747b529d563b7d
 + .rovodev/skills/db/ dir 0755
 + .rovodev/skills/db/SKILL.md file 0644 127 79423e9f004dac1fa2246e789b7bfa8c9482e27c6ee280162cbeed577e1db430
@@ -1563,6 +1574,8 @@ Clean plan (profile default)
   remove file: .roo/rules/AGENTS.md
   remove file: .roo/skills/db/SKILL.md
   remove file: .roo/skills/helper/SKILL.md
+  remove file: .rovo/skills/db/SKILL.md
+  remove file: .rovo/skills/helper/SKILL.md
   remove file: .rovodev/AGENTS.md
   remove file: .rovodev/skills/db/SKILL.md
   remove file: .rovodev/skills/helper/SKILL.md
@@ -1632,6 +1645,10 @@ Clean plan (profile default)
   remove dir (if empty): .rovodev/skills/db
   remove dir (if empty): .rovodev/skills
   remove dir (if empty): .rovodev
+  remove dir (if empty): .rovo/skills/helper
+  remove dir (if empty): .rovo/skills/db
+  remove dir (if empty): .rovo/skills
+  remove dir (if empty): .rovo
   remove dir (if empty): .roo/skills/helper
   remove dir (if empty): .roo/skills/db
   remove dir (if empty): .roo/skills
@@ -2026,6 +2043,8 @@ Clean plan (profile default)
   remove file: .roo/rules/AGENTS.md
   remove file: .roo/skills/db/SKILL.md
   remove file: .roo/skills/helper/SKILL.md
+  remove file: .rovo/skills/db/SKILL.md
+  remove file: .rovo/skills/helper/SKILL.md
   remove file: .rovodev/AGENTS.md
   remove file: .rovodev/skills/db/SKILL.md
   remove file: .rovodev/skills/helper/SKILL.md
@@ -2095,6 +2114,10 @@ Clean plan (profile default)
   remove dir (if empty): .rovodev/skills/db
   remove dir (if empty): .rovodev/skills
   remove dir (if empty): .rovodev
+  remove dir (if empty): .rovo/skills/helper
+  remove dir (if empty): .rovo/skills/db
+  remove dir (if empty): .rovo/skills
+  remove dir (if empty): .rovo
   remove dir (if empty): .roo/skills/helper
   remove dir (if empty): .roo/skills/db
   remove dir (if empty): .roo/skills
@@ -2299,7 +2322,7 @@ Clean plan (profile default)
 WARN  [profiles] defines no `default` profile, so a run without --profile generates no content from 1 domain(s) and removes their outputs domains=backend hint=add default = "<profile>" or a profile named default, for example default = ["*"] to keep every domain
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
-Removed user-level generated files: 211 files, 236 directories
+Removed user-level generated files: 213 files, 240 directories
 --- project tree
 (no change)
 --- home tree
@@ -2310,7 +2333,7 @@ Removed user-level generated files: 211 files, 236 directories
 .config/ai-rulez/ dir 0755
 .config/ai-rulez/agents/ dir 0755
 .config/ai-rulez/agents/buddy.md file 0644 47 fcb959e7b44ff6286d5fc44a17e26a7ed98b39296c89639944f63d582b2377e2
-.config/ai-rulez/config.toml file 0644 798 31724eff7521ab741bbec498d6a7d138010d763d5646111809c89685a888276f
+.config/ai-rulez/config.toml file 0644 806 8e91a4934e965d776392ed58639b57628afd1bd9ee143bb1c626b3fbaafc6b77
 .config/ai-rulez/context/ dir 0755
 .config/ai-rulez/context/me.md file 0644 24 95b9f14fdc22e6f7ba5c8056af68acce4bcf61bb5c556eb1c460c4acd9df3311
 .config/ai-rulez/domains/ dir 0755

@@ -12,8 +12,8 @@ import (
 // TestPresetCount pins the number of presets the matrix covers, so a new preset
 // cannot slip in without a golden.
 func TestPresetCount(t *testing.T) {
-	if got := len(config.IndividualPresetNames()); got != 52 {
-		t.Fatalf("the matrix was recorded for 52 presets, the registry has %d: add a golden for the new one and update this count", got)
+	if got := len(config.IndividualPresetNames()); got != 53 {
+		t.Fatalf("the matrix was recorded for 53 presets, the registry has %d: add a golden for the new one and update this count", got)
 	}
 }
 

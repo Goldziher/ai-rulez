@@ -19,6 +19,7 @@ func TestSkillDirectories(t *testing.T) {
 		{name: "claude", presets: []string{"claude"}, want: []string{".claude/skills"}, absent: []string{".agents/skills"}},
 		{name: "codex shares the agents directory", presets: []string{"codex"}, want: []string{".agents/skills"}, absent: []string{".claude/skills"}},
 		{name: "several presets", presets: []string{"claude", "codex"}, want: []string{".agents/skills", ".claude/skills"}},
+		{name: "user-only skills", presets: []string{"rovo", "hermes"}},
 		{name: "unknown preset", presets: []string{"nope"}},
 		{name: "none"},
 	}

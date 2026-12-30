@@ -77,7 +77,7 @@ func TestWatch_NewEditEndsTheRetryPause(t *testing.T) {
 	failed := make(chan struct{}, 1)
 	second := make(chan struct{}, 1)
 	srv := NewSkillServerWith("test", loadCatalog(t), ServeOptions{
-		PollInterval: 300 * time.Millisecond,
+		PollInterval: time.Second, // the next check is 1s after the failure, the retry pause 2s
 		Baseline:     "v1",
 		Fingerprint:  func() (string, error) { return fingerprint.Load().(string), nil },
 		Rebuild: func() (*Catalog, error) {
@@ -99,7 +99,7 @@ func TestWatch_NewEditEndsTheRetryPause(t *testing.T) {
 
 	select {
 	case <-second:
-	case <-time.After(450 * time.Millisecond):
+	case <-time.After(1800 * time.Millisecond):
 		require.FailNow(t, "the new edit waited out the retry pause")
 	}
 }

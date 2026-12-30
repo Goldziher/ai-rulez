@@ -6,7 +6,7 @@ This page is not in the site navigation.
 ## Repository description
 
 ```text
-Author, generate, validate and govern AI agent rules, skills, plugins and MCP configuration across 52 coding assistants. Review with verified model evidence, evaluate skills, lock and sign dependencies, and publish bundles. CLI, MCP server and Go API.
+Author, generate, validate and govern AI agent rules, skills, plugins and MCP configuration across 53 coding assistants. Review with verified model evidence, evaluate skills, lock and sign dependencies, and publish bundles. CLI, MCP server and Go API.
 ```
 
 GitHub limits the description to 350 characters; this description is within that limit.
@@ -28,7 +28,7 @@ Apply with the GitHub CLI:
 
 ```bash
 gh repo edit Goldziher/ai-rulez \
-  --description "Author, generate, validate and govern AI agent rules, skills, plugins and MCP configuration across 52 coding assistants. Review with verified model evidence, evaluate skills, lock and sign dependencies, and publish bundles. CLI, MCP server and Go API." \
+  --description "Author, generate, validate and govern AI agent rules, skills, plugins and MCP configuration across 53 coding assistants. Review with verified model evidence, evaluate skills, lock and sign dependencies, and publish bundles. CLI, MCP server and Go API." \
   --homepage "https://goldziher.github.io/ai-rulez/" \
   --add-topic okf --add-topic agent-plugins --add-topic ard --add-topic agent-skills --add-topic agents-md \
   --add-topic llms-txt --add-topic mcp --add-topic model-context-protocol --add-topic sbom --add-topic cyclonedx \

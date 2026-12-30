@@ -1,7 +1,7 @@
 schema = 1
 preset = "antigravity"
 harness_version = "docs-only; CLI v1.4.0, App v2.24.0 per https://antigravity.google/docs/changelog (2026-10-15)"
-verified_on = "2026-12-21"
+verified_on = "2026-12-30"
 completeness = "partial"
 severity = "warning"
 invocation_spaces = [["command", "skill"], ["agent"]]
@@ -10,7 +10,7 @@ namespaced = false
 [[source]]
 id = "s1"
 url = "https://antigravity.google/docs/cli/reference"
-verified_on = "2026-12-21"
+verified_on = "2026-12-30"
 
 [[source]]
 id = "s4"
@@ -43,13 +43,13 @@ names = [
   "btw",
   "changelog",
   "clear",
-  "codesearch",
   "compact",
   "config",
   "context",
   "copy",
   "credentials",
   "credits",
+  "detach",
   "diff",
   "effort",
   "exit",
@@ -88,9 +88,6 @@ names = [
 ]
 aliases = { "clear" = [
   "new",
-], "codesearch" = [
-  "cs",
-  "search",
 ], "config" = [
   "settings",
 ], "credentials" = [
