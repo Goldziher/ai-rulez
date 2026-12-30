@@ -20,7 +20,8 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
   scoped `create_skill` writes to the harness directory the project really uses (#670).
 - SARIF results and JSON reports name the item of a finding again when a project is on another Windows drive than the
   working directory.
-- **Claude Code's built-in names are back in step with its documentation (#671):** `/big-bets` was added.
+- **Harness built-in names are back in step with their documentation (#671).** Claude Code gained `/big-bets` and Devin
+  `/share`. Antigravity's reference page now splits its commands over several tables, and all of them are read.
 
 ### Changed
 
