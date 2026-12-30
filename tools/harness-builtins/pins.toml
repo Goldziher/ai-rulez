@@ -722,6 +722,10 @@ key = "skill"
 kind = "skill"
 url_contains = "skills-directory"
 
+[rovo]
+extractor = "none"
+reason = "The Rovo CLI migration guide documents personal skills but lists no built-in skill names. The Rovo Dev command list belongs to a separate preset."
+
 [rovodev]
 extractor = "rovodev"
 

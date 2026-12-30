@@ -1,0 +1,8 @@
+schema = 1
+preset = "rovo"
+harness_version = "docs-only"
+verified_on = "2026-12-28"
+completeness = "none"
+severity = "warning"
+invocation_spaces = [["command", "skill"]]
+namespaced = false

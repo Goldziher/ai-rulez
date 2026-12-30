@@ -46,6 +46,9 @@ type GlobalPaths struct {
 // scope maps an output below one of these onto the matching GlobalPaths field.
 type ProjectLayout struct {
 	RootFile, SkillsDir, AgentsDir, CommandsDir, RulesDir string
+	// UserOnlySkillsDir is the relative render path used only for --user
+	// when the preset has no project skills directory.
+	UserOnlySkillsDir string
 	// MCPFile is the project-relative MCP document the preset renders when it has
 	// one and no user-level counterpart (.mcp.json for most providers). User scope
 	// classifies it and drops it rather than leaving it of unknown provenance.

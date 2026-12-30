@@ -1,9 +1,9 @@
 ---
 title: "Supported harnesses"
-description: "ai-rulez has 52 built-in presets, one per AI coding harness."
+description: "ai-rulez has 53 built-in presets, one per AI coding harness."
 ---
 
-ai-rulez has 52 built-in presets, one per AI coding harness. A preset writes the harness's native layout: its file
+ai-rulez has 53 built-in presets, one per AI coding harness. A preset writes the harness's native layout: its file
 names, frontmatter, directories and settings documents. List the presets you use in `config.toml`; for a harness that
 is not listed, write a [provider-backed custom preset](/ai-rulez/configuration/#provider-backed-presets-full-parity).
 
@@ -108,6 +108,7 @@ not harnesses: `mcp` (only the root `.mcp.json`), [`okf`](/ai-rulez/okf/) and [`
 | `qwen` | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | `reasonix` | [Reasonix](https://github.com/esengine/DeepSeek-Reasonix) | - | yes | yes | yes | yes | yes | - | - | yes |
 | `replit` | [Replit Agent](https://docs.replit.com/features/agent/overview) | - | yes | - | - | - | - | - | - | - |
+| `rovo` | [Atlassian Rovo CLI](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta) | - | user | - | - | - | - | - | - | yes |
 | `rovodev` | [Atlassian Rovo Dev](https://www.atlassian.com/software/rovo-dev) | - | yes | yes | - | - | - | - | yes | yes |
 | `takt` | [Takt](https://github.com/nrslib/takt) | yes | yes | yes | yes | - | - | - | - | yes |
 | `trae` | [Trae](https://docs.trae.ai/ide/rules) | yes | yes | - | - | yes | - | - | - | yes |
@@ -333,6 +334,7 @@ A `-` in the matrix is a deliberate skip: ai-rulez does not approximate a format
 | `openclaw` | everything but the root file | Only `AGENTS.md` is written |
 | `poolside` | agents | Subagents are entries of the settings file, which the preset does not generate |
 | `replit` | rules, agents, commands, MCP | Replit reads `replit.md` and `.agents/skills` only |
+| `rovo` | project outputs | Use `generate --user` to write personal skills to `~/.rovo/skills/`. The separate `rovodev` preset keeps its existing paths. |
 | `rovodev` | commands, MCP | Saved prompts need a `prompts.yml` manifest; `.rovodev/mcp.json` is inert until `config.yml` points at it |
 | `takt` | MCP | Takt keeps MCP definitions inside workflow YAML |
 | `trae` | root file | Trae has no root instructions file |
@@ -347,8 +349,8 @@ A `-` in the matrix is a deliberate skip: ai-rulez does not approximate a format
 
 ### Hooks
 
-Sixteen presets generate no `[[hooks]]`: `aiassistant`, `baz`, `codebuff`, `codewhale`, `dsh`, `muse`, `omp`,
-`openclaw`, `replit`, `rovodev`, `takt`, `trae`, `warp`, `xum`, `zed` and `zoocode`. `generate` names them in one
+Seventeen presets generate no `[[hooks]]`: `aiassistant`, `baz`, `codebuff`, `codewhale`, `dsh`, `muse`, `omp`,
+`openclaw`, `replit`, `rovo`, `rovodev`, `takt`, `trae`, `warp`, `xum`, `zed` and `zoocode`. `generate` names them in one
 warning. `junie`, `zcode`, `hermes` and `kimi` read hooks from the user configuration only, so they get hooks from
 `generate --user`. Events, matchers and timeouts per harness are in
 [Hooks and settings](/ai-rulez/settings/#more-settings-file-harnesses).

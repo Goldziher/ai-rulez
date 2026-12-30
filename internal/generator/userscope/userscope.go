@@ -17,6 +17,7 @@
 package userscope
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"path"
@@ -163,7 +164,7 @@ func build(preset string, project presets.ProjectLayout, global *presets.GlobalP
 	}
 	add(KindInstructions, project.RootFile, global.RootFile, false)
 	add(KindRules, project.RulesDir, global.RulesDir, true)
-	add(KindSkills, project.SkillsDir, global.SkillsDir, true)
+	add(KindSkills, cmp.Or(project.SkillsDir, project.UserOnlySkillsDir), global.SkillsDir, true)
 	add(KindAgents, project.AgentsDir, global.AgentsDir, true)
 	// An MCP document with no user-level counterpart is classified and dropped.
 	add(KindSettings, project.MCPFile, "", false)

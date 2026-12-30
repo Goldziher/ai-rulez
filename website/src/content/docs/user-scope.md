@@ -128,6 +128,8 @@ At user level only [hooks, permissions and managed settings](/ai-rulez/settings/
 never MCP servers, and nothing is written to it when the config has none. Claude Code renders commands as skills, so
 they share the `skills` row.
 
+For `rovo`, the project path is used only to map skills to `~/.rovo/skills/` with `--user`. Project runs write no Rovo skills.
+
 <!-- user-scope-table:start -->
 | Harness | Output | Project path | User-level path |
 | ------- | ------ | ------------ | --------------- |
@@ -326,6 +328,7 @@ they share the `skills` row.
 | `reasonix` | skills | `.reasonix/skills/` | `~/.reasonix/skills/` |
 | `reasonix` | commands | `.reasonix/commands/` | `~/.reasonix/commands/` |
 | `reasonix` | settings | `.reasonix/settings.json` | `~/.reasonix/settings.json` |
+| `rovo` | skills | `.rovo/skills/` | `~/.rovo/skills/` |
 | `rovodev` | instructions | `AGENTS.md` | `~/.rovodev/AGENTS.md` |
 | `rovodev` | skills | `.rovodev/skills/` | `~/.rovodev/skills/` |
 | `rovodev` | agents | `.rovodev/subagents/` | `~/.rovodev/subagents/` |

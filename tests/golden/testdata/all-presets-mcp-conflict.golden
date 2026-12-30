@@ -5,8 +5,8 @@ exit: 1
 --- stdout
 --- stderr
 INFO  This configuration directory uses the pre-OKF layout, which is deprecated; run 'ai-rulez migrate okf' to convert it to an OKF bundle path=$ROOT/.ai-rulez
-WARN  [[hooks]] are not generated for aiassistant, baz, codebuff, codewhale, dsh, muse, omp, openclaw, replit, rovodev, takt, trae, warp, xum, zed, zoocode: ai-rulez renders hooks for claude, codex, cursor, gemini, copilot, copilot-cli, factory, antigravity, qwen, augment, codebuddy, qoder, commandcode, letta, gitlab-duo, devin, grok, bob, cortex, goose, deepagents, junie, zcode, crush, poolside, reasonix, hermes, kiro, vibe, kimi, cline, opencode, kilo, mimocode, pi, amp only
-WARN  [permissions] are not generated for aiassistant, amp, antigravity, baz, bob, cline, codebuff, codewhale, cortex, crush, deepagents, dsh, factory, gitlab-duo, goose, junie, kiro, muse, openclaw, pi, reasonix, replit, rovodev, takt, trae, warp, xum, zcode: ai-rulez translates them for augment, claude, codebuddy, codex, commandcode, copilot, copilot-cli, cursor, devin, gemini, grok, hermes, kilo, kimi, letta, mimocode, omp, opencode, poolside, qoder, qwen, vibe, zed, zoocode only; the others have no documented permission file (see https://goldziher.github.io/ai-rulez/permissions/), so their deny rules are NOT enforced
+WARN  [[hooks]] are not generated for aiassistant, baz, codebuff, codewhale, dsh, muse, omp, openclaw, replit, rovo, rovodev, takt, trae, warp, xum, zed, zoocode: ai-rulez renders hooks for claude, codex, cursor, gemini, copilot, copilot-cli, factory, antigravity, qwen, augment, codebuddy, qoder, commandcode, letta, gitlab-duo, devin, grok, bob, cortex, goose, deepagents, junie, zcode, crush, poolside, reasonix, hermes, kiro, vibe, kimi, cline, opencode, kilo, mimocode, pi, amp only
+WARN  [permissions] are not generated for aiassistant, amp, antigravity, baz, bob, cline, codebuff, codewhale, cortex, crush, deepagents, dsh, factory, gitlab-duo, goose, junie, kiro, muse, openclaw, pi, reasonix, replit, rovo, rovodev, takt, trae, warp, xum, zcode: ai-rulez translates them for augment, claude, codebuddy, codex, commandcode, copilot, copilot-cli, cursor, devin, gemini, grok, hermes, kilo, kimi, letta, mimocode, omp, opencode, poolside, qoder, qwen, vibe, zed, zoocode only; the others have no documented permission file (see https://goldziher.github.io/ai-rulez/permissions/), so their deny rules are NOT enforced
 WARN  [permissions] are generated for hermes, kimi, zed with --user only: they read their permission settings from a user-level file, so this project run enforces none of the rules, deny rules included
 WARN  [[hooks]] not generated for antigravity: the event SessionStart has no equivalent hint=restrict the group with targets, or remove it
 INFO  antigravity rule files disabled: the gemini preset also writes GEMINI.md, so all rules stay inline; set rules.mode_by_preset.antigravity to override
@@ -85,7 +85,7 @@ Hint: Presets that write the same file must render identical content; drop one o
 .ai-rulez/commands/ dir 0755
 .ai-rulez/commands/build.md file 0644 86 a9cebfe205f3b9671fa95cb548dfb846742c4bbc0ea9dda6b1ceea16567cad08
 .ai-rulez/commands/ship.md file 0644 62 ef143b5a7da89769d892288d92297d90b37c637bbcd722b02ecc732d6024e3ce
-.ai-rulez/config.toml file 0644 1352 973763df2ec84cc56c782e56f69f16c8b7d43b25778a4fe1a04ddd95b4e3b140
+.ai-rulez/config.toml file 0644 1360 ed76c9c2bcc9a4acfd86a7449c113259f4b72fe5c1f9a8351d485602a7356f89
 .ai-rulez/context/ dir 0755
 .ai-rulez/context/architecture.md file 0644 39 f061e6d3090d636939192e8f2a25fc35d5e1d5f39064be561b75958bfe58affe
 .ai-rulez/context/overview.md file 0644 57 5516cc04000e99e3776a26e6b85af97da89016e71294b288c3f07cab508c08ee

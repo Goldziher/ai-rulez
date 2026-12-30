@@ -600,7 +600,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ]
           },
           "type": "object"
@@ -666,7 +667,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ]
           },
           "type": "object"
@@ -3815,7 +3817,8 @@
               "zed",
               "zoocode",
               "okf",
-              "llms-txt"
+              "llms-txt",
+              "rovo"
             ],
             "type": "string"
           },
@@ -4453,7 +4456,8 @@
                 "zed",
                 "zoocode",
                 "okf",
-                "llms-txt"
+                "llms-txt",
+                "rovo"
               ],
               "type": "string"
             },

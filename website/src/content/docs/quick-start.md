@@ -81,7 +81,7 @@ name = "acme"
 presets = ["claude", "cursor", "codex", "copilot", "gemini"]
 ```
 
-The comment above `presets` in the generated file lists all 52 built-in presets; [Supported harnesses](/ai-rulez/harnesses/)
+The comment above `presets` in the generated file lists all 53 built-in presets; [Supported harnesses](/ai-rulez/harnesses/)
 describes what each one writes.
 
 ## 3. Add a rule
